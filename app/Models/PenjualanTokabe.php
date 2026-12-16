@@ -42,15 +42,21 @@ class PenjualanTokabe extends Model
         'approved_by',
         'alasan_batal',
         'is_custom',
+        'is_telkomsel',
         'is_padi_umkm',
         'kategori_invoice_id',
         'npwp',
         'no_faktur_pajak',
+        'no_po',
+        'no_bast',
+        'reference_buyer',
+        'bill_to_address',
         'faktur_pajak_status',
     ];
 
     protected $casts = [
         'is_padi_umkm' => 'boolean',
+        'is_telkomsel' => 'boolean',
     ];
 
     public function kategoriInvoice()

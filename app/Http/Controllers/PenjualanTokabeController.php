@@ -20,6 +20,7 @@ use DateTimezone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Barryvdh\DomPDF\Facade\Pdf;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class PenjualanTokabeController extends Controller
@@ -827,7 +828,10 @@ class PenjualanTokabeController extends Controller
     {
         $no_invoice = $this->generateNoInvoice();
         $invoice = Invoice::where('perusahaan_id', 2)->get();
-        $admin = User::whereIn('role', ['Admin', 'Pemilik'])->where('status', 'Aktif')->get();
+        $admin = User::whereIn('role', ['Admin', 'Pemilik'])
+            ->where('status', 'Aktif')
+            ->where('is_invoice_signer', true)
+            ->get();
         $order = Order::all();
         $materials = collect();
         $tanggal = Carbon::now(new DateTimeZone('Asia/Jakarta'));
@@ -872,7 +876,10 @@ class PenjualanTokabeController extends Controller
     {
         $no_invoice = $this->generateNoInvoice();
         $invoice = Invoice::where('perusahaan_id', 2)->get();
-        $admin = User::whereIn('role', ['Admin', 'Pemilik'])->where('status', 'Aktif')->get();
+        $admin = User::whereIn('role', ['Admin', 'Pemilik'])
+            ->where('status', 'Aktif')
+            ->where('is_invoice_signer', true)
+            ->get();
         $order = Order::all();
         $materials = collect();
         $tanggal = Carbon::now(new DateTimeZone('Asia/Jakarta'));
@@ -1502,7 +1509,16 @@ class PenjualanTokabeController extends Controller
         }
         $invoice = Invoice::find($inv->invoice) ?? Invoice::first();
         $admin_now = User::find($inv->admin) ?? Auth::user();
-        $admin = User::whereIn('role', ['Admin', 'Pemilik'])->get();
+        $admin = User::whereIn('role', ['Admin', 'Pemilik'])
+            ->where(function ($q) use ($inv) {
+                $q->where(function ($sub) {
+                    $sub->where('status', 'Aktif')->where('is_invoice_signer', true);
+                });
+                if (!empty($inv->admin)) {
+                    $q->orWhere('id', $inv->admin);
+                }
+            })
+            ->get();
         $order = Order::all();
         $penjualan_barang = PenjualanJasaTokabe::where('penjualan_id', $id)->get();
         $jenisBarang = Barang::with('kategori_item')->where('is_active', 1)->get();
@@ -2221,6 +2237,96 @@ class PenjualanTokabeController extends Controller
             $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
         }
         return view('pages.invoices.tokabe.downloadTKB', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'persen', 'namaInvoice'));
+    }
+
+    public function downloadPdfInvoiceTKB(Request $request, $id)
+    {
+        $paper = strtolower($request->query('paper', 'a4'));
+        if (!in_array($paper, ['a4', 'a5', 'a6'])) {
+            $paper = 'a4';
+        }
+
+        $orientation = strtolower($request->query('orientation', 'portrait'));
+        if (!in_array($orientation, ['portrait', 'landscape'])) {
+            $orientation = 'portrait';
+        }
+
+        $type = strtolower($request->query('type', 'asli'));
+        if (!in_array($type, ['asli', 'copy', 'none'])) {
+            $type = 'asli';
+        }
+
+        $penjualan = PenjualanTokabe::findOrFail($id);
+        $invoice = Invoice::find($penjualan->invoice) ?? Invoice::first();
+        $penjualan_barang = PenjualanJasaTokabe::where('penjualan_id', $id)->get();
+        $admin_now = User::find($penjualan->admin) ?? (Auth::user() ?? User::first());
+
+        $barang = [];
+        $hargaMod = [];
+        $jumlahHarga = [];
+        $totHargaMod = number_format($penjualan->total_pembayaran, 0, ',', '.');
+
+        if ($penjualan->status == 'Lunas' && $penjualan->jenis_pembayaran != 'Cash Lunas' && $penjualan->jenis_pembayaran != 'Transfer Lunas') {
+            $sisaBayarMod = '0';
+        } else {
+            $sisaBayarMod = number_format($penjualan->sisa_pembayaran, 0, ',', '.');
+        }
+
+        $admin = $admin_now ? $admin_now->nama : 'Oky Irawan';
+        Carbon::setLocale('id');
+        $tanggalString = Carbon::parse($penjualan->tgl_penjualan)->toDateString();
+        $formatTanggal = Carbon::parse($tanggalString)->isoFormat('DD MMMM YYYY');
+        $norek = $this->resolveNorek($penjualan->no_rek);
+        $dp = $penjualan->dp == null ? 0 : number_format($penjualan->dp, 0, ',', '.');
+
+        foreach ($penjualan_barang as $item) {
+            $barang[] = $this->productForInvoiceLine($item);
+            $hargaMod[] = number_format($item->harga, 0, ',', '.');
+            $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
+        }
+
+        // Embed LogoTKB.png as base64 (otomatis hitam-putih/grayscale jika mode COPY / fotocopy)
+        $logoPath = public_path('images/LogoTKB.png');
+        $logoBase64 = null;
+        if (file_exists($logoPath)) {
+            if ($type === 'copy' && function_exists('imagecreatefrompng') && function_exists('imagefilter')) {
+                $img = @imagecreatefrompng($logoPath);
+                if ($img) {
+                    imagealphablending($img, false);
+                    imagesavealpha($img, true);
+                    imagefilter($img, IMG_FILTER_GRAYSCALE);
+                    imagefilter($img, IMG_FILTER_CONTRAST, -10);
+                    ob_start();
+                    imagepng($img);
+                    $pngData = ob_get_clean();
+                    imagedestroy($img);
+                    $logoBase64 = 'data:image/png;base64,' . base64_encode($pngData);
+                }
+            }
+            if (!$logoBase64) {
+                $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
+            }
+        }
+
+        $pdf = Pdf::loadView('pages.invoices.tokabe.pdfTKB', compact(
+            'invoice', 'penjualan', 'barang', 'penjualan_barang',
+            'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod', 'dp',
+            'sisaBayarMod', 'formatTanggal', 'admin', 'type',
+            'paper', 'orientation', 'logoBase64'
+        ))
+            ->setPaper($paper, $orientation)
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => false,
+                'dpi' => 96,
+                'defaultFont' => 'DejaVu Sans',
+            ]);
+
+        $safeInvoiceNo = preg_replace('/[^A-Za-z0-9\-_]/', '_', $penjualan->nomor_invoice ?? 'Invoice_' . $id);
+        $safeCustomer = preg_replace('/[^A-Za-z0-9\-_]/', '_', $penjualan->customer ?? 'Tokabe');
+        $filename = "Invoice_{$safeInvoiceNo}_{$safeCustomer}_" . strtoupper($paper) . "_" . ucfirst($orientation) . ".pdf";
+
+        return $pdf->download($filename);
     }
 
 

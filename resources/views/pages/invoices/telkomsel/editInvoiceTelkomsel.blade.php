@@ -1,0 +1,341 @@
+@extends('layout.template')
+
+@section('head')
+<style>
+    .ts-form-card {
+        background-color: #161B22 !important;
+        border: 1px solid #282E37 !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+    }
+    .ts-form-card .card-body { padding: 22px !important; }
+    .ts-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .ts-form-card .form-control,
+    .ts-form-card .form-select {
+        background-color: #212529 !important;
+        border: 1px solid #383E45 !important;
+        color: #F8F9FA !important;
+        border-radius: 8px !important;
+        font-size: 13.5px !important;
+        padding: 9px 12px !important;
+    }
+    .ts-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #F1F5F9;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid #282E37;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .ts-items-table th {
+        background: #181E26 !important;
+        color: #94A3B8 !important;
+        font-size: 11.5px !important;
+        text-transform: uppercase;
+        border-color: #282E37 !important;
+        padding: 10px !important;
+    }
+    .ts-items-table td {
+        background: #161B22 !important;
+        border-color: #282E37 !important;
+        vertical-align: top !important;
+        padding: 10px 8px !important;
+    }
+    .ts-summary-box {
+        background: #181E26;
+        border: 1px solid #282E37;
+        border-radius: 10px;
+        padding: 16px;
+    }
+    .ts-sum-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        font-size: 13.5px;
+        color: #CBD5E1;
+        border-bottom: 1px solid #21262D;
+    }
+    .ts-sum-row:last-child {
+        border-bottom: none;
+        padding-top: 10px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #34D399;
+    }
+</style>
+@endsection
+
+@section('content')
+<div class="page-content">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h4 class="mb-0 text-white fw-bold" style="font-size: 20px;">Edit Invoice Telkomsel</h4>
+                    <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;font-size:11px;font-weight:700;border-radius:9999px;background:rgba(220,38,38,0.16);color:#FCA5A5;border:1px solid rgba(220,38,38,0.35);">{{ $inv->nomor_invoice }}</span>
+                </div>
+                <p class="mb-0 mt-1 text-muted" style="font-size: 13px;">Perbarui rincian NO PO, NO BAST, NPWP, dan item invoice Telkomsel</p>
+            </div>
+            <a href="{{ route('list_invoice_tokabe') }}" class="btn btn-outline-secondary btn-sm px-3 py-2" style="border-radius: 8px;">
+                <i class="ri-arrow-left-line me-1"></i> Kembali ke Daftar
+            </a>
+        </div>
+
+        @if ($errors->any())
+            <div class="alert alert-danger mb-4" style="border-radius: 10px;">
+                <strong>Periksa kembali isian Anda:</strong>
+                <ul class="mb-0 mt-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('update.inv.telkomsel', $inv->id) }}">
+            @csrf
+            @method('PUT')
+            <div class="ts-form-card mb-4">
+                <div class="card-body">
+                    <div class="ts-section-title">
+                        <i class="ri-file-text-line text-danger"></i> Informasi Dokumen Telkomsel
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="ts-label">Invoice No</label>
+                            <input type="text" class="form-control fw-bold" value="{{ $inv->nomor_invoice }}" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ts-label" for="no_po">NO PO <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="no_po" name="no_po" value="{{ old('no_po', $inv->no_po) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ts-label" for="no_bast">NO BAST <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="no_bast" name="no_bast" value="{{ old('no_bast', $inv->no_bast) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ts-label" for="npwp">NPWP <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="npwp" name="npwp" value="{{ old('npwp', $inv->npwp) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ts-label" for="reference_buyer">Reference / Buyer (Opsional)</label>
+                            <input type="text" class="form-control" id="reference_buyer" name="reference_buyer" value="{{ old('reference_buyer', $inv->reference_buyer) }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="ts-label" for="tgl_jual">Invoice Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="tgl_jual" name="tgl_jual" value="{{ old('tgl_jual', $tglJual) }}" required>
+                            <input type="hidden" name="jam" value="{{ $jamJual }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="ts-label" for="tgl_selesai">Delivery Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="tgl_selesai" name="tgl_selesai" value="{{ old('tgl_selesai', $tglSelesai) }}" required>
+                        </div>
+                    </div>
+
+                    <div class="ts-section-title">
+                        <i class="ri-building-2-line text-primary"></i> Bill To &amp; Administrasi
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="ts-label" for="pelanggan">Bill To <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="pelanggan" name="pelanggan" value="{{ old('pelanggan', $inv->customer) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ts-label" for="tlp">No. Telepon</label>
+                            <input type="text" class="form-control" id="tlp" name="tlp" value="{{ old('tlp', $inv->no_telepon) }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ts-label" for="adm">Nama Admin <span class="text-danger">*</span></label>
+                            <select class="form-select" id="adm" name="adm" required>
+                                @foreach($admins as $a)
+                                    <option value="{{ $a->id }}" {{ old('adm', $inv->admin) == $a->id ? 'selected' : '' }}>{{ $a->nama }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="ts-label" for="bill_to_address">Alamat Bill To</label>
+                            <textarea class="form-control" id="bill_to_address" name="bill_to_address" rows="3">{{ old('bill_to_address', $inv->bill_to_address) }}</textarea>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="ts-label" for="jns_pem">Jenis Pembayaran <span class="text-danger">*</span></label>
+                            <select class="form-select" id="jns_pem" name="jns_pem" required>
+                                @foreach(['PO' => 'PO (Belum Lunas)', 'Transfer DP' => 'Transfer DP', 'Transfer Lunas' => 'Transfer Lunas', 'Cash Belum Lunas' => 'Cash Belum Lunas'] as $val => $lbl)
+                                    <option value="{{ $val }}" {{ old('jns_pem', $inv->jenis_pembayaran) == $val ? 'selected' : '' }}>{{ $lbl }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="ts-label" for="no_rek">Rekening Pembayaran</label>
+                            <select class="form-select" id="no_rek" name="no_rek">
+                                @forelse($rekenings as $rek)
+                                    <option value="{{ $rek->id }}" {{ old('no_rek', $inv->no_rek) == $rek->id ? 'selected' : '' }}>
+                                        {{ $rek->nama_bank }} - {{ $rek->nomor_rekening }} ({{ $rek->atas_nama }})
+                                    </option>
+                                @empty
+                                    <option value="Bank Mandiri">Bank Mandiri - 1050009589999 (PT. Total Karya Berkah)</option>
+                                @endforelse
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="ts-section-title mb-0 border-0 pb-0">
+                            <i class="ri-list-check-2 text-success"></i> Rincian Pekerjaan / Layanan
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary" id="btnAddRow" style="border-radius: 7px;">
+                            <i class="ri-add-line"></i> Tambah Baris
+                        </button>
+                    </div>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered ts-items-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 90px;" class="text-center">Quantity</th>
+                                    <th>Description</th>
+                                    <th style="width: 110px;">Unit</th>
+                                    <th style="width: 180px;">Unit Price (IDR)</th>
+                                    <th style="width: 180px;" class="text-end">Amount IDR</th>
+                                    <th style="width: 50px;" class="text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsBody">
+                                @forelse($inv->penjualanBarang as $line)
+                                    <tr class="item-row">
+                                        <td><input type="number" name="qty[]" class="form-control text-center input-qty" min="1" value="{{ $line->qty }}" required></td>
+                                        <td><textarea name="deskripsi_item[]" class="form-control" rows="2" required>{{ $line->deskripsi_item }}</textarea></td>
+                                        <td><input type="text" name="satuan[]" class="form-control" value="{{ $line->satuan }}"></td>
+                                        <td><input type="text" name="hrg[]" class="form-control text-end input-price" value="{{ number_format($line->harga, 0, ',', '.') }}" required></td>
+                                        <td><input type="text" class="form-control text-end fw-bold input-amount" value="{{ number_format($line->jumlah_harga, 0, ',', '.') }}" readonly></td>
+                                        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="ri-delete-bin-line"></i></button></td>
+                                    </tr>
+                                @empty
+                                    <tr class="item-row">
+                                        <td><input type="number" name="qty[]" class="form-control text-center input-qty" min="1" value="1" required></td>
+                                        <td><textarea name="deskripsi_item[]" class="form-control" rows="2" required></textarea></td>
+                                        <td><input type="text" name="satuan[]" class="form-control"></td>
+                                        <td><input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="0" required></td>
+                                        <td><input type="text" class="form-control text-end fw-bold input-amount" value="0" readonly></td>
+                                        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="ri-delete-bin-line"></i></button></td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="row justify-content-end">
+                        <div class="col-md-5">
+                            <div class="ts-summary-box">
+                                <div class="row g-2 align-items-center mb-2">
+                                    <div class="col-6">
+                                        <label class="ts-label mb-0" for="ppn">VAT / PPN (%)</label>
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" step="0.01" min="0" max="100" class="form-control text-end" id="ppn" name="ppn" value="{{ old('ppn', $inv->ppn ?? 11) }}">
+                                    </div>
+                                </div>
+                                <div class="ts-sum-row">
+                                    <span>Gross Amount</span>
+                                    <strong id="dispGross">IDR 0</strong>
+                                </div>
+                                <div class="ts-sum-row">
+                                    <span>VAT (<span id="dispPpnPct">{{ $inv->ppn ?? 11 }}</span>%)</span>
+                                    <strong id="dispVat">IDR 0</strong>
+                                </div>
+                                <div class="ts-sum-row">
+                                    <span>Net Amount</span>
+                                    <strong id="dispNet">IDR 0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer d-flex justify-content-end gap-2" style="background: #181E26; border-top: 1px solid #282E37; padding: 14px 22px;">
+                    <a href="{{ route('list_invoice_tokabe') }}" class="btn btn-outline-secondary px-4" style="border-radius: 8px;">Batal</a>
+                    <button type="submit" class="btn btn-warning px-4 fw-semibold text-dark" style="border-radius: 8px;">
+                        <i class="ri-save-3-line me-1"></i> Perbarui Invoice Telkomsel
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@section('plugins')
+<script>
+(function () {
+    const itemsBody = document.getElementById('itemsBody');
+    const btnAddRow = document.getElementById('btnAddRow');
+    const ppnInput = document.getElementById('ppn');
+
+    function formatIDR(num) {
+        return Math.round(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    function parseNum(val) {
+        return parseFloat(String(val || '').replace(/[^0-9]/g, '')) || 0;
+    }
+    function recalc() {
+        let gross = 0;
+        itemsBody.querySelectorAll('tr.item-row').forEach((row) => {
+            const qty = Math.max(1, parseFloat(row.querySelector('.input-qty').value) || 1);
+            const price = parseNum(row.querySelector('.input-price').value);
+            const amount = qty * price;
+            row.querySelector('.input-amount').value = formatIDR(amount);
+            gross += amount;
+        });
+        const ppnPct = Math.max(0, parseFloat(ppnInput.value) || 0);
+        const vat = Math.round((ppnPct / 100) * gross);
+        const net = gross + vat;
+        document.getElementById('dispPpnPct').textContent = ppnPct;
+        document.getElementById('dispGross').textContent = 'IDR ' + formatIDR(gross);
+        document.getElementById('dispVat').textContent = 'IDR ' + formatIDR(vat);
+        document.getElementById('dispNet').textContent = 'IDR ' + formatIDR(net);
+    }
+
+    itemsBody.addEventListener('input', (e) => {
+        if (e.target.classList.contains('input-price')) {
+            const raw = parseNum(e.target.value);
+            e.target.value = raw > 0 ? formatIDR(raw) : '';
+        }
+        recalc();
+    });
+    itemsBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-remove-row');
+        if (!btn) return;
+        if (itemsBody.querySelectorAll('tr.item-row').length <= 1) return;
+        btn.closest('tr.item-row').remove();
+        recalc();
+    });
+    btnAddRow.addEventListener('click', () => {
+        const tr = document.createElement('tr');
+        tr.className = 'item-row';
+        tr.innerHTML = `
+            <td><input type="number" name="qty[]" class="form-control text-center input-qty" min="1" value="1" required></td>
+            <td><textarea name="deskripsi_item[]" class="form-control" rows="2" required></textarea></td>
+            <td><input type="text" name="satuan[]" class="form-control"></td>
+            <td><input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="0" required></td>
+            <td><input type="text" class="form-control text-end fw-bold input-amount" value="0" readonly></td>
+            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="ri-delete-bin-line"></i></button></td>
+        `;
+        itemsBody.appendChild(tr);
+        recalc();
+    });
+    ppnInput.addEventListener('input', recalc);
+    recalc();
+})();
+</script>
+@endsection

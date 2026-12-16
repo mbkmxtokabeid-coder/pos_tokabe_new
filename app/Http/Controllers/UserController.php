@@ -40,12 +40,13 @@ class UserController extends Controller
     ]);
 
     User::create([
-      'nama'          => $request->namaKaryawan,
-      'email'         => $request->email,
-      'password'      => Hash::make($request->password),
-      'nomor_telepon' => $request->no_telp ? substr(trim($request->no_telp), 0, 30) : null,
-      'role'          => $request->role,
-      'status'        => 'Aktif',
+      'nama'              => $request->namaKaryawan,
+      'email'             => $request->email,
+      'password'          => Hash::make($request->password),
+      'nomor_telepon'     => $request->no_telp ? substr(trim($request->no_telp), 0, 30) : null,
+      'role'              => $request->role,
+      'status'            => 'Aktif',
+      'is_invoice_signer' => $request->boolean('is_invoice_signer'),
     ]);
 
     Alert::success('User Berhasil ditambahkan');
@@ -99,11 +100,12 @@ class UserController extends Controller
     }
 
     $updateData = [
-      'nama'          => $request->namaKaryawan,
-      'email'         => $request->email,
-      'nomor_telepon' => $request->no_telp ? substr(trim($request->no_telp), 0, 30) : null,
-      'role'          => $request->role,
-      'status'        => 'Aktif',
+      'nama'              => $request->namaKaryawan,
+      'email'             => $request->email,
+      'nomor_telepon'     => $request->no_telp ? substr(trim($request->no_telp), 0, 30) : null,
+      'role'              => $request->role,
+      'status'            => $user->status ?: 'Aktif',
+      'is_invoice_signer' => $request->boolean('is_invoice_signer'),
     ];
 
     if ($request->filled('password')) {
@@ -113,6 +115,26 @@ class UserController extends Controller
     $user->update($updateData);
     Alert::success('User Berhasil diubah');
     return redirect('daftar-user');
+  }
+
+  public function toggleInvoiceSigner($id)
+  {
+    $user = User::find($id);
+    if (!$user) {
+      Alert::error('User tidak ditemukan');
+      return redirect()->back();
+    }
+
+    $user->is_invoice_signer = !$user->is_invoice_signer;
+    $user->save();
+
+    if ($user->is_invoice_signer) {
+      Alert::success('Akses Diaktifkan', "{$user->nama} sekarang tampil di pilihan Admin / TTD Invoice.");
+    } else {
+      Alert::success('Akses Dinonaktifkan', "{$user->nama} disembunyikan dari pilihan Admin / TTD Invoice.");
+    }
+
+    return redirect()->route('user.index');
   }
 
   function profiles()

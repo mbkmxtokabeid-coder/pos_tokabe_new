@@ -1412,10 +1412,31 @@
                       </div>
                       <p class="mb-0 mt-1" style="font-size: 13px; color: var(--text-tertiary, #94A3B8);">Daftar data transaksi dan status pembayaran invoice Tokabe</p>
                   </div>
-                  <div>
-                      <a href="{{ route('add.inv.tkb') }}" class="btn-create-invoice">
+                  <div class="dropdown">
+                      <button type="button" class="btn-create-invoice dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="border:none;">
                           <i class="ri-add-line fs-18"></i>Tambah Invoice
-                      </a>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end" style="background:#161B22;border:1px solid #282E37;border-radius:10px;padding:6px;min-width:240px;box-shadow:0 10px 28px rgba(0,0,0,0.45);">
+                          <li>
+                              <a class="dropdown-item d-flex align-items-start gap-2 rounded-2 py-2 px-3" href="{{ route('add.inv.tkb') }}" style="color:#F1F5F9;">
+                                  <i class="ri-file-text-line fs-18 text-primary mt-1"></i>
+                                  <div>
+                                      <div class="fw-semibold" style="font-size:13.5px;">Invoice Umum</div>
+                                      <div style="font-size:11.5px;color:#94A3B8;">Format invoice standar Tokabe</div>
+                                  </div>
+                              </a>
+                          </li>
+                          <li style="height:1px;background:#282E37;margin:4px 0;"></li>
+                          <li>
+                              <a class="dropdown-item d-flex align-items-start gap-2 rounded-2 py-2 px-3" href="{{ route('add.inv.telkomsel') }}" style="color:#F1F5F9;">
+                                  <i class="las la-broadcast-tower fs-18 text-danger mt-1"></i>
+                                  <div>
+                                      <div class="fw-semibold" style="font-size:13.5px;">Invoice Telkomsel</div>
+                                      <div style="font-size:11.5px;color:#94A3B8;">Dilengkapi NO PO, NO BAST &amp; NPWP</div>
+                                  </div>
+                              </a>
+                          </li>
+                      </ul>
                   </div>
               </div>
           </div>
@@ -2096,7 +2117,7 @@
 
                                                   <li>
 
-                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="{{route('cetak.inv.tkb',['id' => $inv->id, 'type' => 'asli'])}}" target="_blank">
+                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="{{ !empty($inv->is_telkomsel) ? route('cetak.inv.telkomsel', ['id' => $inv->id, 'type' => 'asli']) : route('cetak.inv.tkb',['id' => $inv->id, 'type' => 'asli']) }}" target="_blank">
 
                                                           <i class="ri-printer-line" style="font-size:16px;color:var(--brand,#6366F1);flex-shrink:0;"></i>Cetak Invoice (Asli)
 
@@ -2106,7 +2127,7 @@
 
                                                   <li>
 
-                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="{{route('cetak.inv.tkb',['id' => $inv->id, 'type' => 'copy'])}}" target="_blank">
+                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="{{ !empty($inv->is_telkomsel) ? route('cetak.inv.telkomsel', ['id' => $inv->id, 'type' => 'copy']) : route('cetak.inv.tkb',['id' => $inv->id, 'type' => 'copy']) }}" target="_blank">
 
                                                           <i class="ri-printer-line" style="font-size:16px;color:var(--danger,#EF4444);flex-shrink:0;"></i>Cetak Invoice (Copy)
 
@@ -2120,7 +2141,7 @@
 
                                                   <li>
 
-                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="{{route('download.inv.tkb',['id' => $inv->id])}}" target="_blank">
+                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="{{ !empty($inv->is_telkomsel) ? route('cetak.inv.telkomsel', ['id' => $inv->id]) : route('download.inv.tkb',['id' => $inv->id]) }}" target="_blank">
 
                                                           <i class="ri-download-line" style="font-size:16px;color:var(--text-tertiary,#94A3B8);flex-shrink:0;"></i>Download
 
@@ -2150,7 +2171,7 @@
                                                   {{-- === EDIT: Pemilik langsung, atau Admin jika status sudah Unlock === --}}
                                                   @if($canManageTkb)
                                                   <li>
-                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="{{ route('edit.inv.tkb', $inv->id) }}">
+                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="{{ !empty($inv->is_telkomsel) ? route('edit.inv.telkomsel', $inv->id) : route('edit.inv.tkb', $inv->id) }}">
                                                           <i class="ri-pencil-line" style="font-size:16px;color:var(--text-tertiary,#94A3B8);flex-shrink:0;"></i>Edit
                                                       </a>
                                                   </li>

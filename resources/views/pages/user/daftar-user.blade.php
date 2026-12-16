@@ -156,6 +156,42 @@
         border-radius: 6px !important;
         font-size: 11.5px !important;
     }
+    .badge-signer-on {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background-color: rgba(16, 185, 129, 0.12) !important;
+        color: #34D399 !important;
+        border: 1px solid rgba(16, 185, 129, 0.32) !important;
+        font-weight: 600 !important;
+        padding: 4px 10px !important;
+        border-radius: 6px !important;
+        font-size: 11.5px !important;
+        text-decoration: none !important;
+        transition: all 150ms ease !important;
+    }
+    .badge-signer-on:hover {
+        background-color: rgba(16, 185, 129, 0.22) !important;
+        color: #6EE7B7 !important;
+    }
+    .badge-signer-off {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background-color: rgba(148, 163, 184, 0.1) !important;
+        color: #94A3B8 !important;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        font-weight: 600 !important;
+        padding: 4px 10px !important;
+        border-radius: 6px !important;
+        font-size: 11.5px !important;
+        text-decoration: none !important;
+        transition: all 150ms ease !important;
+    }
+    .badge-signer-off:hover {
+        background-color: rgba(148, 163, 184, 0.2) !important;
+        color: #E2E8F0 !important;
+    }
 
     /* Action button & Dropdown */
     .btn-action-more {
@@ -298,6 +334,7 @@
                     <th scope="col">Email</th>
                     <th scope="col" class="text-center">Role</th>
                     <th scope="col">Nomor Telepon</th>
+                    <th scope="col" class="text-center">TTD Invoice</th>
                     <th scope="col" class="text-center">Status</th>
                     <th scope="col" class="text-center" style="width: 80px;">Aksi</th>
                   </tr>
@@ -319,6 +356,21 @@
                     </td>
                     <td><span class="cell-phone">{{ $user->nomor_telepon ?: '-' }}</span></td>
                     <td class="text-center">
+                      <form method="POST" action="{{ route('user.toggle_invoice_signer', $user->id) }}" class="d-inline">
+                        @csrf
+                        <button type="submit"
+                           class="{{ $user->is_invoice_signer ? 'badge-signer-on' : 'badge-signer-off' }}"
+                           style="cursor: pointer;"
+                           title="Klik untuk ubah akses tampil di Nama Admin / TTD Invoice">
+                          @if ($user->is_invoice_signer)
+                            <i class="ri-quill-pen-line"></i>Tampil
+                          @else
+                            <i class="ri-forbid-line"></i>Tidak Tampil
+                          @endif
+                        </button>
+                      </form>
+                    </td>
+                    <td class="text-center">
                       @if ($user->status == 'Aktif')
                         <span class="badge-status-aktif">
                           <i class="ri-checkbox-circle-line"></i>Aktif
@@ -339,6 +391,18 @@
                             <a class="dropdown-item" href="{{ route('user.edit', $user->id) }}">
                               <i class="ri-edit-line text-warning fs-15 me-2"></i>Edit Karyawan
                             </a>
+                          </li>
+                          <li>
+                            <form method="POST" action="{{ route('user.toggle_invoice_signer', $user->id) }}" class="m-0">
+                              @csrf
+                              <button type="submit" class="dropdown-item w-100 border-0 bg-transparent text-start">
+                                @if ($user->is_invoice_signer)
+                                  <i class="ri-eye-off-line text-muted fs-15 me-2"></i>Sembunyikan TTD Invoice
+                                @else
+                                  <i class="ri-quill-pen-line text-info fs-15 me-2"></i>Tampilkan di TTD Invoice
+                                @endif
+                              </button>
+                            </form>
                           </li>
                           @if ($user->status == 'Aktif')
                           <li>

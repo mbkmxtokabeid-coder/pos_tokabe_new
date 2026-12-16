@@ -20,6 +20,7 @@ use App\Http\Controllers\KategoriBebanController;
 use App\Http\Controllers\SptMasaController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\KategoriInvoiceController;
+use App\Http\Controllers\InvoiceTelkomselController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\TokenController;
@@ -54,6 +55,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/post-user', [UserController::class, 'storeUser'])->name('user.store');
             Route::get('/daftar-user', [UserController::class, 'index'])->name('user.index');
             Route::get('/status-user/{id}', [UserController::class, 'status'])->name('user.status');
+            Route::post('/toggle-invoice-signer/{id}', [UserController::class, 'toggleInvoiceSigner'])->name('user.toggle_invoice_signer');
             Route::get('/edit-user/{id}', [UserController::class, 'edit'])->name('user.edit');
             Route::put('/update-user/{id}', [UserController::class, 'update'])->name('user.update');
             
@@ -99,6 +101,16 @@ Route::group(['middleware' => ['auth']], function () {
             Route::put('update-InvoiceTokabe/{id}', [PenjualanTokabeController::class, 'updateInvoice'])->name('update-invoiceTokabe');
             Route::get('/ubah-status/{status}/{id}', [PenjualanTokabeController::class, 'ubahStatus'])->name('ubahStatus.tkb');
             Route::get('/cetakTKB/{id}', [PenjualanTokabeController::class, 'cetakInvoiceTKB'])->name('cetak.inv.tkb');
+
+            // ROUTE KHUSUS INVOICE TELKOMSEL
+            Route::get('/list-invoice/telkomsel', [InvoiceTelkomselController::class, 'index'])->name('list_invoice_telkomsel');
+            Route::get('/addInvoiceTelkomsel', [InvoiceTelkomselController::class, 'create'])->name('add.inv.telkomsel');
+            Route::post('/addInvoiceTelkomsel', [InvoiceTelkomselController::class, 'store'])->name('store.inv.telkomsel');
+            Route::get('/editInvoiceTelkomsel/{id}/edit', [InvoiceTelkomselController::class, 'edit'])->name('edit.inv.telkomsel');
+            Route::put('/updateInvoiceTelkomsel/{id}', [InvoiceTelkomselController::class, 'update'])->name('update.inv.telkomsel');
+            Route::delete('/deleteInvoiceTelkomsel/{id}', [InvoiceTelkomselController::class, 'destroy'])->middleware('role:Pemilik')->name('delete.inv.telkomsel');
+            Route::get('/cetakTelkomsel/{id}', [InvoiceTelkomselController::class, 'cetak'])->name('cetak.inv.telkomsel');
+            Route::get('/downloadTelkomsel/{id}/pdf', [InvoiceTelkomselController::class, 'downloadPdf'])->name('download.inv.telkomsel.pdf');
             Route::get('/get-invoice-number', [PenjualanTokabeController::class, 'getUpdatedInvoiceNumber']);
             Route::get('/invoice/get-invoice-number', [PenjualanTokabeController::class, 'getUpdatedInvoiceNumber']);
             Route::post('/tokabe/request-edit-faktur/{id}', [PenjualanTokabeController::class, 'requestEditFaktur'])->name('tokabe.request.edit_faktur');
@@ -279,6 +291,7 @@ Route::get('/login', function () {
 
 // ROUTE PUBLIC DOWNLOAD (tanpa login)
 Route::get('/view/download/invoiceTKB/{id}', [PenjualanTokabeController::class, 'viewDownloadInvoiceTKB'])->name('download.inv.tkb');
+Route::get('/view/download/invoiceTKB/{id}/pdf', [PenjualanTokabeController::class, 'downloadPdfInvoiceTKB'])->name('download.inv.tkb.pdf');
 
 // ROUTE PUBLIC DOWNLOAD TOKABE (BERLAKU 7 HARI)
 Route::get('/invoice-tkb/public-download/{id}', [PenjualanTokabeController::class, 'publicDownloadTokabe'])

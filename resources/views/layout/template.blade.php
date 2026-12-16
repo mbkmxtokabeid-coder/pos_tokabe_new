@@ -113,6 +113,7 @@
         document.addEventListener('mouseover', function (e) {
             var a = e.target.closest('a');
             if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download')) return;
+            if (/\/(toggle|status|ubah-status|delete|hapus|batal|logout)/i.test(a.pathname)) return;
             if (a.origin === window.location.origin && a.pathname !== window.location.pathname && !prefetched.has(a.href)) {
                 prefetched.add(a.href);
                 var link = document.createElement('link');
@@ -1402,7 +1403,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link {{ Request::is('list-invoice/tokabe*') || Request::is('list_invoice*') || Request::is('addInvoiceTokabe*') ? 'active' : '' }}" href="{{ route('list_invoice_tokabe') }}">
+                        <a class="nav-link menu-link {{ Request::is('list-invoice/tokabe*') || Request::is('list_invoice*') || Request::is('addInvoiceTokabe*') || Request::is('addInvoiceTelkomsel*') || Request::is('editInvoiceTelkomsel*') ? 'active' : '' }}" href="{{ route('list_invoice_tokabe') }}">
                             <span class="icon-box"><i class="las la-file-invoice-dollar menu-icon"></i></span>
                             <span class="menu-text" data-key="t-invoices">Invoice Keluar</span>
                         </a>

@@ -239,6 +239,23 @@
                     <span class="help-block error-help-block">{{ $message }}</span>
                   @enderror
                 </div>
+
+                {{-- Akses Tampil di Nama Admin / TTD Invoice --}}
+                <div class="col-12">
+                  <div class="p-3 rounded-3 d-flex align-items-center justify-content-between gap-3" style="background-color: #181E26; border: 1px solid #282E37;">
+                    <div>
+                      <div style="font-size: 13.5px; font-weight: 600; color: #F1F5F9;">
+                        <i class="ri-quill-pen-line text-primary me-1"></i>Tampil di Pilihan Admin / Tanda Tangan Invoice
+                      </div>
+                      <div style="font-size: 12px; color: #94A3B8; margin-top: 2px;">
+                        Jika aktif, nama karyawan ini akan muncul pada pilihan <strong>Nama Admin</strong> saat tambah/edit invoice dan tercetak sebagai tanda tangan di invoice.
+                      </div>
+                    </div>
+                    <div class="form-check form-switch form-switch-md mb-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="is_invoice_signer" name="is_invoice_signer" value="1" {{ old('is_invoice_signer', $user->is_invoice_signer) ? 'checked' : '' }} style="cursor: pointer;">
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 

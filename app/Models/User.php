@@ -24,6 +24,7 @@ class User extends Authenticatable
         'nomor_telepon',
         'status',
         'role',
+        'is_invoice_signer',
         'device_token',
     ];
 
@@ -44,6 +45,7 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'is_invoice_signer' => 'boolean',
     ];
     protected $guarded = [];
 }
