@@ -658,7 +658,7 @@
     #scroll-horizontal-custom th:nth-child(10), #scroll-horizontal-custom td:nth-child(10) { width: 130px; text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap !important; }
     #scroll-horizontal-custom th:nth-child(11), #scroll-horizontal-custom td:nth-child(11) { width: 155px; text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap !important; }
     #scroll-horizontal-custom th:nth-child(12), #scroll-horizontal-custom td:nth-child(12) { width: 150px; min-width: 140px; text-align: center !important; white-space: nowrap !important; }
-    #scroll-horizontal-custom th:nth-child(13), #scroll-horizontal-custom td:nth-child(13) { width: 155px; min-width: 145px; text-align: center !important; white-space: nowrap !important; }
+    #scroll-horizontal-custom th:nth-child(13), #scroll-horizontal-custom td:nth-child(13) { width: 175px; min-width: 165px; text-align: center !important; white-space: nowrap !important; }
     #scroll-horizontal-custom th:nth-child(14), #scroll-horizontal-custom td:nth-child(14) { width: 130px; text-align: left !important; }
 
     /* Kolom Aksi Sticky di Kanan (Kolom 15) — Akses Cepat Tanpa Perlu Scroll Horizontal */
@@ -1168,12 +1168,12 @@
           <p class="kpi-section-title">Statistik Nilai Invoice Periode Tahunan & Bulanan</p>
       </div>
       <div class="row g-3 mb-2">
-          {{-- Card 1: Total Invoice Tahun Ini --}}
+          {{-- Card 1: Total Pendapatan Bersih Tahun Ini --}}
           <div class="col-xl-4 col-md-6">
               <div class="kpi-card kpi-card--brand">
                   <div class="kpi-card__body">
                       <div class="kpi-card__header">
-                          <p class="kpi-card__overline" id="custom-card-title-1">Total Invoice Tahun Ini</p>
+                          <p class="kpi-card__overline" id="custom-card-title-1">Total Pendapatan Bersih Tahun Ini</p>
                           <div class="kpi-card__icon" aria-hidden="true">
                               <i class="ri-file-text-line"></i>
                           </div>
@@ -1181,7 +1181,7 @@
                       <p class="kpi-card__value" id="custom-card-val-1">Rp {{ number_format($jumlahPerTahun, 0, ',', '.') }}</p>
                       <div class="kpi-card__footer">
                           <span class="kpi-badge" id="custom-card-count-1">{{ $jlhInvoice }}</span>
-                          <p class="kpi-card__label" id="custom-card-desc-1">Invoice Dibuat Tahun {{ date('Y') }}</p>
+                          <p class="kpi-card__label" id="custom-card-desc-1">Invoice Aktif Tahun {{ date('Y') }} (Sebelum PPN)</p>
                       </div>
                   </div>
               </div>
@@ -1200,7 +1200,7 @@
                       <p class="kpi-card__value" id="custom-card-val-2">Rp {{ number_format($totalLunasThn, 0, ',', '.') }}</p>
                       <div class="kpi-card__footer">
                           <span class="kpi-badge" id="custom-card-count-2">{{ $lunas }}</span>
-                          <p class="kpi-card__label" id="custom-card-desc-2">Invoice Berstatus Lunas Tahun {{ date('Y') }}</p>
+                          <p class="kpi-card__label" id="custom-card-desc-2">Invoice Lunas Tahun {{ date('Y') }} (Sebelum PPN)</p>
                       </div>
                   </div>
               </div>
@@ -1443,11 +1443,12 @@
 
                       <div class="d-flex flex-wrap align-items-center gap-2">
                           <div class="d-inline-flex align-items-center gap-2">
-                              <label for="filter-custom-jenis-transaksi" class="mb-0 text-muted" style="font-size: 12px; font-weight: 600;">Jenis Transaksi:</label>
-                              <select id="filter-custom-jenis-transaksi" class="form-select form-select-sm dash-select" style="min-width: 155px; height: 32px; font-size: 12.5px;" onchange="filterCustomTableJenisTransaksi(this.value)">
-                                  <option value="">Semua Transaksi</option>
-                                  <option value="PADI UMKM">PADI UMKM ({{ $penjualan->where('is_padi_umkm', true)->count() }})</option>
-                                  <option value="Non-PADI UMKM">Non-PADI UMKM ({{ $penjualan->where('is_padi_umkm', false)->count() }})</option>
+                              <label for="filter-custom-rekening-tujuan" class="mb-0 text-muted" style="font-size: 12px; font-weight: 600;">Rekening Tujuan:</label>
+                              <select id="filter-custom-rekening-tujuan" class="form-select form-select-sm dash-select" style="min-width: 195px; height: 32px; font-size: 12.5px;" onchange="filterCustomTableRekeningTujuan(this.value)">
+                                  <option value="">Semua Rekening</option>
+                                  @foreach ($rekeningFilterOptions ?? [] as $rekOpt)
+                                      <option value="{{ $rekOpt['label'] }}">{{ $rekOpt['label'] }} ({{ $rekOpt['count'] }})</option>
+                                  @endforeach
                               </select>
                           </div>
                           <button type="button" id="btn-toggle-all-custom-rows" class="btn btn-sm" style="background: rgba(139, 92, 246, 0.15); color: #DDD6FE; border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 8px;">
@@ -1486,7 +1487,7 @@
                                       <th scope="col" class="text-end">Panjar (DP)</th>
                                       <th scope="col" class="text-end">Total Pembayaran</th>
                                       <th scope="col" class="text-center">Tipe Pembayaran</th>
-                                      <th scope="col" class="text-center">Jenis Transaksi</th>
+                                      <th scope="col" class="text-center">Rekening Tujuan</th>
                                       <th scope="col">Admin</th>
                                       <th scope="col" class="text-center">Aksi</th>
                                   </tr>
@@ -1638,13 +1639,14 @@
                                               @endif
                                           </td>
 
-                                          <!-- Jenis Transaksi (PADI UMKM) -->
-                                          <td class="text-center" data-order="{{ $inv->is_padi_umkm ? 'PADI UMKM' : 'Non-PADI UMKM' }}" data-search="{{ $inv->is_padi_umkm ? 'PADI UMKM' : 'Non-PADI UMKM' }}">
-                                              @if ($inv->is_padi_umkm)
-                                                  <span class="badge" style="background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 10px; border-radius: 6px; font-weight: 600;">PADI UMKM</span>
-                                              @else
-                                                  <span class="badge" style="background: rgba(148, 163, 184, 0.12); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.25); padding: 4px 10px; border-radius: 6px; font-weight: 500;">Non-PADI UMKM</span>
-                                              @endif
+                                          <!-- Rekening Tujuan -->
+                                          <td class="text-center" data-order="{{ $inv->rekening_label }}" data-search="{{ $inv->rekening_label }}" title="{{ $inv->rekening_formatted }}">
+                                              <div class="d-inline-flex flex-column align-items-center" style="line-height: 1.25;">
+                                                  <span class="badge" style="background: rgba(59, 130, 246, 0.14); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.35); padding: 3px 10px; border-radius: 6px; font-weight: 600;">
+                                                      <i class="ri-bank-line"></i> {{ $inv->rekening_bank }}
+                                                  </span>
+                                                  <small style="color: #94A3B8; font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums;">{{ $inv->rekening_nomor }}</small>
+                                              </div>
                                           </td>
 
                                           <!-- Admin -->
@@ -1982,10 +1984,11 @@
         }
     }
 
-    function filterCustomTableJenisTransaksi(jenis) {
+    function filterCustomTableRekeningTujuan(rekening) {
         if (customDataTable) {
-            if (jenis) {
-                customDataTable.column(12).search('^' + jenis + '$', true, false).draw();
+            if (rekening) {
+                const escaped = $.fn.dataTable.util.escapeRegex(rekening);
+                customDataTable.column(12).search('^' + escaped + '$', true, false).draw();
             } else {
                 customDataTable.column(12).search('').draw();
             }
@@ -2067,15 +2070,15 @@
                     // Section 1: 5 Transaction Cards Statistik Invoice
                     if (res.card1) {
                         $('#custom-card-val-1').text('Rp ' + res.card1.nominal);
-                        $('#custom-card-title-1').text('TOTAL INVOICE ' + label);
+                        $('#custom-card-title-1').text('TOTAL PENDAPATAN BERSIH ' + label);
                         $('#custom-card-count-1').text(res.card1.count);
-                        $('#custom-card-desc-1').text('Invoice Dibuat ' + label);
+                        $('#custom-card-desc-1').text('Invoice Aktif ' + label + ' (Sebelum PPN)');
                     }
                     if (res.card2) {
                         $('#custom-card-val-2').text('Rp ' + res.card2.nominal);
                         $('#custom-card-title-2').text('TOTAL INVOICE LUNAS ' + label);
                         $('#custom-card-count-2').text(res.card2.count);
-                        $('#custom-card-desc-2').text('Invoice Berstatus Lunas ' + label);
+                        $('#custom-card-desc-2').text('Invoice Lunas ' + label + ' (Sebelum PPN)');
                     }
                     if (res.card3) {
                         $('#custom-card-val-3').text('Rp ' + res.card3.nominal);
@@ -2099,6 +2102,7 @@
                     // Section 3: Batal
                     if (res.card5) {
                         $('#custom-card-val-5').text('Rp ' + res.card5.nominal);
+                        $('#custom-card-title-5').text('INVOICE DIBATALKAN ' + label);
                         $('#custom-card-count-5').text(res.card5.count);
                     }
 

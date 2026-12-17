@@ -428,7 +428,7 @@
     #scroll-horizontal th:nth-child(10), #scroll-horizontal td:nth-child(10) { width: 130px; text-align: right !important; font-variant-numeric: tabular-nums; }
     #scroll-horizontal th:nth-child(11), #scroll-horizontal td:nth-child(11) { width: 155px; text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 600; }
     #scroll-horizontal th:nth-child(12), #scroll-horizontal td:nth-child(12) { width: 150px; min-width: 140px; text-align: center !important; }
-    #scroll-horizontal th:nth-child(13), #scroll-horizontal td:nth-child(13) { width: 155px; min-width: 145px; text-align: center !important; }
+    #scroll-horizontal th:nth-child(13), #scroll-horizontal td:nth-child(13) { width: 175px; min-width: 165px; text-align: center !important; }
     #scroll-horizontal th:nth-child(14), #scroll-horizontal td:nth-child(14) { width: 140px; text-align: left !important; }
 
     /* Kolom Aksi Sticky di Kanan (Kolom 15) — Akses Cepat Tanpa Perlu Scroll Horizontal */
@@ -1555,17 +1555,17 @@
           <div class="kpi-section-subtitle">Statistik nilai invoice tahunan, bulanan, dan pembatalan</div>
       </div>
       <div class="row g-3 mb-3">
-          {{-- Card 1: Total Invoice Tahun Ini --}}
+          {{-- Card 1: Total Pendapatan Bersih Tahun Ini --}}
           <div class="col-lg-4 col-md-6 col-12">
               <div class="kpi-card">
                   <div class="kpi-card__body">
                       <div>
-                          <p class="kpi-card__overline" id="tokabe-card-title-1">TOTAL INVOICE TAHUN INI</p>
+                          <p class="kpi-card__overline" id="tokabe-card-title-1">TOTAL PENDAPATAN BERSIH TAHUN INI</p>
                           <p class="kpi-card__value" id="tokabe-card-val-1">Rp {{ number_format($jumlahPerTahun, 0, ',', '.') }}</p>
                       </div>
                       <div class="kpi-card__footer">
                           <span class="kpi-badge" id="tokabe-card-count-1">{{ $jlhInvoice }}</span>
-                          <p class="kpi-card__label" id="tokabe-card-desc-1">Invoice Tahun {{ date('Y') }}</p>
+                          <p class="kpi-card__label" id="tokabe-card-desc-1">Invoice Aktif {{ date('Y') }} (Sebelum PPN)</p>
                       </div>
                   </div>
               </div>
@@ -1581,7 +1581,7 @@
                       </div>
                       <div class="kpi-card__footer">
                           <span class="kpi-badge" id="tokabe-card-count-2">{{ $lunas }}</span>
-                          <p class="kpi-card__label" id="tokabe-card-desc-2">Lunas Tahun {{ date('Y') }}</p>
+                          <p class="kpi-card__label" id="tokabe-card-desc-2">Lunas {{ date('Y') }} (Sebelum PPN)</p>
                       </div>
                   </div>
               </div>
@@ -1612,7 +1612,7 @@
                           <p class="kpi-card__value" id="tokabe-card-val-4">Rp {{ number_format($totalTerbayarBulan ?? 0, 0, ',', '.') }}</p>
                       </div>
                       <div class="kpi-card__footer">
-                          <span class="kpi-badge" id="tokabe-card-count-4">{{ $terbayarBulanCount ?? 0 }}</span>
+                          <span class="kpi-badge" id="tokabe-card-count-4">{{ $terbayarBulanCount ?? $countTerbayarBulan ?? 0 }}</span>
                           <p class="kpi-card__label" id="tokabe-card-desc-4">Bulan {{ \Carbon\Carbon::now()->locale('id')->isoFormat('MMMM') }}</p>
                       </div>
                   </div>
@@ -1783,11 +1783,12 @@
 
                       <div class="d-flex flex-wrap align-items-center gap-2">
                           <div class="d-inline-flex align-items-center gap-2">
-                              <label for="filter-jenis-transaksi" class="mb-0 text-muted" style="font-size: 12px; font-weight: 600;">Jenis Transaksi:</label>
-                              <select id="filter-jenis-transaksi" class="form-select form-select-sm dash-select" style="min-width: 155px; height: 32px; font-size: 12.5px;" onchange="filterTableJenisTransaksi(this.value)">
-                                  <option value="">Semua Transaksi</option>
-                                  <option value="PADI UMKM">PADI UMKM ({{ $penjualan->where('is_padi_umkm', true)->count() }})</option>
-                                  <option value="Non-PADI UMKM">Non-PADI UMKM ({{ $penjualan->where('is_padi_umkm', false)->count() }})</option>
+                              <label for="filter-rekening-tujuan" class="mb-0 text-muted" style="font-size: 12px; font-weight: 600;">Rekening Tujuan:</label>
+                              <select id="filter-rekening-tujuan" class="form-select form-select-sm dash-select" style="min-width: 195px; height: 32px; font-size: 12.5px;" onchange="filterTableRekeningTujuan(this.value)">
+                                  <option value="">Semua Rekening</option>
+                                  @foreach ($rekeningFilterOptions ?? [] as $rekOpt)
+                                      <option value="{{ $rekOpt['label'] }}">{{ $rekOpt['label'] }} ({{ $rekOpt['count'] }})</option>
+                                  @endforeach
                               </select>
                           </div>
                           <button type="button" id="btn-toggle-all-rows" class="btn btn-sm" style="background: rgba(99, 102, 241, 0.15); color: #C7D2FE; border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 8px;">
@@ -1829,7 +1830,7 @@
 
                                       <th scope="col">Tipe Pembayaran</th>
 
-                                      <th scope="col">Jenis Transaksi</th>
+                                      <th scope="col">Rekening Tujuan</th>
 
                                       <th scope="col">Admin</th>
 
@@ -1985,12 +1986,13 @@
                                           @endif
                                       </td>
 
-                                      <td class="text-center" data-order="{{ $inv->is_padi_umkm ? 'PADI UMKM' : 'Non-PADI UMKM' }}" data-search="{{ $inv->is_padi_umkm ? 'PADI UMKM' : 'Non-PADI UMKM' }}">
-                                          @if ($inv->is_padi_umkm)
-                                              <span class="badge" style="background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 10px; border-radius: 6px; font-weight: 600;">PADI UMKM</span>
-                                          @else
-                                              <span class="badge" style="background: rgba(148, 163, 184, 0.12); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.25); padding: 4px 10px; border-radius: 6px; font-weight: 500;">Non-PADI UMKM</span>
-                                          @endif
+                                      <td class="text-center" data-order="{{ $inv->rekening_label }}" data-search="{{ $inv->rekening_label }}" title="{{ $inv->rekening_formatted }}">
+                                          <div class="d-inline-flex flex-column align-items-center" style="line-height: 1.25;">
+                                              <span class="badge" style="background: rgba(59, 130, 246, 0.14); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.35); padding: 3px 10px; border-radius: 6px; font-weight: 600;">
+                                                  <i class="ri-bank-line"></i> {{ $inv->rekening_bank }}
+                                              </span>
+                                              <small style="color: #94A3B8; font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums;">{{ $inv->rekening_nomor }}</small>
+                                          </div>
                                       </td>
 
                                       <td><span style="color:#CBD5E1;">{{ $inv->user ? $inv->user->nama : "-" }}</span></td>
@@ -2353,10 +2355,11 @@
         }
     }
 
-    function filterTableJenisTransaksi(jenis) {
+    function filterTableRekeningTujuan(rekening) {
         if (invoiceTable) {
-            if (jenis) {
-                invoiceTable.column(12).search('^' + jenis + '$', true, false).draw();
+            if (rekening) {
+                const escaped = $.fn.dataTable.util.escapeRegex(rekening);
+                invoiceTable.column(12).search('^' + escaped + '$', true, false).draw();
             } else {
                 invoiceTable.column(12).search('').draw();
             }
@@ -2663,34 +2666,35 @@
 
                     // 5 Transaction Cards Statistik Invoice
                     $('#tokabe-card-val-1').text('Rp ' + res.card1.nominal);
-                    $('#tokabe-card-title-1').text('TOTAL INVOICE ' + label);
+                    $('#tokabe-card-title-1').text('TOTAL PENDAPATAN BERSIH ' + label);
                     $('#tokabe-card-count-1').text(res.card1.count);
-                    $('#tokabe-card-desc-1').text('Invoice Dibuat ' + label);
+                    $('#tokabe-card-desc-1').text('Invoice Aktif ' + label + ' (Sebelum PPN)');
 
                     $('#tokabe-card-val-2').text('Rp ' + res.card2.nominal);
-                    $('#tokabe-card-title-2').text('TOTAL INVOICE LUNAS ' + label);
+                    $('#tokabe-card-title-2').text('INVOICE LUNAS ' + label);
                     $('#tokabe-card-count-2').text(res.card2.count);
-                    $('#tokabe-card-desc-2').text('Invoice Berstatus Lunas ' + label);
+                    $('#tokabe-card-desc-2').text('Lunas ' + label + ' (Sebelum PPN)');
 
                     $('#tokabe-card-val-3').text('Rp ' + res.card3.nominal);
-                    $('#tokabe-card-title-3').text('TOTAL INVOICE BELUM LUNAS ' + label);
+                    $('#tokabe-card-title-3').text('BELUM LUNAS ' + label);
                     $('#tokabe-card-count-3').text(res.card3.count);
-                    $('#tokabe-card-desc-3').text('Sisa Tagihan Belum Lunas ' + label);
+                    $('#tokabe-card-desc-3').text('Sisa Tagihan ' + label);
 
                     $('#tokabe-card-val-4').text('Rp ' + res.card4.nominal);
-                    $('#tokabe-card-title-4').text('TOTAL TERBAYAR BULAN ' + res.card4MonthName);
+                    $('#tokabe-card-title-4').text('TERBAYAR BULAN ' + res.card4MonthName);
                     $('#tokabe-card-count-4').text(res.card4.count);
                     $('#tokabe-card-desc-4').text('Pembayaran Diterima Bulan ' + res.card4MonthName);
 
                     if (res.cardBulanBelum) {
                         $('#tokabe-card-val-bulan-belum').text('Rp ' + res.cardBulanBelum.nominal);
-                        $('#tokabe-card-title-bulan-belum').text('TOTAL BELUM TERBAYAR BULAN ' + res.card4MonthName);
+                        $('#tokabe-card-title-bulan-belum').text('BELUM LUNAS BULAN ' + res.card4MonthName);
                         $('#tokabe-card-count-bulan-belum').text(res.cardBulanBelum.count);
                         $('#tokabe-card-desc-bulan-belum').text('Sisa Tagihan Bulan ' + res.card4MonthName);
                     }
 
                     // Card 5: Dibatalkan
                     $('#tokabe-card-val-5').text('Rp ' + res.card5.nominal);
+                    $('#tokabe-card-title-5').text('INVOICE DIBATALKAN ' + label);
                     $('#tokabe-card-count-5').text(res.card5.count);
 
 

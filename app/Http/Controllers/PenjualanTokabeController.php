@@ -54,9 +54,9 @@ class PenjualanTokabeController extends Controller
                     $q->where('is_custom', 0)->orWhereNull('is_custom');
                 })
                 ->selectRaw("
-                    COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND status <> 'Batal' THEN 1 END) as jlh_invoice,
-                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status <> 'Batal' THEN total_pembayaran ELSE 0 END), 0) as total_per_tahun,
-                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN total_pembayaran ELSE 0 END), 0) as total_lunas,
+                    COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND COALESCE(status, '') <> 'Batal' THEN 1 END) as jlh_invoice,
+                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND COALESCE(status, '') <> 'Batal' THEN total_harga ELSE 0 END), 0) as total_per_tahun,
+                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN total_harga ELSE 0 END), 0) as total_lunas,
                     COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN 1 END) as lunas,
                     COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN sisa_pembayaran ELSE 0 END), 0) as jumlah_bb_per_tahun,
                     COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN 1 END) as belum_lunas,
@@ -65,9 +65,9 @@ class PenjualanTokabeController extends Controller
                     COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN sisa_pembayaran ELSE 0 END), 0) as jumlah_bb_per_bulan,
                     COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN 1 END) as belum_lunas_month,
                     COUNT(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN 1 END) as batal,
-                    COALESCE(SUM(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN total_pembayaran ELSE 0 END), 0) as jumlah_batal,
-                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status <> 'Batal' THEN total_pembayaran ELSE 0 END), 0) as total_per_bulan,
-                    COALESCE(SUM(CASE WHEN status <> 'Batal' THEN total_pembayaran ELSE 0 END), 0) as jumlah_invoice
+                    COALESCE(SUM(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN total_harga ELSE 0 END), 0) as jumlah_batal,
+                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND COALESCE(status, '') <> 'Batal' THEN total_harga ELSE 0 END), 0) as total_per_bulan,
+                    COALESCE(SUM(CASE WHEN COALESCE(status, '') <> 'Batal' THEN total_harga ELSE 0 END), 0) as jumlah_invoice
                 ", [
                     $yearNow, $yearNow, $yearNow, $yearNow, $yearNow, $yearNow,
                     $yearNow, $monthNow, $yearNow, $monthNow,
@@ -87,6 +87,7 @@ class PenjualanTokabeController extends Controller
                 'jumlahBBPerTahun' => $stats->jumlah_bb_per_tahun ?? 0,
                 'totalTerbayarBulan' => $stats->total_terbayar_bulan ?? 0,
                 'countTerbayarBulan' => $stats->count_terbayar_bulan ?? 0,
+                'terbayarBulanCount' => $stats->count_terbayar_bulan ?? 0,
                 'belumLunasMonth' => $stats->belum_lunas_month ?? 0,
                 'jumlahBBPerBulan' => $stats->jumlah_bb_per_bulan ?? 0,
                 'batal' => $stats->batal ?? 0,
@@ -116,8 +117,10 @@ class PenjualanTokabeController extends Controller
                 $q->where('is_custom', 0)->orWhereNull('is_custom');
             })
             ->whereYear('tgl_penjualan', $yearNow)
-            ->where('status', '!=', 'Batal')
-            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga')
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '<>', 'Batal');
+            })
+            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn')
             ->get();
 
         $ppnTotal = 0;
@@ -174,6 +177,7 @@ class PenjualanTokabeController extends Controller
             }
         }
         
+        $activeRekening = $rekenings->firstWhere('status', 'Aktif');
         foreach ($penjualan as $inv) {
             $inv->formatted_tgl_penjualan = Carbon::parse($inv->tgl_penjualan)->format('d M Y');
             $inv->formatted_tgl_update = Carbon::parse($inv->updated_at)->addHour(7)->format('d M Y H:i');
@@ -182,7 +186,15 @@ class PenjualanTokabeController extends Controller
             if ($inv->dp == null) {
                 $inv->dp = 0;
             }
+            $rekInfo = $this->resolveRekeningInfo($inv->no_rek, $rekenings, $activeRekening);
+            $inv->rekening_bank = $rekInfo['bank'];
+            $inv->rekening_nomor = $rekInfo['nomor'];
+            $inv->rekening_atas_nama = $rekInfo['atas_nama'];
+            $inv->rekening_label = $rekInfo['label'];
+            $inv->rekening_formatted = $rekInfo['formatted'];
         }
+
+        $rekeningFilterOptions = $this->buildRekeningFilterOptions($penjualan, $rekenings);
 
         $availableYears = DB::table('penjualan_tokabe')
             ->whereNull('deleted_at')
@@ -205,9 +217,9 @@ class PenjualanTokabeController extends Controller
         }
 
         return view('pages.invoices.tokabe.daftar-invoiceTokabe', compact(
-            'invoices', 'perusahaan', 'penjualan', 'rekenings', 'jlhInvoice', 'lunas', 'belumLunas', 'batal', 
+            'invoices', 'perusahaan', 'penjualan', 'rekenings', 'rekeningFilterOptions', 'jlhInvoice', 'lunas', 'belumLunas', 'batal', 
             'totalLunasThn', 'jumlahBatal', 'jumlahInvoice', 'jumlahBBPerTahun', 'jumlahBBPerBulan', 
-            'jumlahPerBulan', 'jumlahPerTahun', 'belumLunasMonth', 'totalTerbayarBulan', 'countTerbayarBulan',
+            'jumlahPerBulan', 'jumlahPerTahun', 'belumLunasMonth', 'totalTerbayarBulan', 'countTerbayarBulan', 'terbayarBulanCount',
             'ppnTotal', 'ppnTotalCount', 'ppn01', 'ppn01Count', 'ppn02', 'ppn02Count',
             'ppn03', 'ppn03Count', 'ppn04', 'ppn04Count', 'pphTotal', 'pphTotalCount', 'availableYears'
         ));
@@ -293,6 +305,12 @@ class PenjualanTokabeController extends Controller
                 $card4Query->whereYear('tgl_penjualan', $year)->whereMonth('tgl_penjualan', $card4Month);
                 $parsedDate = Carbon::createFromDate($year, $card4Month, 1);
                 $card4MonthName = strtoupper($parsedDate->translatedFormat('F') . ($year != $yearNow ? ' ' . $year : ''));
+            } else {
+                $query->whereYear('tgl_penjualan', $yearNow);
+                $periodLabel = 'TAHUN ' . $yearNow;
+
+                $card4Query->whereYear('tgl_penjualan', $yearNow)->whereMonth('tgl_penjualan', $monthNow);
+                $card4MonthName = strtoupper($now->translatedFormat('F'));
             }
         }
 
@@ -301,17 +319,18 @@ class PenjualanTokabeController extends Controller
         // =========================================================================
         // 5 TRANSACTION CARDS STATISTIK INVOICE (TAHUNAN & BULANAN)
         // =========================================================================
-        $queryAktif = (clone $query)->where('status', '<>', 'Batal');
-        $card4QueryAktif = (clone $card4Query)->where('status', '<>', 'Batal');
+        $queryAktif = (clone $query)->where(function ($q) {
+            $q->whereNull('status')->orWhere('status', '<>', 'Batal');
+        });
 
-        // 1. Total Invoice Tahun Ini (Periode)
-        $totalNominal = (clone $queryAktif)->sum('total_pembayaran');
+        // 1. Total Pendapatan Bersih Invoice Tahun Ini (Periode) - sebelum PPN, tanpa Batal
+        $totalNominal = (clone $queryAktif)->sum('total_harga');
         $jlhInvoice = (clone $queryAktif)->count();
         $valCard1 = number_format($totalNominal, 0, ',', '.');
 
-        // 2. Total Invoice Lunas Tahun Ini (Periode)
+        // 2. Total Invoice Lunas Tahun Ini (Periode) - nilai bersih sebelum PPN
         $dataLunas = (clone $query)->where('status', 'Lunas');
-        $totLunas = (clone $dataLunas)->sum('total_pembayaran');
+        $totLunas = (clone $dataLunas)->sum('total_harga');
         $lunasCount = (clone $dataLunas)->count();
         $valCard2 = number_format($totLunas, 0, ',', '.');
 
@@ -335,15 +354,15 @@ class PenjualanTokabeController extends Controller
         $totalBBMonth = (clone $dataBlmLunasMonth)->sum('sisa_pembayaran');
         $valCardBulanBelum = number_format($totalBBMonth, 0, ',', '.');
 
-        // Card Batal
+        // Card Batal (nilai bersih sebelum PPN)
         $dataBatal = (clone $query)->where('status', 'Batal');
         $batal = (clone $dataBatal)->count();
-        $totalBatal = (clone $dataBatal)->sum('total_pembayaran');
+        $totalBatal = (clone $dataBatal)->sum('total_harga');
         $valCard5 = number_format($totalBatal, 0, ',', '.');
 
 
         // Pajak PPN & PPh
-        $dataPajak = (clone $query)->where('status', '!=', 'Batal')
+        $dataPajak = (clone $queryAktif)
             ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn')
             ->get();
         $ppnTotal = 0;
@@ -443,9 +462,9 @@ class PenjualanTokabeController extends Controller
                 ->whereNull('deleted_at')
                 ->where('is_custom', 1)
                 ->selectRaw("
-                    COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND status <> 'Batal' THEN 1 END) as jlh_invoice,
-                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status <> 'Batal' THEN total_pembayaran ELSE 0 END), 0) as total_per_tahun,
-                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN total_pembayaran ELSE 0 END), 0) as total_lunas,
+                    COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND COALESCE(status, '') <> 'Batal' THEN 1 END) as jlh_invoice,
+                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND COALESCE(status, '') <> 'Batal' THEN total_harga ELSE 0 END), 0) as total_per_tahun,
+                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN total_harga ELSE 0 END), 0) as total_lunas,
                     COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN 1 END) as lunas,
                     COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN dp ELSE 0 END), 0) as tot_dp_tahun,
                     COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN sisa_pembayaran ELSE 0 END), 0) as jumlah_bb_per_tahun,
@@ -455,9 +474,9 @@ class PenjualanTokabeController extends Controller
                     COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN sisa_pembayaran ELSE 0 END), 0) as jumlah_bb_per_bulan,
                     COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN 1 END) as belum_lunas_month,
                     COUNT(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN 1 END) as batal,
-                    COALESCE(SUM(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN total_pembayaran ELSE 0 END), 0) as jumlah_batal,
-                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status <> 'Batal' THEN total_pembayaran ELSE 0 END), 0) as total_per_bulan,
-                    COALESCE(SUM(CASE WHEN status <> 'Batal' THEN total_pembayaran ELSE 0 END), 0) as jumlah_invoice
+                    COALESCE(SUM(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN total_harga ELSE 0 END), 0) as jumlah_batal,
+                    COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND COALESCE(status, '') <> 'Batal' THEN total_harga ELSE 0 END), 0) as total_per_bulan,
+                    COALESCE(SUM(CASE WHEN COALESCE(status, '') <> 'Batal' THEN total_harga ELSE 0 END), 0) as jumlah_invoice
                 ", [
                     $yearNow, $yearNow, $yearNow, $yearNow, $yearNow, $yearNow, $yearNow,
                     $yearNow, $monthNow, $yearNow, $monthNow,
@@ -503,7 +522,9 @@ class PenjualanTokabeController extends Controller
         $dataPajak = DB::table('penjualan_tokabe')
             ->whereNull('deleted_at')
             ->where('is_custom', 1)
-            ->where('status', '!=', 'Batal')
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '<>', 'Batal');
+            })
             ->whereYear('tgl_penjualan', $yearNow)
             ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn')
             ->get();
@@ -567,6 +588,7 @@ class PenjualanTokabeController extends Controller
             ->orderByDesc('tgl_penjualan')
             ->get();
 
+        $activeRekening = $rekenings->firstWhere('status', 'Aktif');
         foreach ($penjualan as $inv) {
             $inv->formatted_tgl_penjualan = Carbon::parse($inv->tgl_penjualan)->format('d M Y');
             $inv->formatted_tgl_update = Carbon::parse($inv->updated_at)->addHour(7)->format('d M Y H:i');
@@ -575,7 +597,15 @@ class PenjualanTokabeController extends Controller
             if ($inv->dp == null) {
                 $inv->dp = 0;
             }
+            $rekInfo = $this->resolveRekeningInfo($inv->no_rek, $rekenings, $activeRekening);
+            $inv->rekening_bank = $rekInfo['bank'];
+            $inv->rekening_nomor = $rekInfo['nomor'];
+            $inv->rekening_atas_nama = $rekInfo['atas_nama'];
+            $inv->rekening_label = $rekInfo['label'];
+            $inv->rekening_formatted = $rekInfo['formatted'];
         }
+
+        $rekeningFilterOptions = $this->buildRekeningFilterOptions($penjualan, $rekenings);
 
         $availableYears = DB::table('penjualan_tokabe')
             ->where('is_custom', 1)
@@ -596,7 +626,7 @@ class PenjualanTokabeController extends Controller
         }
 
         return view('pages.invoices.tokabe.daftar-invoiceTokabeCustom', compact(
-            'invoices', 'perusahaan', 'penjualan', 'rekenings',
+            'invoices', 'perusahaan', 'penjualan', 'rekenings', 'rekeningFilterOptions',
             'jlhInvoice', 'lunas', 'belumLunas', 'batal', 
             'totalLunasThn', 'jumlahBatal', 'jumlahInvoice', 'jumlahBBPerTahun', 'jumlahBBPerBulan', 
             'totalTerbayarBulan', 'terbayarBulanCount',
@@ -707,16 +737,18 @@ class PenjualanTokabeController extends Controller
         // =========================================================================
         // 5 TRANSACTION CARDS STATISTIK INVOICE CUSTOM (TAHUNAN & BULANAN)
         // =========================================================================
-        $queryAktif = (clone $query)->where('status', '<>', 'Batal');
+        $queryAktif = (clone $query)->where(function ($q) {
+            $q->whereNull('status')->orWhere('status', '<>', 'Batal');
+        });
 
-        // 1. Total Invoice Tahun Ini
-        $totalNominal = (clone $queryAktif)->sum('total_pembayaran');
+        // 1. Total Pendapatan Bersih Invoice Tahun Ini (Periode) - sebelum PPN, tanpa Batal
+        $totalNominal = (clone $queryAktif)->sum('total_harga');
         $jlhInvoice = (clone $queryAktif)->count();
         $valCard1 = number_format($totalNominal, 0, ',', '.');
 
-        // 2. Total Invoice Lunas Tahun Ini
+        // 2. Total Invoice Lunas Tahun Ini (nilai bersih sebelum PPN)
         $dataLunas = (clone $query)->where('status', 'Lunas');
-        $totLunas = (clone $dataLunas)->sum('total_pembayaran');
+        $totLunas = (clone $dataLunas)->sum('total_harga');
         $lunasCount = (clone $dataLunas)->count();
         $valCard2 = number_format($totLunas, 0, ',', '.');
 
@@ -740,14 +772,14 @@ class PenjualanTokabeController extends Controller
         $totalBBMonth = (clone $dataBlmLunasMonth)->sum('sisa_pembayaran');
         $valCardBulanBelum = number_format($totalBBMonth, 0, ',', '.');
 
-        // Card 5: Batal
+        // Card 5: Batal (nilai bersih sebelum PPN)
         $dataBatal = (clone $query)->where('status', 'Batal');
         $batal = (clone $dataBatal)->count();
-        $totalBatal = (clone $dataBatal)->sum('total_pembayaran');
+        $totalBatal = (clone $dataBatal)->sum('total_harga');
         $valCard5 = number_format($totalBatal, 0, ',', '.');
 
         // Pajak PPN & PPh
-        $dataPajak = (clone $query)->where('status', '!=', 'Batal')
+        $dataPajak = (clone $queryAktif)
             ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn')
             ->get();
         $ppnTotal = 0;
@@ -996,7 +1028,7 @@ class PenjualanTokabeController extends Controller
             'jam'         => ['required', 'string'],
             'tgl_selesai'  => ['required', 'string'],
             'jns_pem'      => ['required', 'string', 'max:50'],
-            'is_padi_umkm' => ['nullable', 'in:0,1,Ya,Tidak'],
+            'is_padi_umkm' => ['nullable'],
         ];
 
         $messages = [
@@ -1256,7 +1288,7 @@ class PenjualanTokabeController extends Controller
         if ($kategoriInvoiceObj) {
             $existingPenjualan->kategori_invoice_id = $kategoriInvoiceObj->id;
         }
-        $existingPenjualan->is_padi_umkm = in_array($request->input('is_padi_umkm'), [1, '1', 'Ya', true], true) ? 1 : 0;
+        $existingPenjualan->is_padi_umkm = 0;
         $existingPenjualan->save();
 
         foreach ($request->input('barang_id', []) as $key => $value) {
@@ -1348,7 +1380,7 @@ class PenjualanTokabeController extends Controller
         if ($kategoriInvoiceObj) {
             $penjualan->kategori_invoice_id = $kategoriInvoiceObj->id;
         }
-        $penjualan->is_padi_umkm = in_array($request->input('is_padi_umkm'), [1, '1', 'Ya', true], true) ? 1 : 0;
+        $penjualan->is_padi_umkm = 0;
         $penjualan->save();
 
         foreach ($request->input('barang_id', []) as $key => $value) {
@@ -1616,7 +1648,7 @@ class PenjualanTokabeController extends Controller
             'item_id.*' => ['nullable', 'integer', 'exists:items,id'],
             'npwp' => ['nullable', 'string', 'max:50'],
             'no_faktur_pajak' => ['nullable', 'string', 'max:50'],
-            'is_padi_umkm' => ['nullable', 'in:0,1,Ya,Tidak'],
+            'is_padi_umkm' => ['nullable'],
             'kategori_invoice_id' => ['nullable', 'integer', 'exists:kategori_invoice,id'],
         ]);
         $selectedItems = $request->input('item_id', []) + $request->input('barang_id', []);
@@ -1758,9 +1790,7 @@ class PenjualanTokabeController extends Controller
         if ($request->has('kategori_invoice_id')) {
             $penjualan->kategori_invoice_id = $request->input('kategori_invoice_id') ?: null;
         }
-        if ($request->has('is_padi_umkm')) {
-            $penjualan->is_padi_umkm = in_array($request->input('is_padi_umkm'), [1, '1', 'Ya', true], true) ? 1 : 0;
-        }
+        $penjualan->is_padi_umkm = 0;
 
         $fakturInput = trim((string)$request->input('no_faktur_pajak'));
         if ($fakturInput !== '') {
@@ -2411,6 +2441,83 @@ class PenjualanTokabeController extends Controller
         $product = $line->item ?? $line->barang;
 
         return $product ? collect([$product]) : collect();
+    }
+
+    private function resolveRekeningInfo($no_rek, $rekenings, $activeRek = null): array
+    {
+        $rek = null;
+        if (!empty($no_rek)) {
+            if (is_numeric($no_rek)) {
+                $rek = $rekenings->get((int) $no_rek) ?? $rekenings->get((string) $no_rek);
+            } else {
+                $needle = mb_strtolower(trim((string) $no_rek));
+                $rek = $rekenings->first(function ($item) use ($needle) {
+                    return mb_strtolower((string) $item->nama_bank) === $needle
+                        || str_contains(mb_strtolower((string) $item->atas_nama), $needle);
+                });
+            }
+        }
+
+        if ($rek) {
+            $bank = $rek->nama_bank;
+            $nomor = $rek->nomor_rekening;
+            $atasNama = $rek->atas_nama;
+        } elseif ($no_rek === 'BNI') {
+            $bank = 'BNI';
+            $nomor = '8331119999';
+            $atasNama = 'Yusni Kurniasih';
+        } elseif ($no_rek === 'TKBBNI') {
+            $bank = 'BNI';
+            $nomor = '3528289999';
+            $atasNama = 'PT. Total Karya Berkah';
+        } elseif ($activeRek) {
+            $bank = $activeRek->nama_bank;
+            $nomor = $activeRek->nomor_rekening;
+            $atasNama = $activeRek->atas_nama;
+        } else {
+            $bank = 'BSI';
+            $nomor = '3557999999';
+            $atasNama = 'PT. Total Karya Berkah';
+        }
+
+        return [
+            'bank' => $bank,
+            'nomor' => $nomor,
+            'atas_nama' => $atasNama,
+            'label' => "{$bank} - {$nomor}",
+            'formatted' => "{$bank} | A/N : {$atasNama} | No. Rek : {$nomor}",
+        ];
+    }
+
+    private function buildRekeningFilterOptions($penjualan, $rekenings): array
+    {
+        $counts = [];
+        foreach ($penjualan as $inv) {
+            $label = $inv->rekening_label ?? '';
+            if ($label === '') {
+                continue;
+            }
+            $counts[$label] = ($counts[$label] ?? 0) + 1;
+        }
+
+        foreach ($rekenings as $rek) {
+            $label = "{$rek->nama_bank} - {$rek->nomor_rekening}";
+            if (!array_key_exists($label, $counts)) {
+                $counts[$label] = 0;
+            }
+        }
+
+        arsort($counts);
+
+        $options = [];
+        foreach ($counts as $label => $count) {
+            $options[] = [
+                'label' => $label,
+                'count' => $count,
+            ];
+        }
+
+        return $options;
     }
 
     private function resolveNorek($no_rek)
