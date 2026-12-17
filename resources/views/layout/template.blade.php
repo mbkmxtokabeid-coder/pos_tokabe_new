@@ -343,10 +343,17 @@
           column-gap: 12px !important;
           row-gap: 4px !important;
           box-sizing: border-box !important;
-          animation: swal2ToastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
           transition: transform 0.2s ease, box-shadow 0.2s ease !important;
           position: relative !important;
           overflow: hidden !important;
+      }
+
+      .swal2-popup.swal2-toast.swal2-show {
+          animation: swal2ToastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+      }
+
+      .swal2-popup.swal2-toast.swal2-hide {
+          animation: swal2ToastSlideOut 0.2s ease-in forwards !important;
       }
 
       .swal2-popup.swal2-toast:hover {
@@ -468,6 +475,17 @@
           to {
               opacity: 1;
               transform: translateX(0) scale(1);
+          }
+      }
+
+      @keyframes swal2ToastSlideOut {
+          from {
+              opacity: 1;
+              transform: translateX(0) scale(1);
+          }
+          to {
+              opacity: 0;
+              transform: translateX(36px) scale(0.96);
           }
       }
 

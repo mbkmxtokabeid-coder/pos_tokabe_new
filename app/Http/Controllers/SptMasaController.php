@@ -17,6 +17,7 @@ class SptMasaController extends Controller
     public const JENIS_PAJAK_LIST = [
         'SPT Masa PPN',
         'PPh Pasal 21',
+        'PPh Pasal 22',
         'PPh Pasal 23',
         'PPh Pasal 4 Ayat (2) / Final',
         'PPh Pasal 25',
@@ -273,6 +274,103 @@ class SptMasaController extends Controller
         return $clean !== '' ? (int) $clean : 0;
     }
 
+    /**
+     * Cek apakah data SPT Masa yang akan disimpan / diperbarui merupakan duplikat.
+     * Mengembalikan pesan error (string) jika duplikat, atau null jika aman.
+     */
+    private function findDuplicateMessage(
+        string $jenisPajak,
+        int $bulan,
+        int $tahun,
+        int $pembetulanKe,
+        int $dpp,
+        int $nominalPajak,
+        ?string $nomorBilling,
+        ?string $ntpn,
+        ?string $keterangan,
+        ?int $ignoreId = null
+    ): ?string {
+        $isPpn = in_array($jenisPajak, ['SPT Masa PPN', 'PPN Masa'], true);
+        $bulanNames = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $masaLabel = ($bulanNames[$bulan] ?? $bulan) . ' ' . $tahun;
+        $pembLabel = $pembetulanKe === 0 ? 'NORMAL' : "Pembetulan Ke-{$pembetulanKe}";
+
+        $baseQuery = function () use ($ignoreId) {
+            $q = SptMasa::query();
+            if ($ignoreId !== null) {
+                $q->where('id', '!=', $ignoreId);
+            }
+            return $q;
+        };
+
+        // 1. Kode Billing unik (jika diisi)
+        $cleanBilling = trim((string) $nomorBilling);
+        if ($cleanBilling !== '') {
+            $dupBilling = $baseQuery()->where('nomor_billing', $cleanBilling)->first();
+            if ($dupBilling) {
+                return "Kode Billing {$cleanBilling} sudah tercatat pada SPT {$dupBilling->nomor_spt} ({$dupBilling->jenis_pajak} — {$dupBilling->masa_pajak_label}).";
+            }
+        }
+
+        // 2. NTPN unik (jika diisi)
+        $cleanNtpn = trim((string) $ntpn);
+        if ($cleanNtpn !== '') {
+            $dupNtpn = $baseQuery()->where('ntpn', $cleanNtpn)->first();
+            if ($dupNtpn) {
+                return "NTPN {$cleanNtpn} sudah tercatat pada SPT {$dupNtpn->nomor_spt} ({$dupNtpn->jenis_pajak} — {$dupNtpn->masa_pajak_label}).";
+            }
+        }
+
+        // 3. SPT Masa PPN: maksimal 1 per (Masa Pajak + Status Pembetulan)
+        if ($isPpn) {
+            $dupPpn = $baseQuery()
+                ->whereIn('jenis_pajak', ['SPT Masa PPN', 'PPN Masa'])
+                ->where('masa_pajak_bulan', $bulan)
+                ->where('masa_pajak_tahun', $tahun)
+                ->where('pembetulan_ke', $pembetulanKe)
+                ->first();
+
+            if ($dupPpn) {
+                return "SPT Masa PPN untuk masa {$masaLabel} ({$pembLabel}) sudah tercatat ({$dupPpn->nomor_spt}). Jika ini revisi, pilih Status SPT 'Pembetulan' berikutnya atau edit data yang sudah ada.";
+            }
+            return null;
+        }
+
+        // 4. Non-PPN (PPh 23, PPh 21, PPh 4(2), dll.):
+        // 4a. Cek nomor Bukti Potong (BPPU / BPNR / BP21 / BPMP / BPA1 / BPA2) jika ada di keterangan
+        $cleanKet = trim((string) $keterangan);
+        if ($cleanKet !== '' && preg_match('/\b((?:BPPU|BPNR|BP21|BPMP|BPA1|BPA2)\s+[A-Z0-9\-\/]{6,30})\b/i', $cleanKet, $bpMatch)) {
+            $bpCode = strtoupper(preg_replace('/\s+/', ' ', trim($bpMatch[1])));
+            $dupBp = $baseQuery()
+                ->where('keterangan', 'LIKE', '%' . $bpCode . '%')
+                ->first();
+            if ($dupBp) {
+                return "Bukti Potong {$bpCode} sudah pernah diinput sebelumnya pada {$dupBp->nomor_spt} ({$dupBp->jenis_pajak} — {$dupBp->masa_pajak_label}).";
+            }
+        }
+
+        // 4b. Cek duplikat persis (jenis, masa, pembetulan, DPP, nominal, & keterangan sama persis)
+        $dupExact = $baseQuery()
+            ->where('jenis_pajak', $jenisPajak)
+            ->where('masa_pajak_bulan', $bulan)
+            ->where('masa_pajak_tahun', $tahun)
+            ->where('pembetulan_ke', $pembetulanKe)
+            ->where('dpp', $dpp)
+            ->where('nominal_pajak', $nominalPajak)
+            ->whereRaw("COALESCE(TRIM(keterangan), '') = ?", [$cleanKet])
+            ->first();
+
+        if ($dupExact) {
+            return "Data {$jenisPajak} masa {$masaLabel} ({$pembLabel}) dengan DPP Rp " . number_format($dpp, 0, ',', '.') . " & nominal Rp " . number_format($nominalPajak, 0, ',', '.') . " yang sama persis sudah tercatat ({$dupExact->nomor_spt}). Jika transaksi berbeda, tambahkan pembeda pada kolom Catatan.";
+        }
+
+        return null;
+    }
+
     private function extractRincianPpnFromRequest(Request $request): array
     {
         $inputMode = $request->input('ppn_input_mode');
@@ -447,18 +545,6 @@ class SptMasaController extends Controller
             'bukti_bayar.max'           => 'Ukuran dokumen maksimal 10 MB.',
         ]);
 
-        $buktiPath = null;
-        if ($request->hasFile('bukti_bayar')) {
-            $file = $request->file('bukti_bayar');
-            $uploadDir = public_path('uploads/spt_masa');
-            if (!File::isDirectory($uploadDir)) {
-                File::makeDirectory($uploadDir, 0755, true, true);
-            }
-            $fileName = 'spt_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $fileName);
-            $buktiPath = 'uploads/spt_masa/' . $fileName;
-        }
-
         $pembetulanKe = (int) $request->input('pembetulan_ke', 0);
         $tglLapor = $request->input('tgl_lapor') ?: null;
 
@@ -517,6 +603,37 @@ class SptMasaController extends Controller
                     $status = 'Terlambat';
                 }
             }
+        }
+
+        // Proteksi anti-duplikat sebelum menyimpan file & data ke database
+        $duplicateMsg = $this->findDuplicateMessage(
+            $jenisPajak,
+            (int) $request->masa_pajak_bulan,
+            (int) $request->masa_pajak_tahun,
+            $pembetulanKe,
+            $dppVal,
+            $nominalKurangBayar,
+            $request->nomor_billing,
+            $request->ntpn,
+            $request->keterangan
+        );
+        if ($duplicateMsg !== null) {
+            Alert::warning('Data Duplikat', $duplicateMsg);
+            return redirect()->route('spt-masa.index')
+                ->withErrors(['duplicate' => $duplicateMsg])
+                ->withInput();
+        }
+
+        $buktiPath = null;
+        if ($request->hasFile('bukti_bayar')) {
+            $file = $request->file('bukti_bayar');
+            $uploadDir = public_path('uploads/spt_masa');
+            if (!File::isDirectory($uploadDir)) {
+                File::makeDirectory($uploadDir, 0755, true, true);
+            }
+            $fileName = 'spt_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $buktiPath = 'uploads/spt_masa/' . $fileName;
         }
 
         $nomorSpt = SptMasa::generateNomorSpt((int) $request->masa_pajak_tahun, (int) $request->masa_pajak_bulan);
@@ -590,20 +707,6 @@ class SptMasaController extends Controller
             'keterangan'       => ['nullable', 'string', 'max:1000'],
         ]);
 
-        if ($request->hasFile('bukti_bayar')) {
-            if ($spt->bukti_bayar && File::exists(public_path($spt->bukti_bayar))) {
-                File::delete(public_path($spt->bukti_bayar));
-            }
-            $file = $request->file('bukti_bayar');
-            $uploadDir = public_path('uploads/spt_masa');
-            if (!File::isDirectory($uploadDir)) {
-                File::makeDirectory($uploadDir, 0755, true, true);
-            }
-            $fileName = 'spt_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $fileName);
-            $spt->bukti_bayar = 'uploads/spt_masa/' . $fileName;
-        }
-
         $pembetulanKe = (int) $request->input('pembetulan_ke', $spt->pembetulan_ke ?? 0);
         $tglLapor = $request->input('tgl_lapor') ?: null;
 
@@ -663,6 +766,40 @@ class SptMasaController extends Controller
                     }
                 }
             }
+        }
+
+        // Proteksi anti-duplikat (kecualikan ID SPT yang sedang diedit)
+        $duplicateMsg = $this->findDuplicateMessage(
+            $jenisPajak,
+            (int) $request->masa_pajak_bulan,
+            (int) $request->masa_pajak_tahun,
+            $pembetulanKe,
+            $dppVal,
+            $nominalKurangBayar,
+            $request->nomor_billing,
+            $request->ntpn,
+            $request->keterangan,
+            (int) $spt->id
+        );
+        if ($duplicateMsg !== null) {
+            Alert::warning('Data Duplikat', $duplicateMsg);
+            return redirect()->route('spt-masa.index')
+                ->withErrors(['duplicate' => $duplicateMsg])
+                ->withInput();
+        }
+
+        if ($request->hasFile('bukti_bayar')) {
+            if ($spt->bukti_bayar && File::exists(public_path($spt->bukti_bayar))) {
+                File::delete(public_path($spt->bukti_bayar));
+            }
+            $file = $request->file('bukti_bayar');
+            $uploadDir = public_path('uploads/spt_masa');
+            if (!File::isDirectory($uploadDir)) {
+                File::makeDirectory($uploadDir, 0755, true, true);
+            }
+            $fileName = 'spt_' . date('Ymd_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $spt->bukti_bayar = 'uploads/spt_masa/' . $fileName;
         }
 
         $spt->update([

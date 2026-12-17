@@ -999,11 +999,25 @@
                                                 <small style="color: #A5B4FC;" class="ms-1">(PM II.G: Rp {{ number_format($rincian['iig_pajak_masukan'] ?? 0, 0, ',', '.') }})</small>
                                             </div>
                                         @else
+                                            @php
+                                                $tarifFmt = rtrim(rtrim(number_format($item->tarif_persen, 2, ',', '.'), '0'), ',');
+                                                $bpCodeMatch = null;
+                                                if (!empty($item->keterangan) && preg_match('/\b((?:BPPU|BPNR|BP21|BPMP|BPA1|BPA2)\s+[A-Z0-9\-\/]{6,30})\b/i', $item->keterangan, $mBp)) {
+                                                    $bpCodeMatch = strtoupper(preg_replace('/\s+/', ' ', trim($mBp[1])));
+                                                }
+                                            @endphp
                                             <div class="fs-12">
-                                                <span class="text-muted">DPP:</span>
+                                                <span class="text-muted">DPP Pajak:</span>
                                                 <span class="text-white fw-semibold num-tabular">Rp {{ number_format($item->dpp, 0, ',', '.') }}</span>
                                                 @if($item->tarif_persen > 0)
-                                                    <small class="text-muted">({{ rtrim(rtrim(number_format($item->tarif_persen, 2, ',', '.'), '0'), ',') }}%)</small>
+                                                    <small class="text-info ms-1">(Tarif: {{ $tarifFmt }}%)</small>
+                                                @endif
+                                            </div>
+                                            <div class="fs-12 mt-0.5">
+                                                <span class="text-muted">PPh Dipotong:</span>
+                                                <span class="text-white fw-semibold num-tabular">Rp {{ number_format($item->nominal_pajak, 0, ',', '.') }}</span>
+                                                @if($bpCodeMatch)
+                                                    <small style="color: #A5B4FC;" class="ms-1">({{ $bpCodeMatch }})</small>
                                                 @endif
                                             </div>
                                         @endif
@@ -1022,10 +1036,14 @@
                                             <div class="fw-bold text-muted fs-14">Rp 0</div>
                                             <small class="text-muted fs-11">SPT Nihil</small>
                                         @else
-                                            <div class="fw-bold text-white fs-14">
+                                            <div class="fw-bold fs-14 {{ $item->effective_status === 'Lunas' ? 'text-success' : 'text-white' }}">
                                                 Rp {{ number_format($item->nominal_pajak, 0, ',', '.') }}
                                             </div>
-                                            <small class="text-warning fs-11">Kurang Bayar</small>
+                                            @if(!$isPpn && $item->effective_status === 'Lunas')
+                                                <small class="fs-11" style="color: #34D399;">Sudah Disetor &bull; Lunas</small>
+                                            @else
+                                                <small class="text-warning fs-11">Kurang Bayar</small>
+                                            @endif
                                         @endif
                                     </td>
 
@@ -1045,7 +1063,7 @@
                                         @if($st === 'Lunas')
                                             <span class="badge-spt-lunas"><i class="ri-checkbox-circle-line me-1"></i>Lunas</span>
                                         @elseif($st === 'Dikompensasikan')
-                                            <span class="badge-spt-kompensasi"><i class="ri-Indeterminate-circle-line me-1"></i>Dikompensasikan</span>
+                                            <span class="badge-spt-kompensasi"><i class="ri-indeterminate-circle-line me-1"></i>Dikompensasikan</span>
                                         @elseif($st === 'Restitusi')
                                             <span class="badge-spt-menunggu"><i class="ri-refund-2-line me-1"></i>Restitusi</span>
                                         @elseif($st === 'Nihil')
@@ -1095,6 +1113,30 @@
                                                                 'nominal_lebih_bayar' => $item->nominal_lebih_bayar,
                                                                 'opsi_lebih_bayar' => $item->opsi_lebih_bayar,
                                                                 'rincian' => $rincian,
+                                                            ]) }})">
+                                                        <span class="spt-item-icon-box" style="background: rgba(16, 185, 129, 0.15); color: #10B981;">
+                                                            <i class="ri-eye-line"></i>
+                                                        </span>
+                                                        <span>Lihat Detail</span>
+                                                    </button>
+                                                @else
+                                                    <button type="button" class="spt-dropdown-item"
+                                                            onclick="closeAllSptActionMenus(); openModalDetailPphSpt({{ json_encode([
+                                                                'nomor_spt' => $item->nomor_spt,
+                                                                'jenis_pajak' => $item->jenis_pajak,
+                                                                'masa_pajak' => $item->masa_pajak_label,
+                                                                'pembetulan' => $item->pembetulan_label,
+                                                                'dpp' => $item->dpp,
+                                                                'tarif_persen' => $item->tarif_persen,
+                                                                'nominal_pajak' => $item->nominal_pajak,
+                                                                'status' => $item->effective_status,
+                                                                'status_kb_lb' => $kbLb,
+                                                                'tgl_jatuh_tempo' => optional($item->tgl_jatuh_tempo)->translatedFormat('d F Y'),
+                                                                'tgl_lapor' => optional($item->tgl_lapor)->translatedFormat('d F Y'),
+                                                                'tgl_bayar' => optional($item->tgl_bayar)->translatedFormat('d F Y'),
+                                                                'nomor_billing' => $item->nomor_billing,
+                                                                'ntpn' => $item->ntpn,
+                                                                'keterangan' => $item->keterangan,
                                                             ]) }})">
                                                         <span class="spt-item-icon-box" style="background: rgba(16, 185, 129, 0.15); color: #10B981;">
                                                             <i class="ri-eye-line"></i>
@@ -1297,7 +1339,7 @@
                                         <span class="badge" style="background: #10B981; color: #FFFFFF; font-size: 10px; font-weight: 600; padding: 2px 6px;">AUTO-DETECT</span>
                                     </div>
                                     <div class="text-muted fs-11 mt-0.5" id="add_pdf_autofill_status">
-                                        Upload file PDF SPT Masa Induk hasil download dari CoreTax, semua kolom form akan terisi otomatis.
+                                        Upload file PDF CoreTax DJP (SPT Masa PPN, Bukti Potong/BPPU PPh 23/21/4(2), SPT PPh, atau Billing/BPN) — kolom form akan terisi otomatis.
                                     </div>
                                 </div>
                             </div>
@@ -1559,7 +1601,7 @@
                         </div>
                         <div class="col-md-4 add-kurang-bayar-field">
                             <label class="spt-label">Kode Billing (Opsional)</label>
-                            <input type="text" name="nomor_billing" class="form-control" placeholder="012345678901234">
+                            <input type="text" name="nomor_billing" id="add_nomor_billing" class="form-control" placeholder="012345678901234">
                         </div>
 
                         <div class="col-md-6 add-kurang-bayar-field">
@@ -1592,12 +1634,12 @@
                         </div>
                         <div class="col-md-6 add-payment-field" style="display: none;">
                             <label class="spt-label">NTPN (Opsional)</label>
-                            <input type="text" name="ntpn" class="form-control" placeholder="Nomor Transaksi Penerimaan Negara">
+                            <input type="text" name="ntpn" id="add_ntpn" class="form-control" placeholder="Nomor Transaksi Penerimaan Negara">
                         </div>
 
                         <div class="col-12">
                             <label class="spt-label">Catatan (Opsional)</label>
-                            <input type="text" name="keterangan" class="form-control" placeholder="Catatan masa pajak atau keterangan tambahan...">
+                            <input type="text" name="keterangan" id="add_keterangan" class="form-control" placeholder="Catatan masa pajak atau keterangan tambahan...">
                         </div>
                     </div>
                 </div>
@@ -1762,6 +1804,88 @@
     </div>
 </div>
 
+{{-- ======================================================================= --}}
+{{-- MODAL DETAIL RINGKASAN SPT MASA PPh / BUKTI POTONG (SERAGAM DENGAN PPN) --}}
+{{-- ======================================================================= --}}
+<div class="modal fade modal-dark-custom" id="modalDetailPphSpt" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" style="max-width: 720px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="spt-modal-icon-box">
+                        <i class="ri-file-search-line"></i>
+                    </div>
+                    <div>
+                        <h5 class="spt-modal-title" id="det_pph_title">DETAIL SPT MASA PPh</h5>
+                        <p class="spt-modal-subtitle" id="det_pph_subtitle">-</p>
+                    </div>
+                </div>
+                <button type="button" class="spt-btn-close" data-bs-dismiss="modal">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="spt-section-divider">
+                    <span class="spt-section-divider__text">I. RINCIAN PERHITUNGAN PPh</span>
+                    <span class="spt-section-divider__line"></span>
+                </div>
+                <div class="spt-iii-box mb-3">
+                    <div class="spt-iii-row">
+                        <span class="text-muted">Jenis Pajak</span>
+                        <span class="fw-bold text-white" id="det_pph_jenis">-</span>
+                    </div>
+                    <div class="spt-iii-row">
+                        <span class="text-muted">Dasar Pengenaan Pajak (DPP)</span>
+                        <span class="fw-bold text-white num-tabular" id="det_pph_dpp">Rp 0</span>
+                    </div>
+                    <div class="spt-iii-row">
+                        <span class="text-muted">Tarif Pajak</span>
+                        <span class="fw-bold text-info num-tabular" id="det_pph_tarif">0%</span>
+                    </div>
+                    <div class="spt-iii-row pt-2 mt-1" style="border-top: 1px solid #2D3B5E;">
+                        <span class="fw-bold text-white" id="det_pph_status_lbl">Nominal PPh Dipotong / Terutang</span>
+                        <span class="fw-bold fs-16 num-tabular" style="color: #A5B4FC;" id="det_pph_nominal">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="spt-section-divider">
+                    <span class="spt-section-divider__text">II. INFORMASI PELAPORAN &amp; DOKUMEN</span>
+                    <span class="spt-section-divider__line"></span>
+                </div>
+                <div class="spt-iii-box">
+                    <div class="spt-iii-row">
+                        <span class="text-muted">Status</span>
+                        <span class="fw-bold text-white" id="det_pph_status">-</span>
+                    </div>
+                    <div class="spt-iii-row">
+                        <span class="text-muted">Tanggal Jatuh Tempo</span>
+                        <span class="text-white" id="det_pph_jto">-</span>
+                    </div>
+                    <div class="spt-iii-row">
+                        <span class="text-muted">Tanggal Lapor</span>
+                        <span style="color: #38BDF8;" id="det_pph_lapor">-</span>
+                    </div>
+                    <div class="spt-iii-row">
+                        <span class="text-muted">Tanggal Bayar / Setor</span>
+                        <span style="color: #34D399;" id="det_pph_bayar">-</span>
+                    </div>
+                    <div class="spt-iii-row">
+                        <span class="text-muted">Kode Billing / NTPN</span>
+                        <span class="text-white num-tabular" id="det_pph_billing">-</span>
+                    </div>
+                    <div class="spt-iii-row pt-2 mt-1" style="border-top: 1px solid #2D3B5E;">
+                        <span class="text-muted">Catatan / Rincian BPPU</span>
+                        <span class="text-white text-end" style="max-width: 65%;" id="det_pph_ket">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-end">
+                <button type="button" class="btn-spt-cancel" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- MODAL PELUNASAN / BAYAR SPT MASA --}}
 <div class="modal fade modal-dark-custom" id="modalBayarSpt" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -1856,7 +1980,7 @@
                                         <span class="badge" style="background: #10B981; color: #FFFFFF; font-size: 10px; font-weight: 600; padding: 2px 6px;">AUTO-DETECT</span>
                                     </div>
                                     <div class="text-muted fs-11 mt-0.5" id="edit_pdf_autofill_status">
-                                        Upload file PDF SPT Masa Induk terbaru untuk memperbarui seluruh isian formulir.
+                                        Upload file PDF CoreTax DJP (SPT Masa PPN, Bukti Potong/BPPU PPh 23/21/4(2), SPT PPh, atau Billing/BPN) untuk memperbarui isian otomatis.
                                     </div>
                                 </div>
                             </div>
@@ -2162,8 +2286,49 @@
 @section('plugins')
 <script src="{{ asset('libs/pdfjs/pdf.min.js') }}"></script>
 <script>
+    const LOCAL_PDFJS_URL = "{{ asset('libs/pdfjs/pdf.min.js') }}";
+    const LOCAL_PDFJS_WORKER_URL = "{{ asset('libs/pdfjs/pdf.worker.min.js') }}";
+    const CDN_PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    const CDN_PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    function toProtocolSafeUrl(url) {
+        if (!url) return url;
+        if (typeof window !== 'undefined' && window.location && window.location.protocol === 'https:' && /^http:\/\//i.test(url)) {
+            return url.replace(/^http:\/\//i, 'https://');
+        }
+        return url;
+    }
+
     if (window.pdfjsLib) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = "{{ asset('libs/pdfjs/pdf.worker.min.js') }}";
+        pdfjsLib.GlobalWorkerOptions.workerSrc = toProtocolSafeUrl(LOCAL_PDFJS_WORKER_URL);
+    }
+
+    let pdfJsFallbackPromise = null;
+    function ensurePdfJsLoaded() {
+        if (window.pdfjsLib) {
+            if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = toProtocolSafeUrl(LOCAL_PDFJS_WORKER_URL);
+            }
+            return Promise.resolve(window.pdfjsLib);
+        }
+        if (pdfJsFallbackPromise) return pdfJsFallbackPromise;
+
+        pdfJsFallbackPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = CDN_PDFJS_URL;
+            script.async = true;
+            script.onload = () => {
+                if (window.pdfjsLib) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = CDN_PDFJS_WORKER_URL;
+                    resolve(window.pdfjsLib);
+                } else {
+                    reject(new Error('Library PDF.js gagal diinisialisasi.'));
+                }
+            };
+            script.onerror = () => reject(new Error('Gagal memuat library PDF.js lokal maupun CDN.'));
+            document.head.appendChild(script);
+        });
+        return pdfJsFallbackPromise;
     }
 
     const BULAN_INDONESIA_MAP = {
@@ -2172,26 +2337,72 @@
         'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6, 'jul': 7, 'aug': 8, 'agu': 8, 'sep': 9, 'okt': 10, 'oct': 10, 'nov': 11, 'des': 12, 'dec': 12
     };
 
+    const BULAN_NAMA_BY_NUM = {
+        1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 5: 'Mei', 6: 'Juni',
+        7: 'Juli', 8: 'Agustus', 9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'
+    };
+
     function parseIndonesianDateToYmd(str) {
         if (!str) return '';
-        const match = str.trim().match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-        if (!match) return '';
-        const d = String(match[1]).padStart(2, '0');
-        const mStr = match[2].toLowerCase();
-        const m = BULAN_INDONESIA_MAP[mStr];
-        if (!m) return '';
-        const mPadded = String(m).padStart(2, '0');
-        const y = match[3];
-        return `${y}-${mPadded}-${d}`;
+        const trimmed = str.trim();
+        // Format: DD Bulan YYYY (mis. 31 Juli 2026)
+        const match = trimmed.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+        if (match) {
+            const d = String(match[1]).padStart(2, '0');
+            const mStr = match[2].toLowerCase();
+            const m = BULAN_INDONESIA_MAP[mStr];
+            if (m) {
+                return `${match[3]}-${String(m).padStart(2, '0')}-${d}`;
+            }
+        }
+        // Format: DD-MM-YYYY atau DD/MM/YYYY
+        const dmy = trimmed.match(/(\d{1,2})[-\/](\d{1,2})[-\/](20\d{2})/);
+        if (dmy) {
+            const d = String(dmy[1]).padStart(2, '0');
+            const m = String(dmy[2]).padStart(2, '0');
+            return `${dmy[3]}-${m}-${d}`;
+        }
+        // Format: YYYY-MM-DD
+        const ymd = trimmed.match(/(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (ymd) {
+            return `${ymd[1]}-${String(ymd[2]).padStart(2, '0')}-${String(ymd[3]).padStart(2, '0')}`;
+        }
+        return '';
+    }
+
+    function parseIdCurrencyInt(str, allowNegative = false) {
+        if (str === null || str === undefined) return 0;
+        let s = String(str).trim();
+        if (!s) return 0;
+        const isNeg = allowNegative && /^-/.test(s);
+        // Hilangkan desimal ",00" di akhir (format rupiah Indonesia)
+        s = s.replace(/,\d{2}$/, '');
+        const digits = s.replace(/[^0-9]/g, '');
+        if (!digits) return 0;
+        const val = parseInt(digits, 10) || 0;
+        return isNeg ? -val : val;
+    }
+
+    function parseIdFloat(str) {
+        if (str === null || str === undefined) return null;
+        const cleaned = String(str).trim().replace('%', '').replace(',', '.').replace(/[^0-9.]/g, '');
+        if (!cleaned) return null;
+        const num = parseFloat(cleaned);
+        return Number.isFinite(num) ? num : null;
     }
 
     async function parseCoreTaxSptPdf(file) {
-        if (!window.pdfjsLib) {
-            throw new Error('Library PDF.js belum dimuat.');
-        }
+        const lib = await ensurePdfJsLoaded();
         const arrayBuffer = await file.arrayBuffer();
         const typedArray = new Uint8Array(arrayBuffer);
-        const pdfDoc = await pdfjsLib.getDocument({ data: typedArray }).promise;
+
+        let pdfDoc;
+        try {
+            pdfDoc = await lib.getDocument({ data: typedArray.slice() }).promise;
+        } catch (workerErr) {
+            console.warn('PDF.js worker lokal gagal, mencoba fallback tanpa worker:', workerErr);
+            pdfDoc = await lib.getDocument({ data: typedArray.slice(), disableWorker: true }).promise;
+        }
 
         let allLines = [];
         for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
@@ -2202,95 +2413,275 @@
         }
         const fullText = allLines.join('\n');
 
-        // 0. Deteksi jenis dokumen dari isi teks PDF
+        // 0. Deteksi tipe dokumen & jenis pajak dari isi teks PDF
         const isPpnDocument = /SPT\s+MASA\s+PPN|PAJAK\s+PERTAMBAHAN\s+NILAI|Pajak\s+Keluaran\s+yang\s+harus\s+dipungut|Pajak\s+Masukan\s+yang\s+dapat\s+diperhitungkan|NAMA\s+PKP/i.test(fullText);
+        const isBppuOrEbupot = /BUKTI\s+PEMOTONGAN|\bBPPU\b|\bBPNR\b|\bBP21\b|\bBPMP\b|\bBPA[12]\b|KODE\s+OBJEK\s+PAJAK/i.test(fullText);
+        const isBillingOrBpn = /KODE\s+BILLING|ID\s+BILLING|BUKTI\s+PENERIMAAN\s+NEGARA|\bNTPN\b/i.test(fullText);
+
         let detectedJenis = null;
-        if (isPpnDocument) {
+        const jenisPphLine = fullText.match(/Jenis\s+PPh\s*:\s*([^\n\r]+)/i);
+        if (jenisPphLine) {
+            const jp = jenisPphLine[1];
+            if (/23\b/i.test(jp)) detectedJenis = 'PPh Pasal 23';
+            else if (/22\b/i.test(jp)) detectedJenis = 'PPh Pasal 22';
+            else if (/21\b/i.test(jp)) detectedJenis = 'PPh Pasal 21';
+            else if (/4\s*ayat\s*\(?2\)?|final/i.test(jp)) detectedJenis = 'PPh Pasal 4 Ayat (2) / Final';
+            else if (/25\b/i.test(jp)) detectedJenis = 'PPh Pasal 25';
+            else detectedJenis = 'Pajak Lainnya';
+        } else if (isPpnDocument) {
             detectedJenis = 'SPT Masa PPN';
-        } else if (/PPh\s+(?:Pasal\s+)?23|Pasal\s+23\b/i.test(fullText)) {
+        } else if (/\b411124\b/.test(fullText)) {
             detectedJenis = 'PPh Pasal 23';
-        } else if (/PPh\s+(?:Pasal\s+)?21|Pasal\s+21\b/i.test(fullText)) {
+        } else if (/\b411122\b/.test(fullText)) {
+            detectedJenis = 'PPh Pasal 22';
+        } else if (/\b411121\b/.test(fullText)) {
             detectedJenis = 'PPh Pasal 21';
-        } else if (/Pasal\s+4\s+Ayat\s*\(?2\)?|PPh\s+Final\s+4/i.test(fullText)) {
-            detectedJenis = 'PPh Pasal 4 Ayat (2) / Final';
-        } else if (/PPh\s+(?:Pasal\s+)?25|Pasal\s+25\b/i.test(fullText)) {
+        } else if (/\b411128\b/.test(fullText)) {
+            detectedJenis = /\b(420|423)\b/.test(fullText) ? 'PPh Final UMKM (0,5%)' : 'PPh Pasal 4 Ayat (2) / Final';
+        } else if (/\b411125\b/.test(fullText)) {
             detectedJenis = 'PPh Pasal 25';
+        } else if (/\b411211\b/.test(fullText)) {
+            detectedJenis = 'SPT Masa PPN';
+        } else if (/PPh\s+Final\s+UMKM|0[,\.]5\s*%|PP\s*(?:Nomor\s*)?(?:55|23)/i.test(fullText)) {
+            detectedJenis = 'PPh Final UMKM (0,5%)';
+        } else if (/PPh\s+(?:Pasal\s+)?23|\bPasal\s+23\b|\b24-\d{3}-\d{2}\b/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 23';
+        } else if (/PPh\s+(?:Pasal\s+)?22|\bPasal\s+22\b|\b22-\d{3}-\d{2}\b/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 22';
+        } else if (/PPh\s+(?:Pasal\s+)?21|\bPasal\s+21\b|\bBP21\b|\bBPMP\b|\bBPA[12]\b|\b21-\d{3}-\d{2}\b/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 21';
+        } else if (/Pasal\s+4\s+Ayat\s*\(?2\)?|PPh\s+Final|\b28-\d{3}-\d{2}\b/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 4 Ayat (2) / Final';
+        } else if (/PPh\s+(?:Pasal\s+)?25|\bPasal\s+25\b/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 25';
+        } else if (/SPT\s+MASA\s+PPh\s+UNIFIKASI/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 23';
         }
 
-        // 1. Masa Pajak (Bulan & Tahun) — hanya isi jika benar-benar ditemukan di PDF
-        const masaMatch = fullText.match(/Masa\s+Pajak[\s\S]*?(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i);
-        const bulanNama = masaMatch ? masaMatch[1] : '';
-        const bulan = bulanNama ? (BULAN_INDONESIA_MAP[bulanNama.toLowerCase()] || null) : null;
-        const tahun = masaMatch ? parseInt(masaMatch[2], 10) : null;
+        // 1. Masa Pajak (Bulan & Tahun) — dukung format "MM-YYYY" (BPPU), "MM-MM-YYYY" (Billing), dan "Bulan YYYY" (Induk SPT)
+        let bulan = null;
+        let tahun = null;
+        let bulanNama = '';
+
+        const masaTextMatch = fullText.match(/Masa\s+Pajak[\s\S]{0,160}?(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})/i);
+        const masaNumMatch  = fullText.match(/Masa\s+Pajak[\s\S]{0,160}?\b(0?[1-9]|1[0-2])[-\/](20\d{2})\b/i);
+        const masaRangeMatch = fullText.match(/Masa\s+Pajak[\s\S]{0,120}?\b(0?[1-9]|1[0-2])-(?:0?[1-9]|1[0-2])-(20\d{2})\b/i);
+
+        if (masaRangeMatch) {
+            bulan = parseInt(masaRangeMatch[1], 10);
+            tahun = parseInt(masaRangeMatch[2], 10);
+            bulanNama = BULAN_NAMA_BY_NUM[bulan] || '';
+        } else if (masaNumMatch) {
+            bulan = parseInt(masaNumMatch[1], 10);
+            tahun = parseInt(masaNumMatch[2], 10);
+            bulanNama = BULAN_NAMA_BY_NUM[bulan] || '';
+        } else if (masaTextMatch) {
+            bulanNama = masaTextMatch[1];
+            bulan = BULAN_INDONESIA_MAP[bulanNama.toLowerCase()] || null;
+            tahun = parseInt(masaTextMatch[2], 10);
+            if (bulan) bulanNama = BULAN_NAMA_BY_NUM[bulan] || bulanNama;
+        }
 
         // 2. Status Pembetulan (NORMAL vs PEMBETULAN)
         let pembetulanKe = null;
         const namaPkpIdx = allLines.findIndex(l => /NAMA\s+PKP/i.test(l));
         const statusToken = namaPkpIdx > 0 ? allLines[namaPkpIdx - 1] : '';
-        if (/PEMBETULAN/i.test(statusToken) || /Pembetulan\s+ke-?\s*\d+/i.test(fullText)) {
+        if (/PEMBETULAN/i.test(statusToken) || /Pembetulan\s+ke-?\s*\d+/i.test(fullText) || /\nPEMBETULAN\b/i.test(fullText)) {
             const pNumMatch = fullText.match(/Pembetulan\s+ke-?\s*(\d+)/i);
             pembetulanKe = pNumMatch ? (parseInt(pNumMatch[1], 10) || 1) : 1;
-        } else if (/NORMAL/i.test(statusToken) || isPpnDocument) {
+        } else if (/NORMAL/i.test(statusToken) || /\nNORMAL\b/i.test(fullText) || isPpnDocument) {
             pembetulanKe = 0;
         }
 
-        // 3. Pajak Masukan (II.G / III.C)
+        // 3. Ekstraksi Khusus PPh (BPPU / BP21 / e-Bupot / SPT Masa PPh / Billing)
+        let pphDpp = 0;
+        let pphTarif = null;
+        let pphNominal = 0;
+        let objekPajak = '';
+        let namaPemotong = '';
+        let nomorBuktiPotong = '';
+
+        // 3a. Nomor Bukti Potong (biasanya 1 baris sebelum MM-YYYY pada header BPPU)
+        if (isBppuOrEbupot) {
+            const mmYyyyIdx = allLines.findIndex(l => /^(0?[1-9]|1[0-2])-(20\d{2})$/.test(l));
+            if (mmYyyyIdx > 0 && /^[A-Z0-9\-\/]{6,30}$/i.test(allLines[mmYyyyIdx - 1])) {
+                nomorBuktiPotong = allLines[mmYyyyIdx - 1];
+            }
+        }
+
+        // 3b. Tabel Kode Objek Pajak CoreTax (mis. 24-104-54 atau 22-101-02 -> Uraian multi-baris -> DPP -> Tarif -> PPh)
+        const isCurrencyToken = (t) => /^(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)$/.test(String(t || '').trim());
+        const isTarifToken = (t) => {
+            const s = String(t || '').trim().replace('%', '');
+            if (!/^\d{1,3}(?:[.,]\d{1,2})?$/.test(s)) return false;
+            const n = parseIdFloat(s);
+            return n !== null && n >= 0 && n <= 100;
+        };
+
+        const kodeObjIndices = [];
+        allLines.forEach((line, idx) => {
+            if (/^\d{2}-\d{3}-\d{2}$/.test(line)) {
+                kodeObjIndices.push(idx);
+            }
+        });
+        if (kodeObjIndices.length > 0) {
+            const objekList = [];
+            for (const startIdx of kodeObjIndices) {
+                let cursor = startIdx + 1;
+                let tripleIdx = -1;
+                const maxScan = Math.min(allLines.length - 2, startIdx + 30);
+                while (cursor < maxScan) {
+                    const tok = allLines[cursor];
+                    if (/^B\.8\b|^Dokumen\s+Dasar/i.test(tok)) {
+                        break;
+                    }
+                    if (isCurrencyToken(allLines[cursor]) && isTarifToken(allLines[cursor + 1]) && isCurrencyToken(allLines[cursor + 2])) {
+                        tripleIdx = cursor;
+                        break;
+                    }
+                    cursor++;
+                }
+
+                if (tripleIdx !== -1) {
+                    const descParts = allLines.slice(startIdx + 1, tripleIdx);
+                    if (descParts.length > 0) {
+                        objekList.push(descParts.join(' '));
+                    }
+                    const rowDpp = parseIdCurrencyInt(allLines[tripleIdx]);
+                    const rowTarif = parseIdFloat(allLines[tripleIdx + 1]);
+                    const rowPph = parseIdCurrencyInt(allLines[tripleIdx + 2]);
+                    if (rowDpp > 0 || rowPph > 0) {
+                        pphDpp += rowDpp;
+                        pphNominal += rowPph;
+                        if (pphTarif === null && rowTarif !== null && rowTarif <= 100) {
+                            pphTarif = rowTarif;
+                        }
+                    }
+                }
+            }
+            if (objekList.length > 0) {
+                objekPajak = objekList.join(', ');
+            }
+        }
+
+        // 3c. Fallback pola SPT Masa PPh Unifikasi / PPh 21 / Billing jika tabel kode objek tidak ada
+        if (pphDpp === 0) {
+            const dppM = fullText.match(/(?:Jumlah\s+)?(?:Dasar\s+Pengenaan\s+Pajak|Penghasilan\s+Bruto|Jumlah\s+DPP)\s*(?:\(Rp\))?\s*:?\s*\n?(?:Rp\.?\s*)?([0-9][0-9\.,]*)/i);
+            if (dppM) pphDpp = parseIdCurrencyInt(dppM[1]);
+        }
+        if (pphNominal === 0) {
+            const pphM = fullText.match(/(?:PPh\s+(?:yang\s+)?kurang\s*(?:atau\s*\(lebih\)\s*)?(?:bayar|disetor)|Jumlah\s+PPh\s+(?:yang\s+)?(?:dipotong|dipungut|terutang|harus\s+disetor|disetor)|Jumlah\s+Setor(?:an)?|Jumlah\s+Pembayaran|Total\s+Pajak\s+Penghasilan)\s*(?:\(Rp\))?\s*:?\s*\n?(?:Rp\.?\s*)?([0-9][0-9\.,\-]*)/i);
+            if (pphM) pphNominal = Math.abs(parseIdCurrencyInt(pphM[1], true));
+        }
+        if (pphTarif === null) {
+            const tarifM = fullText.match(/Tarif\s*(?:\(%\))?\s*:?\s*\n?([0-9]+(?:[,\.][0-9]+)?)\s*%/i);
+            if (tarifM) {
+                const parsedT = parseIdFloat(tarifM[1]);
+                if (parsedT !== null && parsedT <= 100) pphTarif = parsedT;
+            } else if (pphDpp > 0 && pphNominal > 0) {
+                const calcT = (pphNominal * 100) / pphDpp;
+                if (calcT > 0 && calcT <= 100) pphTarif = Math.round(calcT * 100) / 100;
+            }
+        }
+
+        // 3d. Nama Pemotong (BPPU C.3)
+        const pemotongIdx = allLines.findIndex(l => /NAMA\s+PEMOTONG/i.test(l));
+        if (pemotongIdx !== -1) {
+            for (let i = pemotongIdx + 1; i < Math.min(pemotongIdx + 6, allLines.length); i++) {
+                const candidate = allLines[i];
+                if (candidate === ':' || /^PPh$/i.test(candidate) || /^DAN\/ATAU/i.test(candidate)) continue;
+                if (/^C\.\d/i.test(candidate)) break;
+                namaPemotong = candidate;
+                break;
+            }
+        }
+
+        // 3e. Kode Billing, NTPN, & Tanggal Bayar (jika PDF Billing / BPN)
+        let nomorBilling = '';
+        const billMatch = fullText.match(/(?:Kode|ID)\s+Billing\s*:?\s*\n?\s*(\d{15})\b/i);
+        if (billMatch) nomorBilling = billMatch[1];
+
+        let ntpn = '';
+        const ntpnMatch = fullText.match(/\bNTPN\s*:?\s*\n?\s*([A-Z0-9]{16})\b/i);
+        if (ntpnMatch) ntpn = ntpnMatch[1];
+
+        let tglBayar = '';
+        const bayarMatch = fullText.match(/Tanggal\s+(?:Bayar|Pembayaran|Setor|Transaksi|Buku)\s*:?\s*\n?\s*(\d{1,2}[\s\-\/][A-Za-z0-9]+[\s\-\/]20\d{2})/i);
+        if (bayarMatch) tglBayar = parseIndonesianDateToYmd(bayarMatch[1]);
+
+        // 4. Pajak Masukan (II.G / III.C) — khusus SPT Masa PPN
         let pajakMasukan = 0;
         const pmMatch = fullText.match(/Pajak\s+Masukan\s+yang\s+dapat\s+diperhitungkan\s*\(II\.G\)\s*\n?([0-9\.\-]+)/i);
         if (pmMatch) {
             pajakMasukan = Math.abs(parseInt(pmMatch[1].replace(/[^0-9\-]/g, ''), 10) || 0);
         }
 
-        // 4. Pajak Keluaran Dipungut Sendiri (III.A)
+        // 5. Pajak Keluaran Dipungut Sendiri (III.A)
         let pajakKeluaran = 0;
         const pkMatch = fullText.match(/Pajak\s+Keluaran\s+yang\s+harus\s+dipungut\s+sendiri[^\n]*\n?([0-9\.\-]+)/i);
         if (pkMatch) {
             pajakKeluaran = Math.abs(parseInt(pkMatch[1].replace(/[^0-9\-]/g, ''), 10) || 0);
         }
 
-        // 5. PPN Dipungut Pemungut (I.A.6)
+        // 6. PPN Dipungut Pemungut (I.A.6)
         let ppnPemungut = 0;
         const pemungutMatch = fullText.match(/dipungut\s+oleh\s+Pemungut\s+PPN[\s\S]*?(\d[\d\.]*)\s*\n(\d[\d\.]*)\s*\n(\d[\d\.]*)/i);
         if (pemungutMatch) {
             ppnPemungut = Math.abs(parseInt(pemungutMatch[3].replace(/[^0-9\-]/g, ''), 10) || 0);
         }
 
-        // 6. Total Omzet (I.C)
+        // 7. Total Omzet (I.C)
         let totalOmzet = 0;
         const omzetMatch = fullText.match(/Jumlah\s+seluruh\s+penyerahan\s+barang\s+dan\s+jasa\s*\(I\.A\s*\+\s*I\.B\)\s*\n?([0-9\.\-]+)/i);
         if (omzetMatch) {
             totalOmzet = Math.abs(parseInt(omzetMatch[1].replace(/[^0-9\-]/g, ''), 10) || 0);
         }
 
-        // 7. Selisih Kurang/Lebih Bayar (III.E)
+        // 8. Selisih Kurang/Lebih Bayar (III.E)
         let selisihPpn = 0;
         const kblbMatch = fullText.match(/PPN\s+kurang\s+atau\s+\(lebih\)\s+bayar\s*\(III\.A\s*-\s*III\.B\s*-\s*III\.C\s*-\s*III\.D\)\s*\n?([0-9\.\-]+)/i);
         if (kblbMatch) {
             selisihPpn = parseInt(kblbMatch[1].replace(/[^0-9\-]/g, ''), 10) || 0;
         }
 
-        // 8. Tanggal Jatuh Tempo Penyampaian
+        // 9. Tanggal Jatuh Tempo Penyampaian
         let tglJatuhTempo = '';
-        const jtMatch = fullText.match(/Jatuh\s+tempo\s+penyampaian\s*:\s*([^\n\r]+)/i);
+        const jtMatch = fullText.match(/Jatuh\s+tempo\s+(?:penyampaian|pembayaran)\s*:\s*([^\n\r]+)/i);
         if (jtMatch) {
             tglJatuhTempo = parseIndonesianDateToYmd(jtMatch[1]);
         }
 
-        // 9. Tanggal Lapor / TTD
+        // 10. Tanggal Lapor / TTD (BPPU C.4, KOTA ..., Tanggal Lapor, atau fallback Tanggal)
         let tglLapor = '';
-        const ttdMatch = fullText.match(/KOTA\s+[^,]+,\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})/i);
-        if (ttdMatch) {
-            tglLapor = parseIndonesianDateToYmd(ttdMatch[1]);
+        const c4TglMatch = fullText.match(/C\.4[\s\S]{0,40}?TANGGAL\s*\n?:?\s*\n?(\d{1,2}\s+[A-Za-z]+\s+20\d{2}|\d{1,2}[-\/]\d{1,2}[-\/]20\d{2})/i);
+        const ttdMatch = fullText.match(/KOTA\s+[^,]+,\s*(\d{1,2}\s+[A-Za-z]+\s+20\d{2})/i);
+        const laporMatch = fullText.match(/Tanggal\s+(?:Lapor|Penyampaian|SPT)\s*:?\s*\n?(\d{1,2}[\s\-\/][A-Za-z0-9]+[\s\-\/]20\d{2})/i);
+        const genericTglMatch = fullText.match(/Tanggal\s*:\s*(\d{1,2}\s+[A-Za-z]+\s+20\d{2})/i);
+        if (c4TglMatch) tglLapor = parseIndonesianDateToYmd(c4TglMatch[1]);
+        else if (ttdMatch) tglLapor = parseIndonesianDateToYmd(ttdMatch[1]);
+        else if (laporMatch) tglLapor = parseIndonesianDateToYmd(laporMatch[1]);
+        else if (genericTglMatch) tglLapor = parseIndonesianDateToYmd(genericTglMatch[1]);
+
+        // 11. Nomor SPT / Dokumen
+        let nomorSpt = nomorBuktiPotong || '';
+        if (!nomorSpt) {
+            const dnMatch = (file.name || '').match(/(DN\w+)/i) || fullText.match(/(DN\d{10,}\w*)/i);
+            if (dnMatch) nomorSpt = dnMatch[1];
         }
 
-        // 10. Nomor SPT / Dokumen (misal nomor DN di filename atau text)
-        let nomorSpt = '';
-        const dnMatch = (file.name || '').match(/(DN\w+)/i) || fullText.match(/(DN\d{10,}\w*)/i);
-        if (dnMatch) {
-            nomorSpt = dnMatch[1];
+        // 12. Ringkasan Keterangan Otomatis untuk Bukti Potong / Billing
+        let autoKeterangan = '';
+        if (isBppuOrEbupot) {
+            const parts = [];
+            if (nomorBuktiPotong) parts.push(`BPPU ${nomorBuktiPotong}`);
+            if (objekPajak) parts.push(objekPajak);
+            if (namaPemotong) parts.push(`Pemotong: ${namaPemotong}`);
+            autoKeterangan = parts.join(' • ');
+        } else if (isBillingOrBpn && nomorBilling) {
+            autoKeterangan = `Billing ${nomorBilling}` + (ntpn ? ` • NTPN ${ntpn}` : '');
         }
 
-        // 11. Rincian Detail Induk SPT (Bagian I, II, III)
+        // 13. Rincian Detail Induk SPT (Bagian I, II, III)
         const parseNum = (s) => Math.abs(parseInt((s || '0').replace(/[^0-9\-]/g, ''), 10) || 0);
         const ia2M  = fullText.match(/04 dan 05\)\s*\n([0-9\.\-]+)\s*\n([0-9\.\-]+)\s*\n([0-9\.\-]+)/i);
         const ia4M  = fullText.match(/Kode 01, 09 dan 10\)\s*\n([0-9\.\-]+)\s*\n([0-9\.\-]+)\s*\n([0-9\.\-]+)/i);
@@ -2304,11 +2695,23 @@
 
         return {
             isPpnDocument,
+            isBppuOrEbupot,
+            isBillingOrBpn,
             detectedJenis,
             bulan,
             bulanNama,
             tahun,
             pembetulanKe,
+            pphDpp,
+            pphTarif,
+            pphNominal,
+            objekPajak,
+            namaPemotong,
+            nomorBuktiPotong,
+            nomorBilling,
+            ntpn,
+            tglBayar,
+            autoKeterangan,
             pajakKeluaran,
             pajakMasukan,
             ppnPemungut,
@@ -2347,68 +2750,139 @@
         const statusEl = document.getElementById(`${prefix}_pdf_autofill_status`);
         const elJenis = document.getElementById(`${prefix}_jenis_pajak`);
         const currentJenis = elJenis ? elJenis.value : 'SPT Masa PPN';
-        const currentIsPpn = (currentJenis === 'SPT Masa PPN' || currentJenis === 'PPN Masa');
 
         // Sinkronkan file PDF ke input bukti_bayar terlebih dahulu agar selalu ikut tersimpan
-        const syncPdfToBuktiInput = () => {
-            if (!syncToBukti) return;
+        if (syncToBukti) {
             const buktiInput = document.getElementById(`${prefix}_bukti_bayar`);
             if (buktiInput) {
                 try {
                     const dt = new DataTransfer();
                     dt.items.add(file);
                     buktiInput.files = dt.files;
-                    handleSptFileSelect(buktiInput, `${prefix}_bukti_title`, `${prefix}_bukti_sub`, true);
+                    handleSptFileSelect(buktiInput, `${prefix}_bukti_title`, `${prefix}_bukti_sub`);
                 } catch (e) {
                     console.warn('DataTransfer sync error:', e);
                 }
             }
-        };
-
-        syncPdfToBuktiInput();
+        }
 
         if (statusEl) {
-            statusEl.innerHTML = `<span style="color: #FCD34D;"><i class="ri-loader-4-line ri-spin me-1"></i> Sedang membaca file PDF...</span>`;
+            statusEl.innerHTML = `<span style="color: #FCD34D;"><i class="ri-loader-4-line ri-spin me-1"></i> Sedang membaca dan mendeteksi isi file PDF CoreTax...</span>`;
         }
 
         try {
             const data = await parseCoreTaxSptPdf(file);
 
-            // Jika pengguna sudah memilih jenis PPh (mis. PPh Pasal 23), JANGAN pernah ubah balik ke SPT Masa PPN
-            if (!currentIsPpn) {
-                const elBulan = document.getElementById(`${prefix}_masa_pajak_bulan`);
-                if (elBulan && data.bulan) elBulan.value = data.bulan;
+            // Tentukan jenis pajak target:
+            // - Jika isi PDF terdeteksi jelas (PPN Induk / PPh 23 / PPh 21 / PPh 4(2) / PPh 25 / UMKM), gunakan hasil deteksi.
+            // - Jika PDF tidak terdeteksi (mis. hasil scan gambar), pertahankan pilihan user saat ini (jangan membal).
+            let targetJenis = currentJenis;
+            if (data.isPpnDocument) {
+                targetJenis = 'SPT Masa PPN';
+            } else if (data.detectedJenis) {
+                targetJenis = data.detectedJenis;
+            }
 
-                const elTahun = document.getElementById(`${prefix}_masa_pajak_tahun`);
-                if (elTahun && data.tahun) elTahun.value = data.tahun;
+            const targetIsPpn = (targetJenis === 'SPT Masa PPN' || targetJenis === 'PPN Masa');
 
-                const elPembetulan = document.getElementById(`${prefix}_pembetulan_ke`);
-                if (elPembetulan && data.pembetulanKe !== null) elPembetulan.value = data.pembetulanKe;
+            if (elJenis && elJenis.value !== targetJenis) {
+                elJenis.value = targetJenis;
+            }
+            handleJenisPajakMode(prefix, true);
 
-                const elJt = document.getElementById(`${prefix}_tgl_jatuh_tempo`);
-                if (elJt && data.tglJatuhTempo) {
-                    elJt.value = data.tglJatuhTempo;
-                } else if (data.bulan || data.tahun) {
-                    updateDefaultJatuhTempoPpn(prefix);
+            // 1. Masa Pajak (Bulan & Tahun)
+            const elBulan = document.getElementById(`${prefix}_masa_pajak_bulan`);
+            if (elBulan && data.bulan) elBulan.value = data.bulan;
+
+            const elTahun = document.getElementById(`${prefix}_masa_pajak_tahun`);
+            if (elTahun && data.tahun) elTahun.value = data.tahun;
+
+            // 2. Status Pembetulan
+            const elPembetulan = document.getElementById(`${prefix}_pembetulan_ke`);
+            if (elPembetulan && data.pembetulanKe !== null) elPembetulan.value = data.pembetulanKe;
+
+            // 3. Jatuh Tempo & Tanggal Lapor
+            const elJt = document.getElementById(`${prefix}_tgl_jatuh_tempo`);
+            if (elJt && data.tglJatuhTempo) {
+                elJt.value = data.tglJatuhTempo;
+            } else if (data.bulan || data.tahun || elJenis) {
+                updateDefaultJatuhTempoPpn(prefix);
+            }
+
+            const elLapor = document.getElementById(`${prefix}_tgl_lapor`);
+            if (elLapor && data.tglLapor) elLapor.value = data.tglLapor;
+
+            // 4. Kode Billing, NTPN, Tanggal Bayar, dan Catatan (berlaku untuk PPN maupun PPh)
+            const elBilling = document.getElementById(`${prefix}_nomor_billing`);
+            if (elBilling && data.nomorBilling) elBilling.value = data.nomorBilling;
+
+            const elNtpn = document.getElementById(`${prefix}_ntpn`);
+            if (elNtpn && data.ntpn) elNtpn.value = data.ntpn;
+
+            const elTglBayar = document.getElementById(`${prefix}_tgl_bayar`);
+            if (elTglBayar && data.tglBayar) elTglBayar.value = data.tglBayar;
+
+            if (data.ntpn || data.tglBayar || data.isBppuOrEbupot) {
+                if (elTglBayar && !elTglBayar.value && data.tglLapor) {
+                    elTglBayar.value = data.tglLapor;
                 }
+                if (prefix === 'add' && typeof setAddPaymentStatus === 'function') {
+                    setAddPaymentStatus('Lunas');
+                } else if (prefix === 'edit') {
+                    const elStatus = document.getElementById('edit_status');
+                    if (elStatus) elStatus.value = 'Lunas';
+                }
+            }
 
-                const elLapor = document.getElementById(`${prefix}_tgl_lapor`);
-                if (elLapor && data.tglLapor) elLapor.value = data.tglLapor;
+            const elKet = document.getElementById(`${prefix}_keterangan`);
+            if (elKet && data.autoKeterangan) {
+                elKet.value = data.autoKeterangan;
+            }
 
-                const periodeInfo = (data.bulanNama && data.tahun) ? ` (Masa ${data.bulanNama} ${data.tahun})` : '';
+            const pembetulanLabel = (data.pembetulanKe || 0) > 0 ? `Pembetulan Ke-${data.pembetulanKe}` : 'NORMAL';
+            const masaLabel = (data.bulanNama && data.tahun) ? `${data.bulanNama} ${data.tahun}` : '';
+
+            // 5A. MODE SPT MASA PPN INDUK
+            if (targetIsPpn && data.isPpnDocument) {
+                setFormattedVal(`${prefix}_ia2_harga_jual`, data.ia2_harga_jual || 0);
+                setFormattedVal(`${prefix}_ia2_dpp`, data.ia2_dpp || 0);
+                setFormattedVal(`${prefix}_ia2_ppn`, data.ia2_ppn || 0);
+                setFormattedVal(`${prefix}_ia4_harga_jual`, data.ia4_harga_jual || 0);
+                setFormattedVal(`${prefix}_ia4_dpp`, data.ia4_dpp || 0);
+                setFormattedVal(`${prefix}_ia4_ppn`, data.ia4_ppn || 0);
+                setFormattedVal(`${prefix}_ia6_harga_jual`, data.ia6_harga_jual || 0);
+                setFormattedVal(`${prefix}_ia6_dpp`, data.ia6_dpp || 0);
+                setFormattedVal(`${prefix}_ia6_ppn`, data.ia6_ppn || 0);
+                setFormattedVal(`${prefix}_ib_tidak_terutang`, data.ib_tidak_terutang || 0);
+
+                setFormattedVal(`${prefix}_iib_harga`, data.iib_harga || 0);
+                setFormattedVal(`${prefix}_iib_dpp`, data.iib_dpp || 0);
+                setFormattedVal(`${prefix}_iib_ppn`, data.iib_ppn || 0);
+                setFormattedVal(`${prefix}_iic_harga`, data.iic_harga || 0);
+                setFormattedVal(`${prefix}_iic_dpp`, data.iic_dpp || 0);
+                setFormattedVal(`${prefix}_iic_ppn`, data.iic_ppn || 0);
+                setFormattedVal(`${prefix}_iie_kompensasi`, data.iie_kompensasi || 0);
+                setFormattedVal(`${prefix}_iih_non_kredit`, data.iih_non_kredit || 0);
+                setFormattedVal(`${prefix}_iiib_disetor_dimuka`, data.iiib_disetor_dimuka || 0);
+
+                hitungIndukPpn(prefix);
+
+                const statusLabel = data.selisihPpn < 0
+                    ? `Lebih Bayar Rp ${Math.abs(data.selisihPpn).toLocaleString('id-ID')} (Kompensasi)`
+                    : (data.selisihPpn > 0 ? `Kurang Bayar Rp ${data.selisihPpn.toLocaleString('id-ID')}` : 'Nihil');
+
                 if (statusEl) {
-                    statusEl.innerHTML = `<span style="color: #34D399; font-weight: 600;"><i class="ri-checkbox-circle-fill me-1"></i> File PDF dilampirkan untuk <b>${currentJenis}</b>${periodeInfo}. Silakan isi/periksa DPP &amp; Nominal Pajak lalu klik Simpan.</span>`;
+                    statusEl.innerHTML = `<span style="color: #34D399; font-weight: 600;"><i class="ri-checkbox-circle-fill me-1"></i> Berhasil! <b>SPT Masa PPN</b> ${masaLabel ? `Masa <b>${masaLabel}</b> ` : ''}(${pembetulanLabel}) — ${statusLabel}. File PDF siap disimpan.</span>`;
                 }
-
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({
                         toast: true,
                         position: 'top-end',
                         icon: 'success',
-                        title: `PDF Dilampirkan (${currentJenis})`,
-                        text: `File siap disimpan. Lengkapi DPP / Nominal Pajak lalu klik Simpan.`,
+                        title: `PDF SPT Masa PPN Berhasil Dibaca!`,
+                        text: `${masaLabel ? `Masa ${masaLabel} ` : ''}(${pembetulanLabel}) • ${statusLabel}`,
                         showConfirmButton: false,
-                        timer: 4000,
+                        timer: 4500,
                         timerProgressBar: true,
                         background: '#0D111D',
                         color: '#F8F9FA'
@@ -2417,113 +2891,75 @@
                 return;
             }
 
-            // Jika sedang di mode SPT Masa PPN tetapi isi PDF bukan SPT Masa PPN
-            if (!data.isPpnDocument) {
-                if (data.detectedJenis && data.detectedJenis !== 'SPT Masa PPN' && elJenis) {
-                    elJenis.value = data.detectedJenis;
-                    handleJenisPajakMode(prefix);
+            // 5B. MODE PPh (BPPU / BP21 / e-Bupot / SPT PPh / Billing PPh)
+            if (!targetIsPpn) {
+                const elDpp = document.getElementById(`${prefix}_dpp`);
+                const elTarif = document.getElementById(`${prefix}_tarif`);
+                const elNominal = document.getElementById(`${prefix}_nominal_pajak`);
+
+                if (elDpp) {
+                    elDpp.value = data.pphDpp > 0 ? data.pphDpp.toLocaleString('id-ID') : '0';
+                }
+                if (elTarif) {
+                    if (data.pphTarif !== null) {
+                        elTarif.value = String(data.pphTarif);
+                    } else if (targetJenis === 'PPh Pasal 23') {
+                        elTarif.value = '2';
+                    } else if (targetJenis === 'PPh Pasal 22' || targetJenis === 'PPh Final UMKM (0,5%)') {
+                        elTarif.value = '0.5';
+                    } else if (targetJenis === 'PPh Pasal 4 Ayat (2) / Final') {
+                        elTarif.value = '10';
+                    } else {
+                        elTarif.value = '0';
+                    }
+                }
+                if (elNominal) {
+                    if (data.pphNominal > 0) {
+                        elNominal.value = data.pphNominal.toLocaleString('id-ID');
+                    } else if (data.pphDpp > 0) {
+                        hitungNominalPajakSimple(prefix);
+                    } else {
+                        elNominal.value = '0';
+                    }
                 }
 
-                const elBulan = document.getElementById(`${prefix}_masa_pajak_bulan`);
-                if (elBulan && data.bulan) elBulan.value = data.bulan;
+                const extractedAnyPph = data.pphDpp > 0 || data.pphNominal > 0 || data.bulan !== null || data.nomorBilling !== '';
+                const ringkasanParts = [];
+                if (masaLabel) ringkasanParts.push(`Masa ${masaLabel}`);
+                if (data.pphDpp > 0) ringkasanParts.push(`DPP Rp ${data.pphDpp.toLocaleString('id-ID')}`);
+                if (data.pphTarif !== null) ringkasanParts.push(`Tarif ${data.pphTarif}%`);
+                if (data.pphNominal > 0) ringkasanParts.push(`PPh Rp ${data.pphNominal.toLocaleString('id-ID')}`);
+                if (data.nomorBilling) ringkasanParts.push(`Billing ${data.nomorBilling}`);
+                const ringkasanText = ringkasanParts.join(' • ');
 
-                const elTahun = document.getElementById(`${prefix}_masa_pajak_tahun`);
-                if (elTahun && data.tahun) elTahun.value = data.tahun;
-
-                const elPembetulan = document.getElementById(`${prefix}_pembetulan_ke`);
-                if (elPembetulan && data.pembetulanKe !== null) elPembetulan.value = data.pembetulanKe;
-
-                const elJt = document.getElementById(`${prefix}_tgl_jatuh_tempo`);
-                if (elJt && data.tglJatuhTempo) {
-                    elJt.value = data.tglJatuhTempo;
-                } else if (data.bulan || data.tahun) {
-                    updateDefaultJatuhTempoPpn(prefix);
-                }
-
-                const elLapor = document.getElementById(`${prefix}_tgl_lapor`);
-                if (elLapor && data.tglLapor) elLapor.value = data.tglLapor;
-
-                const targetJenis = elJenis ? elJenis.value : currentJenis;
                 if (statusEl) {
-                    statusEl.innerHTML = `<span style="color: #38BDF8; font-weight: 600;"><i class="ri-information-line me-1"></i> File PDF dilampirkan untuk <b>${targetJenis}</b> (bukan format Induk PPN CoreTax). Silakan lengkapi nominal pajak secara manual.</span>`;
+                    if (extractedAnyPph) {
+                        statusEl.innerHTML = `<span style="color: #34D399; font-weight: 600;"><i class="ri-checkbox-circle-fill me-1"></i> Berhasil! <b>${targetJenis}</b>${ringkasanText ? ` — ${ringkasanText}` : ''}. File PDF siap disimpan.</span>`;
+                    } else {
+                        statusEl.innerHTML = `<span style="color: #38BDF8; font-weight: 600;"><i class="ri-information-line me-1"></i> File PDF dilampirkan untuk <b>${targetJenis}</b> (PDF berupa gambar/scan). Silakan lengkapi DPP &amp; Nominal Pajak secara manual.</span>`;
+                    }
+                }
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: extractedAnyPph ? 'success' : 'info',
+                        title: extractedAnyPph ? `PDF ${targetJenis} Berhasil Dibaca!` : `PDF Dilampirkan (${targetJenis})`,
+                        text: ringkasanText || 'File siap disimpan. Lengkapi DPP & Nominal Pajak jika diperlukan.',
+                        showConfirmButton: false,
+                        timer: 4500,
+                        timerProgressBar: true,
+                        background: '#0D111D',
+                        color: '#F8F9FA'
+                    });
                 }
                 return;
             }
 
-            // PDF terkonfirmasi format SPT Masa PPN Induk CoreTax
-            // 1. Bulan & Tahun
-            const elBulan = document.getElementById(`${prefix}_masa_pajak_bulan`);
-            if (elBulan && data.bulan) elBulan.value = data.bulan;
-
-            const elTahun = document.getElementById(`${prefix}_masa_pajak_tahun`);
-            if (elTahun && data.tahun) elTahun.value = data.tahun;
-
-            // 2. Pembetulan
-            const elPembetulan = document.getElementById(`${prefix}_pembetulan_ke`);
-            if (elPembetulan && data.pembetulanKe !== null) elPembetulan.value = data.pembetulanKe;
-
-            // 3. Populate Detail Induk SPT (Bagian I, II, III)
-            setFormattedVal(`${prefix}_ia2_harga_jual`, data.ia2_harga_jual || 0);
-            setFormattedVal(`${prefix}_ia2_dpp`, data.ia2_dpp || 0);
-            setFormattedVal(`${prefix}_ia2_ppn`, data.ia2_ppn || 0);
-            setFormattedVal(`${prefix}_ia4_harga_jual`, data.ia4_harga_jual || 0);
-            setFormattedVal(`${prefix}_ia4_dpp`, data.ia4_dpp || 0);
-            setFormattedVal(`${prefix}_ia4_ppn`, data.ia4_ppn || 0);
-            setFormattedVal(`${prefix}_ia6_harga_jual`, data.ia6_harga_jual || 0);
-            setFormattedVal(`${prefix}_ia6_dpp`, data.ia6_dpp || 0);
-            setFormattedVal(`${prefix}_ia6_ppn`, data.ia6_ppn || 0);
-            setFormattedVal(`${prefix}_ib_tidak_terutang`, data.ib_tidak_terutang || 0);
-
-            setFormattedVal(`${prefix}_iib_harga`, data.iib_harga || 0);
-            setFormattedVal(`${prefix}_iib_dpp`, data.iib_dpp || 0);
-            setFormattedVal(`${prefix}_iib_ppn`, data.iib_ppn || 0);
-            setFormattedVal(`${prefix}_iic_harga`, data.iic_harga || 0);
-            setFormattedVal(`${prefix}_iic_dpp`, data.iic_dpp || 0);
-            setFormattedVal(`${prefix}_iic_ppn`, data.iic_ppn || 0);
-            setFormattedVal(`${prefix}_iie_kompensasi`, data.iie_kompensasi || 0);
-            setFormattedVal(`${prefix}_iih_non_kredit`, data.iih_non_kredit || 0);
-            setFormattedVal(`${prefix}_iiib_disetor_dimuka`, data.iiib_disetor_dimuka || 0);
-
-            // 4. Jatuh Tempo
-            const elJt = document.getElementById(`${prefix}_tgl_jatuh_tempo`);
-            if (elJt && data.tglJatuhTempo) elJt.value = data.tglJatuhTempo;
-
-            // 5. Tanggal Lapor
-            const elLapor = document.getElementById(`${prefix}_tgl_lapor`);
-            if (elLapor && data.tglLapor) elLapor.value = data.tglLapor;
-
-            // 6. Nomor SPT jika ada
-            if (data.nomorSpt) {
-                const elNomor = document.getElementById(`${prefix}_nomor_spt`);
-                if (elNomor && !elNomor.value) elNomor.value = data.nomorSpt;
-            }
-
-            // Hitung otomatis Induk PPN
-            hitungIndukPpn(prefix);
-
-            // Update status text
-            const statusLabel = data.selisihPpn < 0 ? `Lebih Bayar Rp ${Math.abs(data.selisihPpn).toLocaleString('id-ID')} (Kompensasi)` : (data.selisihPpn > 0 ? `Kurang Bayar Rp ${data.selisihPpn.toLocaleString('id-ID')}` : 'Nihil');
-            const pembetulanLabel = (data.pembetulanKe || 0) > 0 ? `Pembetulan Ke-${data.pembetulanKe}` : 'NORMAL';
-            const masaLabel = (data.bulanNama && data.tahun) ? `${data.bulanNama} ${data.tahun}` : 'Terdeteksi';
-
+            // 5C. Fallback: PDF tidak dikenali strukturnya saat mode PPN (mis. PDF scan)
             if (statusEl) {
-                statusEl.innerHTML = `<span style="color: #34D399; font-weight: 600;"><i class="ri-checkbox-circle-fill me-1"></i> Berhasil! Masa <b>${masaLabel} (${pembetulanLabel})</b> — ${statusLabel}. File PDF siap disimpan.</span>`;
-            }
-
-            // Tampilkan notifikasi toast sukses
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: `PDF CoreTax Berhasil Dibaca!`,
-                    text: `Masa ${masaLabel} (${pembetulanLabel}) • ${statusLabel}`,
-                    showConfirmButton: false,
-                    timer: 4500,
-                    timerProgressBar: true,
-                    background: '#0D111D',
-                    color: '#F8F9FA'
-                });
+                statusEl.innerHTML = `<span style="color: #38BDF8; font-weight: 600;"><i class="ri-information-line me-1"></i> File PDF dilampirkan untuk <b>${targetJenis}</b>. Teks otomatis tidak terdeteksi — silakan lengkapi nominal secara manual.</span>`;
             }
         } catch (error) {
             console.error('Error saat membaca PDF CoreTax:', error);
@@ -2535,7 +2971,10 @@
 
     function handleCoreTaxPdfUpload(input, prefix) {
         if (input.files && input.files.length > 0) {
-            handleCoreTaxPdfFile(input.files[0], prefix, true);
+            const selectedFile = input.files[0];
+            handleCoreTaxPdfFile(selectedFile, prefix, true);
+            // Reset input agar memilih file yang sama kembali tetap memicu onchange
+            input.value = '';
         }
     }
 
@@ -2704,9 +3143,10 @@
             const tarifEl = document.getElementById(`${prefix}_tarif`);
             if (tarifEl && !preserveExisting) {
                 if (jenis === 'PPh Pasal 23') tarifEl.value = '2';
-                else if (jenis === 'PPh Final UMKM (0,5%)') tarifEl.value = '0.5';
+                else if (jenis === 'PPh Pasal 22' || jenis === 'PPh Final UMKM (0,5%)') tarifEl.value = '0.5';
                 else if (jenis === 'PPh Pasal 4 Ayat (2) / Final') tarifEl.value = '10';
                 else if (jenis === 'PPh Pasal 25') tarifEl.value = '0';
+                else tarifEl.value = '';
                 hitungNominalPajakSimple(prefix);
             }
         }
@@ -2795,28 +3235,17 @@
         }
     }
 
-    function handleSptFileSelect(input, titleId, subId, skipAutoParse = false) {
+    function handleSptFileSelect(input, titleId, subId) {
         const titleEl = document.getElementById(titleId);
         const subEl = document.getElementById(subId);
         if (!titleEl) return;
         if (input.files && input.files.length > 0) {
             const file = input.files[0];
             titleEl.textContent = file.name;
-            titleEl.style.color = '#A5B4FC';
+            titleEl.style.color = '#34D399';
             if (subEl) {
                 const kb = (file.size / 1024).toFixed(1);
-                subEl.textContent = kb + ' KB — Klik untuk mengganti file';
-            }
-
-            // Auto-parse PDF CoreTax HANYA saat jenis pajak masih SPT Masa PPN (bukan saat user memilih PPh)
-            const isAdd = input.id && input.id.indexOf('add') !== -1;
-            const prefix = isAdd ? 'add' : 'edit';
-            const selectedJenis = document.getElementById(`${prefix}_jenis_pajak`)?.value || '';
-            const isPpnSelected = (selectedJenis === 'SPT Masa PPN' || selectedJenis === 'PPN Masa');
-            if (!skipAutoParse && isPpnSelected && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
-                if (typeof handleCoreTaxPdfFile === 'function') {
-                    handleCoreTaxPdfFile(file, prefix, false);
-                }
+                subEl.textContent = kb + ' KB — File siap disimpan (klik untuk mengganti)';
             }
         } else {
             titleEl.textContent = 'Pilih file PDF SPT atau seret ke sini';
@@ -2885,6 +3314,32 @@
         }
 
         const modal = new bootstrap.Modal(document.getElementById('modalDetailIndukSpt'));
+        modal.show();
+    }
+
+    function openModalDetailPphSpt(data) {
+        const fmt = (v) => Number(v || 0).toLocaleString('id-ID');
+        document.getElementById('det_pph_title').textContent = `${(data.jenis_pajak || 'SPT MASA PPh').toUpperCase()} — ${data.masa_pajak} (${data.pembetulan})`;
+        document.getElementById('det_pph_subtitle').textContent = `No. SPT: ${data.nomor_spt || '-'} • Jatuh Tempo: ${data.tgl_jatuh_tempo || '-'} • Tgl Lapor: ${data.tgl_lapor || '-'}`;
+
+        document.getElementById('det_pph_jenis').textContent = data.jenis_pajak || '-';
+        document.getElementById('det_pph_dpp').textContent = 'Rp ' + fmt(data.dpp);
+        const tarifStr = Number(data.tarif_persen || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+        document.getElementById('det_pph_tarif').textContent = tarifStr + '%';
+        document.getElementById('det_pph_nominal').textContent = 'Rp ' + fmt(data.nominal_pajak);
+
+        document.getElementById('det_pph_status').textContent = data.status || '-';
+        document.getElementById('det_pph_jto').textContent = data.tgl_jatuh_tempo || '-';
+        document.getElementById('det_pph_lapor').textContent = data.tgl_lapor || '-';
+        document.getElementById('det_pph_bayar').textContent = data.tgl_bayar || '-';
+
+        const billingParts = [];
+        if (data.nomor_billing) billingParts.push('Billing: ' + data.nomor_billing);
+        if (data.ntpn) billingParts.push('NTPN: ' + data.ntpn);
+        document.getElementById('det_pph_billing').textContent = billingParts.length ? billingParts.join(' • ') : '-';
+        document.getElementById('det_pph_ket').textContent = data.keterangan || '-';
+
+        const modal = new bootstrap.Modal(document.getElementById('modalDetailPphSpt'));
         modal.show();
     }
 
