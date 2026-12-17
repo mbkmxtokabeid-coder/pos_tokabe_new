@@ -2202,22 +2202,36 @@
         }
         const fullText = allLines.join('\n');
 
-        // 1. Masa Pajak (Bulan & Tahun)
+        // 0. Deteksi jenis dokumen dari isi teks PDF
+        const isPpnDocument = /SPT\s+MASA\s+PPN|PAJAK\s+PERTAMBAHAN\s+NILAI|Pajak\s+Keluaran\s+yang\s+harus\s+dipungut|Pajak\s+Masukan\s+yang\s+dapat\s+diperhitungkan|NAMA\s+PKP/i.test(fullText);
+        let detectedJenis = null;
+        if (isPpnDocument) {
+            detectedJenis = 'SPT Masa PPN';
+        } else if (/PPh\s+(?:Pasal\s+)?23|Pasal\s+23\b/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 23';
+        } else if (/PPh\s+(?:Pasal\s+)?21|Pasal\s+21\b/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 21';
+        } else if (/Pasal\s+4\s+Ayat\s*\(?2\)?|PPh\s+Final\s+4/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 4 Ayat (2) / Final';
+        } else if (/PPh\s+(?:Pasal\s+)?25|Pasal\s+25\b/i.test(fullText)) {
+            detectedJenis = 'PPh Pasal 25';
+        }
+
+        // 1. Masa Pajak (Bulan & Tahun) — hanya isi jika benar-benar ditemukan di PDF
         const masaMatch = fullText.match(/Masa\s+Pajak[\s\S]*?(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i);
         const bulanNama = masaMatch ? masaMatch[1] : '';
-        const bulan = bulanNama ? (BULAN_INDONESIA_MAP[bulanNama.toLowerCase()] || 1) : 1;
-        const tahun = masaMatch ? parseInt(masaMatch[2], 10) : new Date().getFullYear();
+        const bulan = bulanNama ? (BULAN_INDONESIA_MAP[bulanNama.toLowerCase()] || null) : null;
+        const tahun = masaMatch ? parseInt(masaMatch[2], 10) : null;
 
         // 2. Status Pembetulan (NORMAL vs PEMBETULAN)
-        let pembetulanKe = 0;
+        let pembetulanKe = null;
         const namaPkpIdx = allLines.findIndex(l => /NAMA\s+PKP/i.test(l));
         const statusToken = namaPkpIdx > 0 ? allLines[namaPkpIdx - 1] : '';
-        if (/PEMBETULAN/i.test(statusToken)) {
-            pembetulanKe = 1;
+        if (/PEMBETULAN/i.test(statusToken) || /Pembetulan\s+ke-?\s*\d+/i.test(fullText)) {
             const pNumMatch = fullText.match(/Pembetulan\s+ke-?\s*(\d+)/i);
-            if (pNumMatch) {
-                pembetulanKe = parseInt(pNumMatch[1], 10) || 1;
-            }
+            pembetulanKe = pNumMatch ? (parseInt(pNumMatch[1], 10) || 1) : 1;
+        } else if (/NORMAL/i.test(statusToken) || isPpnDocument) {
+            pembetulanKe = 0;
         }
 
         // 3. Pajak Masukan (II.G / III.C)
@@ -2289,6 +2303,8 @@
         const iiibM = fullText.match(/PPN disetor dimuka dalam Masa Pajak yang sama\s*\n([0-9\.\-]+)/i);
 
         return {
+            isPpnDocument,
+            detectedJenis,
             bulan,
             bulanNama,
             tahun,
@@ -2329,32 +2345,124 @@
         }
 
         const statusEl = document.getElementById(`${prefix}_pdf_autofill_status`);
+        const elJenis = document.getElementById(`${prefix}_jenis_pajak`);
+        const currentJenis = elJenis ? elJenis.value : 'SPT Masa PPN';
+        const currentIsPpn = (currentJenis === 'SPT Masa PPN' || currentJenis === 'PPN Masa');
+
+        // Sinkronkan file PDF ke input bukti_bayar terlebih dahulu agar selalu ikut tersimpan
+        const syncPdfToBuktiInput = () => {
+            if (!syncToBukti) return;
+            const buktiInput = document.getElementById(`${prefix}_bukti_bayar`);
+            if (buktiInput) {
+                try {
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    buktiInput.files = dt.files;
+                    handleSptFileSelect(buktiInput, `${prefix}_bukti_title`, `${prefix}_bukti_sub`, true);
+                } catch (e) {
+                    console.warn('DataTransfer sync error:', e);
+                }
+            }
+        };
+
+        syncPdfToBuktiInput();
+
         if (statusEl) {
-            statusEl.innerHTML = `<span style="color: #FCD34D;"><i class="ri-loader-4-line ri-spin me-1"></i> Sedang membaca dan mengekstrak data dari file PDF CoreTax...</span>`;
+            statusEl.innerHTML = `<span style="color: #FCD34D;"><i class="ri-loader-4-line ri-spin me-1"></i> Sedang membaca file PDF...</span>`;
         }
 
         try {
             const data = await parseCoreTaxSptPdf(file);
 
-            // 1. Jenis Pajak -> SPT Masa PPN
-            const elJenis = document.getElementById(`${prefix}_jenis_pajak`);
-            if (elJenis) {
-                elJenis.value = 'SPT Masa PPN';
-                handleJenisPajakMode(prefix);
+            // Jika pengguna sudah memilih jenis PPh (mis. PPh Pasal 23), JANGAN pernah ubah balik ke SPT Masa PPN
+            if (!currentIsPpn) {
+                const elBulan = document.getElementById(`${prefix}_masa_pajak_bulan`);
+                if (elBulan && data.bulan) elBulan.value = data.bulan;
+
+                const elTahun = document.getElementById(`${prefix}_masa_pajak_tahun`);
+                if (elTahun && data.tahun) elTahun.value = data.tahun;
+
+                const elPembetulan = document.getElementById(`${prefix}_pembetulan_ke`);
+                if (elPembetulan && data.pembetulanKe !== null) elPembetulan.value = data.pembetulanKe;
+
+                const elJt = document.getElementById(`${prefix}_tgl_jatuh_tempo`);
+                if (elJt && data.tglJatuhTempo) {
+                    elJt.value = data.tglJatuhTempo;
+                } else if (data.bulan || data.tahun) {
+                    updateDefaultJatuhTempoPpn(prefix);
+                }
+
+                const elLapor = document.getElementById(`${prefix}_tgl_lapor`);
+                if (elLapor && data.tglLapor) elLapor.value = data.tglLapor;
+
+                const periodeInfo = (data.bulanNama && data.tahun) ? ` (Masa ${data.bulanNama} ${data.tahun})` : '';
+                if (statusEl) {
+                    statusEl.innerHTML = `<span style="color: #34D399; font-weight: 600;"><i class="ri-checkbox-circle-fill me-1"></i> File PDF dilampirkan untuk <b>${currentJenis}</b>${periodeInfo}. Silakan isi/periksa DPP &amp; Nominal Pajak lalu klik Simpan.</span>`;
+                }
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: `PDF Dilampirkan (${currentJenis})`,
+                        text: `File siap disimpan. Lengkapi DPP / Nominal Pajak lalu klik Simpan.`,
+                        showConfirmButton: false,
+                        timer: 4000,
+                        timerProgressBar: true,
+                        background: '#0D111D',
+                        color: '#F8F9FA'
+                    });
+                }
+                return;
             }
 
-            // 2. Bulan & Tahun
+            // Jika sedang di mode SPT Masa PPN tetapi isi PDF bukan SPT Masa PPN
+            if (!data.isPpnDocument) {
+                if (data.detectedJenis && data.detectedJenis !== 'SPT Masa PPN' && elJenis) {
+                    elJenis.value = data.detectedJenis;
+                    handleJenisPajakMode(prefix);
+                }
+
+                const elBulan = document.getElementById(`${prefix}_masa_pajak_bulan`);
+                if (elBulan && data.bulan) elBulan.value = data.bulan;
+
+                const elTahun = document.getElementById(`${prefix}_masa_pajak_tahun`);
+                if (elTahun && data.tahun) elTahun.value = data.tahun;
+
+                const elPembetulan = document.getElementById(`${prefix}_pembetulan_ke`);
+                if (elPembetulan && data.pembetulanKe !== null) elPembetulan.value = data.pembetulanKe;
+
+                const elJt = document.getElementById(`${prefix}_tgl_jatuh_tempo`);
+                if (elJt && data.tglJatuhTempo) {
+                    elJt.value = data.tglJatuhTempo;
+                } else if (data.bulan || data.tahun) {
+                    updateDefaultJatuhTempoPpn(prefix);
+                }
+
+                const elLapor = document.getElementById(`${prefix}_tgl_lapor`);
+                if (elLapor && data.tglLapor) elLapor.value = data.tglLapor;
+
+                const targetJenis = elJenis ? elJenis.value : currentJenis;
+                if (statusEl) {
+                    statusEl.innerHTML = `<span style="color: #38BDF8; font-weight: 600;"><i class="ri-information-line me-1"></i> File PDF dilampirkan untuk <b>${targetJenis}</b> (bukan format Induk PPN CoreTax). Silakan lengkapi nominal pajak secara manual.</span>`;
+                }
+                return;
+            }
+
+            // PDF terkonfirmasi format SPT Masa PPN Induk CoreTax
+            // 1. Bulan & Tahun
             const elBulan = document.getElementById(`${prefix}_masa_pajak_bulan`);
             if (elBulan && data.bulan) elBulan.value = data.bulan;
 
             const elTahun = document.getElementById(`${prefix}_masa_pajak_tahun`);
             if (elTahun && data.tahun) elTahun.value = data.tahun;
 
-            // 3. Pembetulan
+            // 2. Pembetulan
             const elPembetulan = document.getElementById(`${prefix}_pembetulan_ke`);
-            if (elPembetulan) elPembetulan.value = data.pembetulanKe;
+            if (elPembetulan && data.pembetulanKe !== null) elPembetulan.value = data.pembetulanKe;
 
-            // 4. Populate Detail Induk SPT (Bagian I, II, III)
+            // 3. Populate Detail Induk SPT (Bagian I, II, III)
             setFormattedVal(`${prefix}_ia2_harga_jual`, data.ia2_harga_jual || 0);
             setFormattedVal(`${prefix}_ia2_dpp`, data.ia2_dpp || 0);
             setFormattedVal(`${prefix}_ia2_ppn`, data.ia2_ppn || 0);
@@ -2376,15 +2484,15 @@
             setFormattedVal(`${prefix}_iih_non_kredit`, data.iih_non_kredit || 0);
             setFormattedVal(`${prefix}_iiib_disetor_dimuka`, data.iiib_disetor_dimuka || 0);
 
-            // 5. Jatuh Tempo
+            // 4. Jatuh Tempo
             const elJt = document.getElementById(`${prefix}_tgl_jatuh_tempo`);
             if (elJt && data.tglJatuhTempo) elJt.value = data.tglJatuhTempo;
 
-            // 6. Tanggal Lapor
+            // 5. Tanggal Lapor
             const elLapor = document.getElementById(`${prefix}_tgl_lapor`);
             if (elLapor && data.tglLapor) elLapor.value = data.tglLapor;
 
-            // 7. Nomor SPT jika ada
+            // 6. Nomor SPT jika ada
             if (data.nomorSpt) {
                 const elNomor = document.getElementById(`${prefix}_nomor_spt`);
                 if (elNomor && !elNomor.value) elNomor.value = data.nomorSpt;
@@ -2393,27 +2501,13 @@
             // Hitung otomatis Induk PPN
             hitungIndukPpn(prefix);
 
-            // Sinkronkan ke input file bukti_bayar agar terupload ke server saat submit
-            if (syncToBukti) {
-                const buktiInput = document.getElementById(`${prefix}_bukti_bayar`);
-                if (buktiInput) {
-                    try {
-                        const dt = new DataTransfer();
-                        dt.items.add(file);
-                        buktiInput.files = dt.files;
-                        handleSptFileSelect(buktiInput, `${prefix}_bukti_title`, `${prefix}_bukti_sub`);
-                    } catch (e) {
-                        console.warn('DataTransfer sync error:', e);
-                    }
-                }
-            }
-
             // Update status text
             const statusLabel = data.selisihPpn < 0 ? `Lebih Bayar Rp ${Math.abs(data.selisihPpn).toLocaleString('id-ID')} (Kompensasi)` : (data.selisihPpn > 0 ? `Kurang Bayar Rp ${data.selisihPpn.toLocaleString('id-ID')}` : 'Nihil');
-            const pembetulanLabel = data.pembetulanKe > 0 ? `Pembetulan Ke-${data.pembetulanKe}` : 'NORMAL';
+            const pembetulanLabel = (data.pembetulanKe || 0) > 0 ? `Pembetulan Ke-${data.pembetulanKe}` : 'NORMAL';
+            const masaLabel = (data.bulanNama && data.tahun) ? `${data.bulanNama} ${data.tahun}` : 'Terdeteksi';
 
             if (statusEl) {
-                statusEl.innerHTML = `<span style="color: #34D399; font-weight: 600;"><i class="ri-checkbox-circle-fill me-1"></i> Berhasil! Masa <b>${data.bulanNama} ${data.tahun} (${pembetulanLabel})</b> — ${statusLabel}. File PDF siap disimpan.</span>`;
+                statusEl.innerHTML = `<span style="color: #34D399; font-weight: 600;"><i class="ri-checkbox-circle-fill me-1"></i> Berhasil! Masa <b>${masaLabel} (${pembetulanLabel})</b> — ${statusLabel}. File PDF siap disimpan.</span>`;
             }
 
             // Tampilkan notifikasi toast sukses
@@ -2423,7 +2517,7 @@
                     position: 'top-end',
                     icon: 'success',
                     title: `PDF CoreTax Berhasil Dibaca!`,
-                    text: `Masa ${data.bulanNama} ${data.tahun} (${pembetulanLabel}) • ${statusLabel}`,
+                    text: `Masa ${masaLabel} (${pembetulanLabel}) • ${statusLabel}`,
                     showConfirmButton: false,
                     timer: 4500,
                     timerProgressBar: true,
@@ -2434,7 +2528,7 @@
         } catch (error) {
             console.error('Error saat membaca PDF CoreTax:', error);
             if (statusEl) {
-                statusEl.innerHTML = `<span style="color: #F87171;"><i class="ri-error-warning-line me-1"></i> Gagal mengekstrak data dari file PDF: ${error.message}</span>`;
+                statusEl.innerHTML = `<span style="color: #FCD34D;"><i class="ri-information-line me-1"></i> File PDF tetap dilampirkan, namun isi PDF tidak dapat dibaca otomatis (${error.message}). Silakan isi kolom secara manual.</span>`;
             }
         }
     }
@@ -2590,7 +2684,7 @@
         }
     }
 
-    function handleJenisPajakMode(prefix) {
+    function handleJenisPajakMode(prefix, preserveExisting = false) {
         const jenis = document.getElementById(`${prefix}_jenis_pajak`)?.value;
         const ppnContainer = document.getElementById(`${prefix}_ppn_induk_container`);
         const pphContainer = document.getElementById(`${prefix}_pph_simple_container`);
@@ -2608,16 +2702,16 @@
         } else {
             kbFields.forEach(el => el.style.display = 'block');
             const tarifEl = document.getElementById(`${prefix}_tarif`);
-            if (tarifEl) {
+            if (tarifEl && !preserveExisting) {
                 if (jenis === 'PPh Pasal 23') tarifEl.value = '2';
                 else if (jenis === 'PPh Final UMKM (0,5%)') tarifEl.value = '0.5';
                 else if (jenis === 'PPh Pasal 4 Ayat (2) / Final') tarifEl.value = '10';
                 else if (jenis === 'PPh Pasal 25') tarifEl.value = '0';
+                hitungNominalPajakSimple(prefix);
             }
-            hitungNominalPajakSimple(prefix);
         }
 
-        if (prefix === 'add') {
+        if (prefix === 'add' && !preserveExisting) {
             updateDefaultJatuhTempoPpn('add');
         }
     }
@@ -2701,7 +2795,7 @@
         }
     }
 
-    function handleSptFileSelect(input, titleId, subId) {
+    function handleSptFileSelect(input, titleId, subId, skipAutoParse = false) {
         const titleEl = document.getElementById(titleId);
         const subEl = document.getElementById(subId);
         if (!titleEl) return;
@@ -2714,10 +2808,12 @@
                 subEl.textContent = kb + ' KB — Klik untuk mengganti file';
             }
 
-            // Auto-parse jika file yang diunggah berformat PDF CoreTax
+            // Auto-parse PDF CoreTax HANYA saat jenis pajak masih SPT Masa PPN (bukan saat user memilih PPh)
             const isAdd = input.id && input.id.indexOf('add') !== -1;
             const prefix = isAdd ? 'add' : 'edit';
-            if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            const selectedJenis = document.getElementById(`${prefix}_jenis_pajak`)?.value || '';
+            const isPpnSelected = (selectedJenis === 'SPT Masa PPN' || selectedJenis === 'PPN Masa');
+            if (!skipAutoParse && isPpnSelected && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
                 if (typeof handleCoreTaxPdfFile === 'function') {
                     handleCoreTaxPdfFile(file, prefix, false);
                 }
@@ -2850,7 +2946,7 @@
         setFormattedVal('edit_iih_non_kredit', Number(r.iih_non_kredit || 0));
         setFormattedVal('edit_iiib_disetor_dimuka', Number(r.iiib_disetor_dimuka || 0));
 
-        handleJenisPajakMode('edit');
+        handleJenisPajakMode('edit', true);
 
         const modal = new bootstrap.Modal(document.getElementById('modalEditSpt'));
         modal.show();

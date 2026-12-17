@@ -429,7 +429,7 @@ class SptMasaController extends Controller
             'tgl_lapor'        => ['nullable', 'date'],
             'dpp'              => ['nullable', 'numeric', 'min:0'],
             'tarif_persen'     => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'nominal_pajak'    => $isPpnInduk ? ['nullable', 'integer', 'min:0'] : ['required', 'integer', 'min:1'],
+            'nominal_pajak'    => $isPpnInduk ? ['nullable', 'integer', 'min:0'] : ['required', 'integer', 'min:0'],
             'tgl_bayar'        => ['nullable', 'date'],
             'ntpn'             => ['nullable', 'string', 'max:100'],
             'bukti_bayar'      => ['nullable', 'file', 'mimes:jpeg,png,jpg,pdf,webp', 'max:10240'],
@@ -442,7 +442,7 @@ class SptMasaController extends Controller
             'jenis_pajak.required'      => 'Jenis pajak wajib dipilih.',
             'tgl_jatuh_tempo.required'  => 'Tanggal jatuh tempo penyampaian/pembayaran wajib diisi.',
             'nominal_pajak.required'    => 'Nominal kewajiban pajak wajib diisi.',
-            'nominal_pajak.min'         => 'Nominal kewajiban pajak minimal Rp 1.',
+            'nominal_pajak.min'         => 'Nominal kewajiban pajak tidak boleh negatif.',
             'bukti_bayar.mimes'         => 'Dokumen SPT / bukti bayar harus berupa file PDF, JPG, PNG, atau WEBP.',
             'bukti_bayar.max'           => 'Ukuran dokumen maksimal 10 MB.',
         ]);
@@ -493,7 +493,6 @@ class SptMasaController extends Controller
                 }
             }
         } else {
-            $statusKbLb = 'Kurang Bayar';
             $dppVal = (int) ($request->dpp ?? 0);
             $tarifVal = (float) ($request->tarif_persen ?? 0);
             $nominalKurangBayar = (int) $request->nominal_pajak;
@@ -501,15 +500,22 @@ class SptMasaController extends Controller
             $opsiLebihBayar = null;
             $rincianSpt = null;
 
-            $status = $request->input('status', 'Belum Dibayar');
-            $tglBayar = $request->input('tgl_bayar') ?: null;
+            if ($nominalKurangBayar <= 0) {
+                $statusKbLb = 'Nihil';
+                $status = 'Nihil';
+                $tglBayar = null;
+            } else {
+                $statusKbLb = 'Kurang Bayar';
+                $status = $request->input('status', 'Belum Dibayar');
+                $tglBayar = $request->input('tgl_bayar') ?: null;
 
-            if ($status === 'Lunas' && !$tglBayar) {
-                $tglBayar = now()->toDateString();
-            } elseif ($tglBayar && $status !== 'Lunas') {
-                $status = 'Lunas';
-            } elseif ($status !== 'Lunas' && Carbon::today()->gt(Carbon::parse($request->tgl_jatuh_tempo))) {
-                $status = 'Terlambat';
+                if ($status === 'Lunas' && !$tglBayar) {
+                    $tglBayar = now()->toDateString();
+                } elseif ($tglBayar && $status !== 'Lunas') {
+                    $status = 'Lunas';
+                } elseif ($status !== 'Lunas' && Carbon::today()->gt(Carbon::parse($request->tgl_jatuh_tempo))) {
+                    $status = 'Terlambat';
+                }
             }
         }
 
@@ -577,7 +583,7 @@ class SptMasaController extends Controller
             'tgl_lapor'        => ['nullable', 'date'],
             'dpp'              => ['nullable', 'numeric', 'min:0'],
             'tarif_persen'     => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'nominal_pajak'    => $isPpnInduk ? ['nullable', 'integer', 'min:0'] : ['required', 'integer', 'min:1'],
+            'nominal_pajak'    => $isPpnInduk ? ['nullable', 'integer', 'min:0'] : ['required', 'integer', 'min:0'],
             'tgl_bayar'        => ['nullable', 'date'],
             'ntpn'             => ['nullable', 'string', 'max:100'],
             'bukti_bayar'      => ['nullable', 'file', 'mimes:jpeg,png,jpg,pdf,webp', 'max:10240'],
@@ -632,7 +638,6 @@ class SptMasaController extends Controller
                 }
             }
         } else {
-            $statusKbLb = 'Kurang Bayar';
             $dppVal = (int) ($request->dpp ?? 0);
             $tarifVal = (float) ($request->tarif_persen ?? 0);
             $nominalKurangBayar = (int) $request->nominal_pajak;
@@ -640,15 +645,22 @@ class SptMasaController extends Controller
             $opsiLebihBayar = null;
             $rincianSpt = null;
 
-            $status = $request->input('status', 'Belum Dibayar');
-            $tglBayar = $request->input('tgl_bayar') ?: null;
-
-            if ($status === 'Lunas' && !$tglBayar) {
-                $tglBayar = $spt->tgl_bayar ? $spt->tgl_bayar->toDateString() : now()->toDateString();
-            } elseif ($status !== 'Lunas') {
+            if ($nominalKurangBayar <= 0) {
+                $statusKbLb = 'Nihil';
+                $status = 'Nihil';
                 $tglBayar = null;
-                if (Carbon::today()->gt(Carbon::parse($request->tgl_jatuh_tempo))) {
-                    $status = 'Terlambat';
+            } else {
+                $statusKbLb = 'Kurang Bayar';
+                $status = $request->input('status', 'Belum Dibayar');
+                $tglBayar = $request->input('tgl_bayar') ?: null;
+
+                if ($status === 'Lunas' && !$tglBayar) {
+                    $tglBayar = $spt->tgl_bayar ? $spt->tgl_bayar->toDateString() : now()->toDateString();
+                } elseif ($status !== 'Lunas') {
+                    $tglBayar = null;
+                    if (Carbon::today()->gt(Carbon::parse($request->tgl_jatuh_tempo))) {
+                        $status = 'Terlambat';
+                    }
                 }
             }
         }
