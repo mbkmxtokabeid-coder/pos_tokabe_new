@@ -1147,7 +1147,7 @@
 
                                                 {{-- 2. DOKUMEN SPT / BUKTI BAYAR (Sky/Blue Accent) --}}
                                                 @if($item->bukti_bayar)
-                                                    <a href="{{ asset($item->bukti_bayar) }}" target="_blank" class="spt-dropdown-item" onclick="closeAllSptActionMenus();">
+                                                    <a href="{{ route('spt-masa.dokumen', $item->id) }}" target="_blank" class="spt-dropdown-item" onclick="closeAllSptActionMenus();">
                                                         <span class="spt-item-icon-box" style="background: rgba(56, 189, 248, 0.15); color: #38BDF8;">
                                                             <i class="ri-file-pdf-line"></i>
                                                         </span>

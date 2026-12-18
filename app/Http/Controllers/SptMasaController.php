@@ -938,4 +938,46 @@ class SptMasaController extends Controller
         Alert::success('Berhasil', 'Data SPT Masa berhasil dihapus.');
         return redirect()->route('spt-masa.index');
     }
+
+    /**
+     * Tampilkan file dokumen SPT / bukti bayar secara inline via Laravel
+     * agar berfungsi baik di localhost maupun hosting dengan webroot terpisah.
+     */
+    public function dokumen($id)
+    {
+        $spt = SptMasa::findOrFail($id);
+
+        if (empty($spt->bukti_bayar)) {
+            Alert::warning('Dokumen Tidak Tersedia', 'SPT Masa ini belum memiliki lampiran dokumen.');
+            return redirect()->route('spt-masa.index');
+        }
+
+        $relativePath = ltrim(str_replace('\\', '/', $spt->bukti_bayar), '/');
+        if ($relativePath === '' || str_contains($relativePath, '..')) {
+            abort(404);
+        }
+
+        $candidates = array_unique([
+            public_path($relativePath),
+            base_path('public/' . $relativePath),
+            base_path('../public_html/pos/' . $relativePath),
+            base_path('invoice/' . $relativePath),
+            storage_path('app/public/' . $relativePath),
+        ]);
+
+        foreach ($candidates as $fullPath) {
+            if (File::isFile($fullPath)) {
+                $safeName = str_replace('"', '', basename($fullPath));
+                return response()->file($fullPath, [
+                    'Content-Disposition' => 'inline; filename="' . $safeName . '"',
+                ]);
+            }
+        }
+
+        Alert::warning(
+            'File Dokumen Tidak Ditemukan',
+            'File lampiran untuk ' . ($spt->nomor_spt ?: 'SPT Masa') . ' tidak ditemukan di server. Silakan unggah ulang dokumen melalui menu Edit.'
+        );
+        return redirect()->route('spt-masa.index');
+    }
 }

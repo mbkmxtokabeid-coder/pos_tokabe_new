@@ -181,6 +181,7 @@ Route::group(['middleware' => ['auth']], function () {
             // ROUTE SPT MASA
             Route::get('/spt-masa', [SptMasaController::class, 'index'])->name('spt-masa.index');
             Route::get('/spt-masa/tarik-data-transaksi', [SptMasaController::class, 'tarikDataTransaksiAjax'])->name('spt-masa.tarik-data');
+            Route::get('/spt-masa/{id}/dokumen', [SptMasaController::class, 'dokumen'])->name('spt-masa.dokumen');
             Route::post('/spt-masa', [SptMasaController::class, 'store'])->name('spt-masa.store');
             Route::put('/spt-masa/{id}', [SptMasaController::class, 'update'])->name('spt-masa.update');
             Route::post('/spt-masa/{id}/bayar', [SptMasaController::class, 'bayar'])->name('spt-masa.bayar');
