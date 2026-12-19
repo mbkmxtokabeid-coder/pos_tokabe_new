@@ -73,7 +73,11 @@ class InvoiceTelkomselController extends Controller
             ->where('is_invoice_signer', true)
             ->get();
 
-        $rekenings = Rekening::where('status', 'Aktif')->get();
+        $rekenings = Rekening::orderBy('id')->get();
+        $defaultRekening = $rekenings->first(function ($r) {
+            return stripos($r->nama_bank, 'Mandiri') !== false || $r->nomor_rekening === '1050009589999';
+        }) ?? $rekenings->first();
+        $defaultRekeningId = $defaultRekening ? $defaultRekening->id : null;
         $orders = Order::all();
         $items = Item::orderBy('nama_item')->get();
 
@@ -82,7 +86,7 @@ class InvoiceTelkomselController extends Controller
         $defaultNpwp = self::DEFAULT_NPWP;
 
         return view('pages.invoices.telkomsel.addInvoiceTelkomsel', compact(
-            'no_invoice', 'hariIni', 'formatJam', 'admins', 'rekenings',
+            'no_invoice', 'hariIni', 'formatJam', 'admins', 'rekenings', 'defaultRekeningId',
             'orders', 'items', 'defaultBillTo', 'defaultAddress', 'defaultNpwp'
         ));
     }
@@ -107,9 +111,12 @@ class InvoiceTelkomselController extends Controller
             'deskripsi_item.*' => 'required|string',
             'qty' => 'required|array|min:1',
             'qty.*' => 'required|numeric|min:1',
-            'hrg' => 'required|array|min:1',
-            'hrg.*' => 'required',
+            'hrg' => 'nullable|array',
+            'hrg.*' => 'nullable',
+            'amount' => 'required|array|min:1',
+            'amount.*' => 'required',
             'satuan' => 'nullable|array',
+            'satuan.*' => 'nullable|integer|min:1',
         ], [
             'pelanggan.required' => 'Bill To / Nama pelanggan wajib diisi.',
             'no_po.required' => 'NO PO wajib diisi.',
@@ -120,6 +127,9 @@ class InvoiceTelkomselController extends Controller
             'tgl_selesai.required' => 'Delivery Date wajib dipilih.',
             'deskripsi_item.required' => 'Minimal harus ada 1 baris item.',
             'deskripsi_item.*.required' => 'Deskripsi item wajib diisi.',
+            'amount.*.required' => 'Amount IDR wajib diisi.',
+            'satuan.*.integer' => 'Unit harus berupa angka bulat (tanpa huruf atau simbol).',
+            'satuan.*.min' => 'Unit minimal bernilai 1.',
         ]);
 
         $tokabeCtrl = app(PenjualanTokabeController::class);
@@ -135,6 +145,7 @@ class InvoiceTelkomselController extends Controller
             $descriptions = $request->input('deskripsi_item', []);
             $qtys = $request->input('qty', []);
             $prices = $request->input('hrg', []);
+            $amounts = $request->input('amount', []);
             $units = $request->input('satuan', []);
             $itemIds = $request->input('item_id', []);
 
@@ -142,13 +153,26 @@ class InvoiceTelkomselController extends Controller
             $lines = [];
             foreach ($descriptions as $i => $desc) {
                 $qty = max(1, (float) ($qtys[$i] ?? 1));
+                $unitClean = preg_replace('/[^0-9]/', '', (string) ($units[$i] ?? ''));
+                $unitNum = $unitClean !== '' ? (int) $unitClean : 0;
+                $unitStr = $unitNum > 0 ? (string) $unitNum : '';
                 $price = (float) preg_replace('/[^0-9]/', '', (string) ($prices[$i] ?? 0));
-                $lineTotal = $qty * $price;
+                $manualAmount = (float) preg_replace('/[^0-9]/', '', (string) ($amounts[$i] ?? 0));
+
+                if ($manualAmount > 0) {
+                    $lineTotal = $manualAmount;
+                } elseif ($price > 0) {
+                    $multiplier = $unitNum > 0 ? $unitNum : $qty;
+                    $lineTotal = round($price * $multiplier);
+                } else {
+                    $lineTotal = 0;
+                }
+
                 $grossAmount += $lineTotal;
                 $lines[] = [
                     'item_id' => ! empty($itemIds[$i]) ? (int) $itemIds[$i] : null,
                     'deskripsi_item' => trim($desc),
-                    'satuan' => trim((string) ($units[$i] ?? '')),
+                    'satuan' => $unitStr,
                     'qty' => $qty,
                     'harga' => $price,
                     'jumlah_harga' => $lineTotal,
@@ -176,6 +200,8 @@ class InvoiceTelkomselController extends Controller
                 'perusahaan' => 'PT. Telekomunikasi Selular (Telkomsel)',
                 'no_telepon' => trim((string) ($request->tlp ?: '08362263838')),
                 'npwp' => trim($request->npwp),
+                'no_faktur_pajak' => trim((string) $request->input('no_faktur_pajak', '')) ?: null,
+                'faktur_pajak_status' => trim((string) $request->input('no_faktur_pajak', '')) !== '' ? 'Selesai' : 'Belum Diisi',
                 'no_po' => trim($request->no_po),
                 'no_bast' => trim($request->no_bast),
                 'reference_buyer' => trim((string) $request->input('reference_buyer', '')),
@@ -195,6 +221,8 @@ class InvoiceTelkomselController extends Controller
                 'total_pembayaran' => $netAmount,
                 'sisa_pembayaran' => $sisaPembayaran,
                 'status' => $status,
+                'approval' => 'Lock',
+                'faktur_pajak_status' => 'Belum Diisi',
                 'is_custom' => 0,
                 'is_telkomsel' => true,
             ]);
@@ -225,7 +253,15 @@ class InvoiceTelkomselController extends Controller
 
     public function edit($id)
     {
-        $inv = PenjualanTokabe::with('penjualanBarang')->where('is_telkomsel', true)->findOrFail($id);
+        $inv = PenjualanTokabe::with(['penjualanBarang', 'latestApprovalRequest'])
+            ->where('is_telkomsel', true)
+            ->findOrFail($id);
+
+        // Auto-lock jika sudah lewat 6 jam sejak di-unlock
+        if ($inv->approval === 'Unlock' && $inv->approved_at && Carbon::parse($inv->approved_at)->lt(now()->subHours(6))) {
+            $inv->update(['approval' => 'Lock', 'approved_at' => null]);
+            $inv->refresh();
+        }
 
         $admins = User::whereIn('role', ['Admin', 'Pemilik'])
             ->where(function ($q) use ($inv) {
@@ -238,7 +274,7 @@ class InvoiceTelkomselController extends Controller
             })
             ->get();
 
-        $rekenings = Rekening::where('status', 'Aktif')->get();
+        $rekenings = Rekening::orderBy('id')->get();
         $orders = Order::all();
         $items = Item::orderBy('nama_item')->get();
 
@@ -246,8 +282,15 @@ class InvoiceTelkomselController extends Controller
         $jamJual = Carbon::parse($inv->tgl_penjualan)->format('H:i');
         $tglSelesai = $inv->tgl_selesai ? Carbon::parse($inv->tgl_selesai)->format('Y-m-d') : $tglJual;
 
+        $isOwner = Auth::check() && Auth::user()->role === 'Pemilik';
+        $isAdmin = Auth::check() && Auth::user()->role === 'Admin';
+        $isUnlocked = $inv->approval === 'Unlock';
+        $isLocked = ! $isUnlocked && ! $isOwner;
+        $latestApprovalRequest = $inv->latestApprovalRequest;
+
         return view('pages.invoices.telkomsel.editInvoiceTelkomsel', compact(
-            'inv', 'admins', 'rekenings', 'orders', 'items', 'tglJual', 'jamJual', 'tglSelesai'
+            'inv', 'admins', 'rekenings', 'orders', 'items', 'tglJual', 'jamJual', 'tglSelesai',
+            'isOwner', 'isAdmin', 'isUnlocked', 'isLocked', 'latestApprovalRequest'
         ));
     }
 
@@ -255,11 +298,18 @@ class InvoiceTelkomselController extends Controller
     {
         $penjualan = PenjualanTokabe::where('is_telkomsel', true)->findOrFail($id);
 
+        if (Auth::check() && Auth::user()->role === 'Admin' && $penjualan->approval !== 'Unlock') {
+            Alert::error('Akses Ditolak', 'Invoice Telkomsel berstatus Terkunci. Silakan ajukan permintaan Unlock/Edit melalui WhatsApp terlebih dahulu.');
+
+            return redirect()->route('list_invoice_tokabe');
+        }
+
         $request->validate([
             'pelanggan' => 'required|string|max:255',
             'no_po' => 'required|string|max:100',
             'no_bast' => 'required|string|max:100',
             'npwp' => 'required|string|max:50',
+            'no_faktur_pajak' => 'nullable|string|max:100',
             'reference_buyer' => 'nullable|string|max:191',
             'bill_to_address' => 'nullable|string|max:1000',
             'tlp' => 'nullable|string|max:50',
@@ -273,9 +323,15 @@ class InvoiceTelkomselController extends Controller
             'deskripsi_item.*' => 'required|string',
             'qty' => 'required|array|min:1',
             'qty.*' => 'required|numeric|min:1',
-            'hrg' => 'required|array|min:1',
-            'hrg.*' => 'required',
+            'hrg' => 'nullable|array',
+            'hrg.*' => 'nullable',
+            'amount' => 'required|array|min:1',
+            'amount.*' => 'required',
             'satuan' => 'nullable|array',
+            'satuan.*' => 'nullable|integer|min:1',
+        ], [
+            'satuan.*.integer' => 'Unit harus berupa angka bulat (tanpa huruf atau simbol).',
+            'satuan.*.min' => 'Unit minimal bernilai 1.',
         ]);
 
         DB::beginTransaction();
@@ -283,6 +339,7 @@ class InvoiceTelkomselController extends Controller
             $descriptions = $request->input('deskripsi_item', []);
             $qtys = $request->input('qty', []);
             $prices = $request->input('hrg', []);
+            $amounts = $request->input('amount', []);
             $units = $request->input('satuan', []);
             $itemIds = $request->input('item_id', []);
 
@@ -290,13 +347,26 @@ class InvoiceTelkomselController extends Controller
             $lines = [];
             foreach ($descriptions as $i => $desc) {
                 $qty = max(1, (float) ($qtys[$i] ?? 1));
+                $unitClean = preg_replace('/[^0-9]/', '', (string) ($units[$i] ?? ''));
+                $unitNum = $unitClean !== '' ? (int) $unitClean : 0;
+                $unitStr = $unitNum > 0 ? (string) $unitNum : '';
                 $price = (float) preg_replace('/[^0-9]/', '', (string) ($prices[$i] ?? 0));
-                $lineTotal = $qty * $price;
+                $manualAmount = (float) preg_replace('/[^0-9]/', '', (string) ($amounts[$i] ?? 0));
+
+                if ($manualAmount > 0) {
+                    $lineTotal = $manualAmount;
+                } elseif ($price > 0) {
+                    $multiplier = $unitNum > 0 ? $unitNum : $qty;
+                    $lineTotal = round($price * $multiplier);
+                } else {
+                    $lineTotal = 0;
+                }
+
                 $grossAmount += $lineTotal;
                 $lines[] = [
                     'item_id' => ! empty($itemIds[$i]) ? (int) $itemIds[$i] : null,
                     'deskripsi_item' => trim($desc),
-                    'satuan' => trim((string) ($units[$i] ?? '')),
+                    'satuan' => $unitStr,
                     'qty' => $qty,
                     'harga' => $price,
                     'jumlah_harga' => $lineTotal,
@@ -314,13 +384,16 @@ class InvoiceTelkomselController extends Controller
             $sisaPembayaran = $isLunas ? 0 : max(0, $netAmount - $dp);
 
             $jam = $request->input('jam') ?: Carbon::parse($penjualan->tgl_penjualan)->format('H:i');
+            $fakturInput = trim((string) $request->input('no_faktur_pajak', ''));
 
-            $penjualan->update([
+            $updatePayload = [
                 'tgl_penjualan' => $request->tgl_jual.' '.$jam.':00',
                 'tgl_selesai' => $request->tgl_selesai,
                 'customer' => trim($request->pelanggan),
                 'no_telepon' => trim((string) ($request->tlp ?: $penjualan->no_telepon)),
                 'npwp' => trim($request->npwp),
+                'no_faktur_pajak' => $fakturInput !== '' ? $fakturInput : null,
+                'faktur_pajak_status' => $fakturInput !== '' ? 'Lengkap' : 'Belum Diisi',
                 'no_po' => trim($request->no_po),
                 'no_bast' => trim($request->no_bast),
                 'reference_buyer' => trim((string) $request->input('reference_buyer', '')),
@@ -337,7 +410,15 @@ class InvoiceTelkomselController extends Controller
                 'total_pembayaran' => $netAmount,
                 'sisa_pembayaran' => $sisaPembayaran,
                 'status' => $status,
-            ]);
+            ];
+
+            // Saat No. Faktur Pajak diinput, invoice otomatis dikunci kembali agar tidak bisa diedit lagi oleh Admin
+            if ($fakturInput !== '') {
+                $updatePayload['approval'] = 'Lock';
+                $updatePayload['approved_at'] = null;
+            }
+
+            $penjualan->update($updatePayload);
 
             PenjualanJasaTokabe::where('penjualan_id', $penjualan->id)->delete();
             foreach ($lines as $line) {
@@ -353,7 +434,11 @@ class InvoiceTelkomselController extends Controller
             }
 
             DB::commit();
-            Alert::success('Berhasil', "Invoice Telkomsel {$penjualan->nomor_invoice} berhasil diperbarui.");
+            if ($fakturInput !== '') {
+                Alert::success('Berhasil & Terkunci', "No. Faktur Pajak tersimpan. Invoice Telkomsel {$penjualan->nomor_invoice} otomatis dikunci kembali.");
+            } else {
+                Alert::success('Berhasil', "Invoice Telkomsel {$penjualan->nomor_invoice} berhasil diperbarui.");
+            }
 
             return redirect()->route('list_invoice_tokabe');
         } catch (\Throwable $e) {
@@ -429,10 +514,12 @@ class InvoiceTelkomselController extends Controller
         $adminUser = User::find($penjualan->admin) ?? (Auth::user() ?? User::first());
 
         Carbon::setLocale('id');
-        $invoiceDate = Carbon::parse($penjualan->tgl_penjualan)->isoFormat('DD MMMM YYYY');
-        $deliveryDate = $penjualan->tgl_selesai
-            ? Carbon::parse($penjualan->tgl_selesai)->isoFormat('DD MMMM YYYY')
-            : $invoiceDate;
+        $invCarbon = Carbon::parse($penjualan->tgl_penjualan);
+        $delivCarbon = $penjualan->tgl_selesai ? Carbon::parse($penjualan->tgl_selesai) : $invCarbon->copy();
+        $invoiceDate = $invCarbon->isoFormat('DD MMMM YYYY');
+        $deliveryDate = $delivCarbon->isoFormat('DD MMMM YYYY');
+        $invoiceDateSlash = $invCarbon->format('d/m/Y');
+        $deliveryDateShort = $delivCarbon->format('d/m/y');
 
         $rek = $this->resolveRekeningParts($penjualan->no_rek);
 
@@ -477,6 +564,8 @@ class InvoiceTelkomselController extends Controller
             'adminName' => $adminUser ? $adminUser->nama : 'Oky Irawan',
             'invoiceDate' => $invoiceDate,
             'deliveryDate' => $deliveryDate,
+            'invoiceDateSlash' => $invoiceDateSlash,
+            'deliveryDateShort' => $deliveryDateShort,
             'rekBank' => $rek['bank'],
             'rekAn' => $rek['atas_nama'],
             'rekNo' => $rek['nomor'],

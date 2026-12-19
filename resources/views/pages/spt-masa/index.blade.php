@@ -860,16 +860,8 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-lg-2 col-md-4">
-                        <label class="form-label fs-12 text-muted mb-1">Jenis Pajak</label>
-                        <select name="jenis_pajak" class="form-select form-select-sm">
-                            <option value="all" {{ $filterJenis === 'all' ? 'selected' : '' }}>Semua Jenis Pajak</option>
-                            @foreach($jenisPajakList as $jp)
-                                <option value="{{ $jp }}" {{ $filterJenis === $jp ? 'selected' : '' }}>{{ $jp }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-2 col-md-4">
+                    <input type="hidden" name="jenis_pajak" value="{{ $filterJenis }}">
+                    <div class="col-lg-3 col-md-4">
                         <label class="form-label fs-12 text-muted mb-1">Status SPT</label>
                         <select name="status" class="form-select form-select-sm">
                             <option value="all" {{ $filterStatus === 'all' ? 'selected' : '' }}>Semua Status</option>
@@ -880,11 +872,11 @@
                             <option value="Terlambat" {{ $filterStatus === 'Terlambat' ? 'selected' : '' }}>Terlambat</option>
                         </select>
                     </div>
-                    <div class="col-lg-1 col-md-12 d-flex gap-1">
+                    <div class="col-lg-2 col-md-12 d-flex gap-1">
                         <button type="submit" class="btn btn-primary btn-sm w-100" style="height: 34px; background: #6366F1; border-color: #6366F1;" title="Terapkan Filter">
-                            <i class="ri-filter-3-line"></i>
+                            <i class="ri-filter-3-line me-1"></i>Filter
                         </button>
-                        <a href="{{ route('spt-masa.index') }}" class="btn btn-secondary btn-sm" style="height: 34px;" title="Reset Filter">
+                        <a href="{{ ($filterJenis !== 'all' && $filterJenis !== '') ? route('spt-masa.index', ['jenis_pajak' => $filterJenis]) : route('spt-masa.index') }}" class="btn btn-secondary btn-sm" style="height: 34px;" title="Reset Filter">
                             <i class="ri-refresh-line"></i>
                         </a>
                     </div>
@@ -911,11 +903,37 @@
         {{-- Tabel Daftar SPT Masa --}}
         <div class="card table-container-card">
             <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <div class="d-flex align-items-center gap-2">
-                    <h5 class="card-title mb-0 fs-15 fw-semibold text-white">Daftar Pelaporan &amp; Kewajiban SPT Masa</h5>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h5 class="card-title mb-0 fs-15 fw-semibold text-white">
+                        Daftar Pelaporan &amp; Kewajiban {{ ($filterJenis !== 'all' && $filterJenis !== '') ? $filterJenis : 'SPT Masa' }}
+                    </h5>
                     <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #818CF8; border: 1px solid rgba(99, 102, 241, 0.25);">
                         {{ $sptList->count() }} Data
                     </span>
+                </div>
+
+                {{-- Bulk Action Bar (muncul saat >= 1 baris dicentang) --}}
+                <div id="sptBulkBar" class="d-none align-items-center flex-wrap gap-2" style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.32); border-radius: 9px; padding: 6px 10px;">
+                    <span class="fs-12 fw-semibold" style="color: #C7D2FE;">
+                        <i class="ri-checkbox-multiple-line me-1"></i><span id="sptSelectedCount">0</span> dipilih
+                    </span>
+                    <button type="button" id="btnBulkViewSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(14, 165, 233, 0.18); color: #38BDF8; border: 1px solid rgba(14, 165, 233, 0.38); border-radius: 6px;">
+                        <i class="ri-eye-line me-1"></i>Lihat
+                    </button>
+                    <button type="button" id="btnBulkEditSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(245, 158, 11, 0.18); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.38); border-radius: 6px;">
+                        <i class="ri-edit-line me-1"></i>Edit
+                    </button>
+                    <button type="button" id="btnBulkDeleteSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(239, 68, 68, 0.18); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.38); border-radius: 6px;">
+                        <i class="ri-delete-bin-line me-1"></i>Hapus
+                    </button>
+                    @if(Auth::check() && Auth::user()->role === 'Pemilik')
+                    <button type="button" id="btnBulkUnlockSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 6px;">
+                        <i class="ri-lock-unlock-line me-1"></i>Buka Akses
+                    </button>
+                    @endif
+                    <button type="button" id="btnBulkClearSpt" class="btn btn-sm py-1 px-2 fs-12" style="background: transparent; color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px;" title="Batalkan semua pilihan">
+                        <i class="ri-close-line"></i>
+                    </button>
                 </div>
             </div>
             <div class="card-body p-0">
@@ -923,6 +941,9 @@
                     <table class="table table-hover align-middle mb-0 table-custom">
                         <thead>
                             <tr>
+                                <th class="text-center text-nowrap" style="width: 42px; white-space: nowrap;">
+                                    <input type="checkbox" class="form-check-input" id="sptSelectAll" title="Pilih semua data" style="cursor: pointer;">
+                                </th>
                                 <th class="text-center text-nowrap" style="width: 50px; white-space: nowrap;">NO.</th>
                                 <th class="text-nowrap" style="white-space: nowrap; min-width: 140px;">NO. SPT</th>
                                 <th class="text-nowrap" style="white-space: nowrap;">MASA PAJAK</th>
@@ -946,7 +967,39 @@
                                     $isPending  = $approvalState === 'Pending';
                                     $canManage  = !$isAdminSpt || $isUnlocked;
                                 @endphp
-                                <tr>
+                                <tr data-spt-row-id="{{ $item->id }}">
+                                    {{-- 0. CHECKBOX MULTI-SELECT --}}
+                                    <td class="text-center" style="width: 42px;">
+                                        <input type="checkbox"
+                                               class="form-check-input spt-row-check"
+                                               value="{{ $item->id }}"
+                                               data-nomor="{{ $item->nomor_spt }}"
+                                               data-masa="{{ $item->masa_pajak_label }} ({{ $item->pembetulan_label }})"
+                                               data-bulan="{{ $item->masa_pajak_bulan }}"
+                                               data-tahun="{{ $item->masa_pajak_tahun }}"
+                                               data-pembetulan="{{ (int) ($item->pembetulan_ke ?? 0) }}"
+                                               data-jenis="{{ $item->jenis_pajak }}"
+                                               data-dpp="{{ (int) $item->dpp }}"
+                                               data-tarif="{{ $item->tarif_persen ?? '' }}"
+                                               data-nominal="{{ (int) $item->nominal_pajak }}"
+                                               data-lebih="{{ (int) ($item->nominal_lebih_bayar ?? 0) }}"
+                                               data-opsi-lb="{{ $item->opsi_lebih_bayar ?? '' }}"
+                                               data-kblb="{{ $kbLb }}"
+                                               data-billing="{{ $item->nomor_billing ?? '' }}"
+                                               data-ntpn="{{ $item->ntpn ?? '' }}"
+                                               data-tgl-billing="{{ $item->tgl_billing ? $item->tgl_billing->format('Y-m-d') : '' }}"
+                                               data-tgl-tempo-raw="{{ $item->tgl_jatuh_tempo ? $item->tgl_jatuh_tempo->format('Y-m-d') : '' }}"
+                                               data-tgl-bayar="{{ $item->tgl_bayar ? $item->tgl_bayar->format('Y-m-d') : '' }}"
+                                               data-tgl-lapor-raw="{{ $item->tgl_lapor ? $item->tgl_lapor->format('Y-m-d') : '' }}"
+                                               data-keterangan="{{ $item->keterangan ?? '' }}"
+                                               data-status="{{ $item->effective_status }}"
+                                               data-status-raw="{{ $item->status ?? 'Belum Dibayar' }}"
+                                               data-tempo="{{ $item->tgl_jatuh_tempo ? $item->tgl_jatuh_tempo->format('d/m/Y') : '-' }}"
+                                               data-lapor="{{ $item->tgl_lapor ? $item->tgl_lapor->format('d/m/Y') : '-' }}"
+                                               data-can-manage="{{ $canManage ? '1' : '0' }}"
+                                               style="cursor: pointer;">
+                                    </td>
+
                                     {{-- 1. NO. (Row index number only) --}}
                                     <td class="text-center text-muted fs-12 num-tabular text-nowrap" style="width: 50px; white-space: nowrap;">
                                         {{ $loop->iteration }}
@@ -1289,7 +1342,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="text-center text-muted py-5">
+                                    <td colspan="11" class="text-center text-muted py-5">
                                         <i class="ri-inbox-line fs-36 d-block mb-2" style="opacity: 0.5;"></i>
                                         Belum ada data SPT Masa untuk filter yang dipilih.
                                     </td>
@@ -1298,6 +1351,99 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- FORM TERSEMBUNYI BULK DELETE & BULK UNLOCK SPT --}}
+<form id="formBulkDeleteSpt" action="{{ route('spt-masa.bulk-delete') }}" method="POST" class="d-none">
+    @csrf
+    <div id="bulkDeleteIdsContainer"></div>
+</form>
+@if(Auth::check() && Auth::user()->role === 'Pemilik')
+<form id="formBulkUnlockSpt" action="{{ route('spt-masa.bulk-unlock') }}" method="POST" class="d-none">
+    @csrf
+    <div id="bulkUnlockIdsContainer"></div>
+</form>
+@endif
+
+{{-- MODAL LIHAT MULTI SPT --}}
+<div class="modal fade modal-dark-custom" id="modalBulkViewSpt" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="ri-eye-line text-info fs-20"></i>
+                    <div>
+                        <h5 class="modal-title mb-0 text-white fw-semibold">Ringkasan Data SPT Masa Terpilih</h5>
+                        <small class="text-muted" id="bulkViewSubtitle">0 data dipilih</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>No. SPT</th>
+                                <th>Masa Pajak</th>
+                                <th>Jenis Pajak</th>
+                                <th class="text-end">DPP</th>
+                                <th class="text-end">Nominal Pajak</th>
+                                <th>KB / LB</th>
+                                <th>Jatuh Tempo / Lapor</th>
+                                <th>Status</th>
+                                <th class="text-center">Detail</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bulkViewTableBody"></tbody>
+                        <tfoot id="bulkViewTableFoot" style="background: #181E26; border-top: 1px solid #282E37;"></tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- MODAL DAFTAR EDIT MULTI SPT (DENGAN DROPDOWN EDIT PER BARIS) --}}
+<div class="modal fade modal-dark-custom" id="modalBulkEditSpt" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="ri-edit-box-line text-warning fs-20"></i>
+                    <div>
+                        <h5 class="modal-title mb-0 text-white fw-semibold">Edit Data SPT Masa Terpilih</h5>
+                        <small class="text-muted" id="bulkEditSubtitle">Klik tombol Edit pada baris yang ingin diubah untuk membuka panel dropdown edit.</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>No. SPT</th>
+                                <th>Masa Pajak</th>
+                                <th>Jenis Pajak</th>
+                                <th class="text-end">DPP</th>
+                                <th class="text-end">Nominal Pajak</th>
+                                <th>Status</th>
+                                <th class="text-center" style="width: 170px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bulkEditListBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -1365,7 +1511,7 @@
                             <label class="spt-label">Jenis SPT Masa <span class="req">*</span></label>
                             <select name="jenis_pajak" id="add_jenis_pajak" class="form-select" required onchange="handleJenisPajakMode('add')">
                                 @foreach($jenisPajakList as $jp)
-                                    <option value="{{ $jp }}">{{ $jp }}</option>
+                                    <option value="{{ $jp }}" {{ ($filterJenis !== 'all' && $filterJenis === $jp) ? 'selected' : '' }}>{{ $jp }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -3574,6 +3720,386 @@
             if (modalAddEl && typeof bootstrap !== 'undefined') {
                 new bootstrap.Modal(modalAddEl).show();
             }
+        }
+
+        // =====================================================================
+        // MULTIPLE CHECKLIST & BULK ACTIONS (LIHAT, EDIT, HAPUS) SPT MASA
+        // =====================================================================
+        const selectAllCb = document.getElementById('sptSelectAll');
+        const bulkBar = document.getElementById('sptBulkBar');
+        const selectedCountEl = document.getElementById('sptSelectedCount');
+        const btnBulkView = document.getElementById('btnBulkViewSpt');
+        const btnBulkEdit = document.getElementById('btnBulkEditSpt');
+        const btnBulkDelete = document.getElementById('btnBulkDeleteSpt');
+        const btnBulkUnlock = document.getElementById('btnBulkUnlockSpt');
+        const btnBulkClear = document.getElementById('btnBulkClearSpt');
+
+        function getCheckedBoxes() {
+            return Array.from(document.querySelectorAll('.spt-row-check:checked'));
+        }
+
+        function formatRpBulk(num) {
+            return 'Rp ' + Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function syncBulkBar() {
+            const allBoxes = Array.from(document.querySelectorAll('.spt-row-check'));
+            const checked = getCheckedBoxes();
+            if (selectedCountEl) selectedCountEl.textContent = checked.length;
+
+            if (bulkBar) {
+                if (checked.length > 0) {
+                    bulkBar.classList.remove('d-none');
+                    bulkBar.classList.add('d-flex');
+                } else {
+                    bulkBar.classList.add('d-none');
+                    bulkBar.classList.remove('d-flex');
+                }
+            }
+
+            if (selectAllCb && allBoxes.length > 0) {
+                selectAllCb.checked = checked.length === allBoxes.length;
+                selectAllCb.indeterminate = checked.length > 0 && checked.length < allBoxes.length;
+            }
+        }
+
+        if (selectAllCb) {
+            selectAllCb.addEventListener('change', function () {
+                document.querySelectorAll('.spt-row-check').forEach((cb) => {
+                    cb.checked = selectAllCb.checked;
+                });
+                syncBulkBar();
+            });
+        }
+
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.classList.contains('spt-row-check')) {
+                syncBulkBar();
+            }
+        });
+
+        if (btnBulkClear) {
+            btnBulkClear.addEventListener('click', function () {
+                document.querySelectorAll('.spt-row-check').forEach((cb) => { cb.checked = false; });
+                if (selectAllCb) { selectAllCb.checked = false; selectAllCb.indeterminate = false; }
+                syncBulkBar();
+            });
+        }
+
+        // BULK LIHAT
+        if (btnBulkView) {
+            btnBulkView.addEventListener('click', function () {
+                const checked = getCheckedBoxes();
+                if (checked.length === 0) return;
+
+                // Jika 1 data dipilih, langsung buka Modal Detail SPT bawaan
+                if (checked.length === 1) {
+                    const row = checked[0].closest('tr');
+                    const detailBtn = row ? row.querySelector('button[onclick*="openModalDetailIndukSpt"]') : null;
+                    if (detailBtn) { detailBtn.click(); return; }
+                }
+
+                const tbody = document.getElementById('bulkViewTableBody');
+                const tfoot = document.getElementById('bulkViewTableFoot');
+                const sub = document.getElementById('bulkViewSubtitle');
+                if (sub) sub.textContent = `${checked.length} data SPT Masa dipilih`;
+
+                let sumDpp = 0, sumNom = 0;
+                tbody.innerHTML = '';
+                checked.forEach((cb) => {
+                    const dpp = Number(cb.dataset.dpp || 0);
+                    const nom = Number(cb.dataset.nominal || 0);
+                    sumDpp += dpp;
+                    sumNom += nom;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="font-monospace fw-semibold text-white">${cb.dataset.nomor || '-'}</td>
+                        <td>${cb.dataset.masa || '-'}</td>
+                        <td class="fw-semibold text-white">${cb.dataset.jenis || '-'}</td>
+                        <td class="text-end">${formatRpBulk(dpp)}</td>
+                        <td class="text-end fw-semibold text-white">${formatRpBulk(nom)}</td>
+                        <td>${cb.dataset.kblb || '-'}</td>
+                        <td><small>JT: ${cb.dataset.tempo || '-'}<br>Lapor: ${cb.dataset.lapor || '-'}</small></td>
+                        <td><span class="badge bg-secondary">${cb.dataset.status || '-'}</span></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-info py-0 px-2 fs-11 btn-open-single-detail" data-id="${cb.value}">Detail</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                tfoot.innerHTML = `
+                    <tr>
+                        <th colspan="3" class="text-end text-white">TOTAL (${checked.length} SPT)</th>
+                        <th class="text-end text-info">${formatRpBulk(sumDpp)}</th>
+                        <th class="text-end text-warning">${formatRpBulk(sumNom)}</th>
+                        <th colspan="4"></th>
+                    </tr>
+                `;
+
+                const modalEl = document.getElementById('modalBulkViewSpt');
+                const modalObj = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modalObj.show();
+
+                tbody.querySelectorAll('.btn-open-single-detail').forEach((b) => {
+                    b.addEventListener('click', () => {
+                        modalObj.hide();
+                        const targetRow = document.querySelector(`tr[data-spt-row-id="${b.dataset.id}"]`);
+                        const dBtn = targetRow ? targetRow.querySelector('button[onclick*="openModalDetailIndukSpt"]') : null;
+                        if (dBtn) setTimeout(() => dBtn.click(), 220);
+                    });
+                });
+            });
+        }
+
+        // BULK EDIT (TAMPILKAN DAFTAR SPT TERPILIH + DROPDOWN FORM EDIT PER BARIS)
+        const sptBulkUpdateUrl = @json(route('spt-masa.bulk-update'));
+        const sptCsrfToken = @json(csrf_token());
+        const sptJenisOptions = @json($jenisPajakList);
+        const sptBulanOptions = @json($bulanNames);
+
+        function escHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        if (btnBulkEdit) {
+            btnBulkEdit.addEventListener('click', function () {
+                const checked = getCheckedBoxes();
+                if (checked.length === 0) return;
+
+                // Jika hanya 1 data dipilih, langsung buka Modal Edit SPT bawaan
+                if (checked.length === 1) {
+                    if (checked[0].dataset.canManage !== '1') {
+                        alert('Data SPT ini masih terkunci. Silakan minta persetujuan Owner (Request Unlock) terlebih dahulu.');
+                        return;
+                    }
+                    const row = checked[0].closest('tr');
+                    const editBtn = row ? row.querySelector('button[onclick*="openModalEditSpt"]') : null;
+                    if (editBtn) { editBtn.click(); return; }
+                }
+
+                const tbody = document.getElementById('bulkEditListBody');
+                const sub = document.getElementById('bulkEditSubtitle');
+                if (sub) sub.textContent = `${checked.length} data SPT Masa dipilih — klik tombol Edit pada baris untuk membuka panel edit dropdown.`;
+
+                tbody.innerHTML = '';
+                checked.forEach((cb) => {
+                    const id = cb.value;
+                    const canManage = cb.dataset.canManage === '1';
+
+                    const summaryTr = document.createElement('tr');
+                    summaryTr.innerHTML = `
+                        <td class="font-monospace fw-semibold text-white">${escHtml(cb.dataset.nomor || '-')}</td>
+                        <td>${escHtml(cb.dataset.masa || '-')}</td>
+                        <td class="fw-semibold text-white">${escHtml(cb.dataset.jenis || '-')}</td>
+                        <td class="text-end">${formatRpBulk(cb.dataset.dpp)}</td>
+                        <td class="text-end fw-semibold text-white">${formatRpBulk(cb.dataset.nominal)}</td>
+                        <td><span class="badge bg-secondary">${escHtml(cb.dataset.status || '-')}</span></td>
+                        <td class="text-center">
+                            ${canManage ? `
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-warning text-dark fw-semibold py-0 px-2 fs-11 btn-toggle-inline-edit" data-target="inline-edit-row-${id}">
+                                        <i class="ri-arrow-down-s-line"></i> Edit
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-info py-0 px-2 fs-11 btn-open-full-edit" data-id="${id}" title="Buka Form Edit Penuh">
+                                        Penuh
+                                    </button>
+                                </div>
+                            ` : `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25">Terkunci</span>`}
+                        </td>
+                    `;
+                    tbody.appendChild(summaryTr);
+
+                    if (canManage) {
+                        const jenisOptsHtml = sptJenisOptions.map((jp) =>
+                            `<option value="${escHtml(jp)}" ${cb.dataset.jenis === jp ? 'selected' : ''}>${escHtml(jp)}</option>`
+                        ).join('');
+                        const bulanOptsHtml = Object.entries(sptBulanOptions).map(([num, nm]) =>
+                            `<option value="${num}" ${String(cb.dataset.bulan) === String(num) ? 'selected' : ''}>${escHtml(nm)}</option>`
+                        ).join('');
+                        const statuses = ['Belum Dibayar','Menunggu Pembayaran','Lunas','Nihil','Dikompensasikan','Restitusi','Terlambat'];
+                        const statusOptsHtml = statuses.map((st) =>
+                            `<option value="${st}" ${cb.dataset.statusRaw === st ? 'selected' : ''}>${st}</option>`
+                        ).join('');
+
+                        const drawerTr = document.createElement('tr');
+                        drawerTr.id = `inline-edit-row-${id}`;
+                        drawerTr.className = 'd-none spt-inline-edit-drawer';
+                        drawerTr.innerHTML = `
+                            <td colspan="7" style="background: #11161D; padding: 16px 20px !important; border-left: 3px solid #F59E0B;">
+                                <form action="${sptBulkUpdateUrl}" method="POST">
+                                    <input type="hidden" name="_token" value="${sptCsrfToken}">
+                                    <input type="hidden" name="ids[]" value="${id}">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span class="fs-12 fw-bold text-warning">
+                                            <i class="ri-edit-line me-1"></i>Edit Cepat: ${escHtml(cb.dataset.nomor)}
+                                        </span>
+                                        <button type="button" class="btn btn-sm btn-link text-muted p-0 fs-12 btn-close-inline-edit" data-target="inline-edit-row-${id}">Tutup</button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-3">
+                                            <label class="spt-label">Jenis Pajak</label>
+                                            <select name="jenis_pajak" class="form-select form-select-sm">${jenisOptsHtml}</select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">Bulan</label>
+                                            <select name="masa_pajak_bulan" class="form-select form-select-sm">${bulanOptsHtml}</select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">Tahun</label>
+                                            <input type="number" name="masa_pajak_tahun" class="form-control form-control-sm" value="${escHtml(cb.dataset.tahun)}">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">Pembetulan</label>
+                                            <input type="number" name="pembetulan_ke" class="form-control form-control-sm" min="0" value="${escHtml(cb.dataset.pembetulan)}">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="spt-label">Status</label>
+                                            <select name="status" class="form-select form-select-sm">${statusOptsHtml}</select>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label class="spt-label">DPP (Rp)</label>
+                                            <input type="text" name="dpp" class="form-control form-control-sm" value="${escHtml(cb.dataset.dpp)}">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">Tarif (%)</label>
+                                            <input type="number" step="0.01" name="tarif_persen" class="form-control form-control-sm" value="${escHtml(cb.dataset.tarif)}">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="spt-label">Nominal Pajak (Rp)</label>
+                                            <input type="text" name="nominal_pajak" class="form-control form-control-sm" value="${escHtml(cb.dataset.nominal)}">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">KB / LB</label>
+                                            <select name="status_kb_lb" class="form-select form-select-sm">
+                                                <option value="Kurang Bayar" ${cb.dataset.kblb === 'Kurang Bayar' ? 'selected' : ''}>Kurang Bayar</option>
+                                                <option value="Lebih Bayar" ${cb.dataset.kblb === 'Lebih Bayar' ? 'selected' : ''}>Lebih Bayar</option>
+                                                <option value="Nihil" ${cb.dataset.kblb === 'Nihil' ? 'selected' : ''}>Nihil</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">Lebih Bayar (Rp)</label>
+                                            <input type="text" name="nominal_lebih_bayar" class="form-control form-control-sm" value="${escHtml(cb.dataset.lebih)}">
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label class="spt-label">No. Billing</label>
+                                            <input type="text" name="nomor_billing" class="form-control form-control-sm" value="${escHtml(cb.dataset.billing)}">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="spt-label">NTPN</label>
+                                            <input type="text" name="ntpn" class="form-control form-control-sm" value="${escHtml(cb.dataset.ntpn)}">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">Tgl Jatuh Tempo</label>
+                                            <input type="date" name="tgl_jatuh_tempo" class="form-control form-control-sm" value="${escHtml(cb.dataset.tglTempoRaw)}">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">Tgl Bayar</label>
+                                            <input type="date" name="tgl_bayar" class="form-control form-control-sm" value="${escHtml(cb.dataset.tglBayar)}">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="spt-label">Tgl Lapor</label>
+                                            <input type="date" name="tgl_lapor" class="form-control form-control-sm" value="${escHtml(cb.dataset.tglLaporRaw)}">
+                                        </div>
+
+                                        <div class="col-md-9">
+                                            <label class="spt-label">Keterangan</label>
+                                            <input type="text" name="keterangan" class="form-control form-control-sm" value="${escHtml(cb.dataset.keterangan)}">
+                                        </div>
+                                        <div class="col-md-3 d-flex align-items-end">
+                                            <button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold w-100">
+                                                <i class="ri-save-3-line me-1"></i> Simpan Baris Ini
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </td>
+                        `;
+                        tbody.appendChild(drawerTr);
+                    }
+                });
+
+                const modalEl = document.getElementById('modalBulkEditSpt');
+                const modalObj = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modalObj.show();
+
+                tbody.querySelectorAll('.btn-toggle-inline-edit').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const target = document.getElementById(btn.dataset.target);
+                        if (!target) return;
+                        const willOpen = target.classList.contains('d-none');
+                        tbody.querySelectorAll('.spt-inline-edit-drawer').forEach((d) => d.classList.add('d-none'));
+                        if (willOpen) target.classList.remove('d-none');
+                    });
+                });
+
+                tbody.querySelectorAll('.btn-close-inline-edit').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const target = document.getElementById(btn.dataset.target);
+                        if (target) target.classList.add('d-none');
+                    });
+                });
+
+                tbody.querySelectorAll('.btn-open-full-edit').forEach((b) => {
+                    b.addEventListener('click', () => {
+                        modalObj.hide();
+                        const targetRow = document.querySelector(`tr[data-spt-row-id="${b.dataset.id}"]`);
+                        const eBtn = targetRow ? targetRow.querySelector('button[onclick*="openModalEditSpt"]') : null;
+                        if (eBtn) setTimeout(() => eBtn.click(), 220);
+                    });
+                });
+            });
+        }
+
+        // BULK HAPUS
+        if (btnBulkDelete) {
+            btnBulkDelete.addEventListener('click', function () {
+                const checked = getCheckedBoxes();
+                if (checked.length === 0) return;
+
+                const manageable = checked.filter((cb) => cb.dataset.canManage === '1');
+                if (manageable.length === 0) {
+                    alert('Seluruh data SPT yang dipilih masih terkunci. Silakan minta persetujuan Owner terlebih dahulu.');
+                    return;
+                }
+
+                const msg = `Yakin ingin menghapus ${manageable.length} data SPT Masa yang dipilih?`;
+                if (!confirm(msg)) return;
+
+                const container = document.getElementById('bulkDeleteIdsContainer');
+                container.innerHTML = '';
+                manageable.forEach((cb) => {
+                    const inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.name = 'ids[]';
+                    inp.value = cb.value;
+                    container.appendChild(inp);
+                });
+                document.getElementById('formBulkDeleteSpt').submit();
+            });
+        }
+
+        // BULK BUKA AKSES (KHUSUS PEMILIK)
+        if (btnBulkUnlock) {
+            btnBulkUnlock.addEventListener('click', function () {
+                const checked = getCheckedBoxes();
+                if (checked.length === 0) return;
+
+                if (!confirm(`Buka akses edit/hapus (Unlock 6 jam) untuk ${checked.length} data SPT Masa terpilih?`)) return;
+
+                const container = document.getElementById('bulkUnlockIdsContainer');
+                container.innerHTML = '';
+                checked.forEach((cb) => {
+                    const inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.name = 'ids[]';
+                    inp.value = cb.value;
+                    container.appendChild(inp);
+                });
+                document.getElementById('formBulkUnlockSpt').submit();
+            });
         }
     });
 </script>

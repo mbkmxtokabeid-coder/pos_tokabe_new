@@ -195,9 +195,9 @@
                         </div>
                         <div class="col-md-3">
                             <label class="ts-label" for="no_rek">Rekening Pembayaran (Bank)</label>
-                            <select class="form-select" id="no_rek" name="no_rek">
+                            <select class="form-select" id="no_rek" name="no_rek" required>
                                 @forelse($rekenings as $rek)
-                                    <option value="{{ $rek->id }}" {{ old('no_rek') == $rek->id ? 'selected' : '' }}>
+                                    <option value="{{ $rek->id }}" {{ old('no_rek', $defaultRekeningId ?? '') == $rek->id ? 'selected' : '' }}>
                                         {{ $rek->nama_bank }} - {{ $rek->nomor_rekening }} ({{ $rek->atas_nama }})
                                     </option>
                                 @empty
@@ -237,13 +237,13 @@
                                         <textarea name="deskripsi_item[]" class="form-control" rows="2" placeholder="Contoh: Perpanjangan Temporary Billboard Jl Diponegoro Gunung Sitoli Sumatera Utara Periode 6 bulan..." required></textarea>
                                     </td>
                                     <td>
-                                        <input type="text" name="satuan[]" class="form-control" placeholder="Opsional">
+                                        <input type="text" inputmode="numeric" pattern="[0-9]*" name="satuan[]" class="form-control text-center input-unit" placeholder="Opsional">
                                     </td>
                                     <td>
-                                        <input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="0" required>
+                                        <input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="Opsional">
                                     </td>
                                     <td>
-                                        <input type="text" class="form-control text-end fw-bold input-amount" value="0" readonly>
+                                        <input type="text" name="amount[]" class="form-control text-end fw-bold input-amount" placeholder="0" required>
                                     </td>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-sm btn-outline-danger btn-remove-row" title="Hapus baris"><i class="ri-delete-bin-line"></i></button>
@@ -311,14 +311,14 @@
         return parseFloat(String(val || '').replace(/[^0-9]/g, '')) || 0;
     }
 
-    function recalc() {
+    function parseUnitNum(val) {
+        return parseInt(String(val || '').replace(/[^0-9]/g, ''), 10) || 0;
+    }
+
+    function recalcSummary() {
         let gross = 0;
         itemsBody.querySelectorAll('tr.item-row').forEach((row) => {
-            const qty = Math.max(1, parseFloat(row.querySelector('.input-qty').value) || 1);
-            const price = parseNum(row.querySelector('.input-price').value);
-            const amount = qty * price;
-            row.querySelector('.input-amount').value = formatIDR(amount);
-            gross += amount;
+            gross += parseNum(row.querySelector('.input-amount').value);
         });
 
         const ppnPct = Math.max(0, parseFloat(ppnInput.value) || 0);
@@ -331,12 +331,37 @@
         document.getElementById('dispNet').textContent = 'IDR ' + formatIDR(net);
     }
 
+    function recalcRowFromUnitPrice(row) {
+        const price = parseNum(row.querySelector('.input-price').value);
+        const unitVal = row.querySelector('.input-unit').value;
+        const unitNum = parseUnitNum(unitVal);
+        const qty = Math.max(1, parseFloat(row.querySelector('.input-qty').value) || 1);
+        const amountEl = row.querySelector('.input-amount');
+
+        if (price > 0) {
+            const multiplier = unitNum > 0 ? unitNum : qty;
+            amountEl.value = formatIDR(Math.round(price * multiplier));
+        }
+    }
+
     itemsBody.addEventListener('input', (e) => {
+        const row = e.target.closest('tr.item-row');
+        if (!row) return;
+
         if (e.target.classList.contains('input-price')) {
             const raw = parseNum(e.target.value);
             e.target.value = raw > 0 ? formatIDR(raw) : '';
+            recalcRowFromUnitPrice(row);
+        } else if (e.target.classList.contains('input-unit')) {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+            recalcRowFromUnitPrice(row);
+        } else if (e.target.classList.contains('input-qty')) {
+            recalcRowFromUnitPrice(row);
+        } else if (e.target.classList.contains('input-amount')) {
+            const raw = parseNum(e.target.value);
+            e.target.value = raw > 0 ? formatIDR(raw) : '';
         }
-        recalc();
+        recalcSummary();
     });
 
     itemsBody.addEventListener('click', (e) => {
@@ -345,7 +370,7 @@
         const rows = itemsBody.querySelectorAll('tr.item-row');
         if (rows.length <= 1) return;
         btn.closest('tr.item-row').remove();
-        recalc();
+        recalcSummary();
     });
 
     btnAddRow.addEventListener('click', () => {
@@ -354,16 +379,16 @@
         tr.innerHTML = `
             <td><input type="number" name="qty[]" class="form-control text-center input-qty" min="1" value="1" required></td>
             <td><textarea name="deskripsi_item[]" class="form-control" rows="2" placeholder="Deskripsi pekerjaan / layanan" required></textarea></td>
-            <td><input type="text" name="satuan[]" class="form-control" placeholder="Opsional"></td>
-            <td><input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="0" required></td>
-            <td><input type="text" class="form-control text-end fw-bold input-amount" value="0" readonly></td>
+            <td><input type="text" inputmode="numeric" pattern="[0-9]*" name="satuan[]" class="form-control text-center input-unit" placeholder="Opsional"></td>
+            <td><input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="Opsional"></td>
+            <td><input type="text" name="amount[]" class="form-control text-end fw-bold input-amount" placeholder="0" required></td>
             <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-row" title="Hapus baris"><i class="ri-delete-bin-line"></i></button></td>
         `;
         itemsBody.appendChild(tr);
-        recalc();
+        recalcSummary();
     });
 
-    ppnInput.addEventListener('input', recalc);
+    ppnInput.addEventListener('input', recalcSummary);
 
     // Update nomor invoice otomatis mengikuti template standar Tokabe saat tanggal berubah
     tglJual.addEventListener('change', () => {
@@ -378,7 +403,7 @@
             .catch(() => {});
     });
 
-    recalc();
+    recalcSummary();
 })();
 </script>
 @endsection

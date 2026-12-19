@@ -717,6 +717,58 @@ class HomeTKBController extends Controller
     }
 
 
+    /**
+     * Hitung struktur status pembayaran (Terbayar, Belum Bayar, Batal) dan persentase
+     * perubahan dibanding periode sebelumnya untuk rentang tanggal tertentu.
+     */
+    private function buildPaymentStatusStructure(string $startDate, string $endDate, ?string $prevStartDate = null, ?string $prevEndDate = null): array
+    {
+        $calcTotals = function (string $from, string $to): array {
+            $invoices = PenjualanTokabe::whereBetween(DB::raw('DATE(tgl_penjualan)'), [$from, $to])->get();
+
+            $moneyIn = 0.0;
+            $remainNotPaid = 0.0;
+            $canceledPaid = 0.0;
+
+            foreach ($invoices as $inv) {
+                $total = (float) ($inv->total_pembayaran ?? 0);
+                $dp = (float) ($inv->dp ?? 0);
+
+                if ($inv->status == 'Belum Lunas') {
+                    $moneyIn += $dp;
+                    $remainNotPaid += ($total - $dp);
+                } elseif ($inv->status == 'Lunas') {
+                    $moneyIn += $total;
+                } else {
+                    $canceledPaid += $total;
+                }
+            }
+
+            return [$moneyIn, $remainNotPaid, $canceledPaid];
+        };
+
+        [$moneyIn, $remainNotPaid, $canceledPaid] = $calcTotals($startDate, $endDate);
+
+        $preMoneyIn = 0.0;
+        $preRemainNotPaid = 0.0;
+        $preCanceledPaid = 0.0;
+        if (!empty($prevStartDate) && !empty($prevEndDate)) {
+            [$preMoneyIn, $preRemainNotPaid, $preCanceledPaid] = $calcTotals($prevStartDate, $prevEndDate);
+        }
+
+        $percentPaid = ($preMoneyIn != 0.0) ? (($moneyIn - $preMoneyIn) / $preMoneyIn) * 100 : 0.0;
+        $percentUnpaid = ($preRemainNotPaid != 0.0) ? (($preRemainNotPaid - $remainNotPaid) / $preRemainNotPaid) * 100 : 0.0;
+        $percentCanceled = ($preCanceledPaid != 0.0) ? (($canceledPaid - $preCanceledPaid) / $preCanceledPaid) * 100 : 0.0;
+
+        return [
+            'datas' => [$moneyIn, $remainNotPaid, $canceledPaid],
+            'percent_paid' => number_format($percentPaid, 2, '.', ''),
+            'percent_unpaid' => number_format($percentUnpaid, 2, '.', ''),
+            'percent_canceled' => number_format($percentCanceled, 2, '.', ''),
+            'total' => $moneyIn + $remainNotPaid + $canceledPaid,
+        ];
+    }
+
     public function getPaymentChartDataAjax(Request $request)
     {
         Carbon::setLocale('id');
@@ -729,20 +781,32 @@ class HomeTKBController extends Controller
         $endDate = $request->input('end_date');
 
         if ($filterType === 'range' && !empty($startDate) && !empty($endDate)) {
-            $periodLabel = 'Rentang ' . Carbon::parse($startDate)->format('d/m/Y') . ' - ' . Carbon::parse($endDate)->format('d/m/Y');
-            $dateList = [];
-            $cursor = Carbon::parse($startDate);
+            $startObj = Carbon::parse($startDate);
             $endObj = Carbon::parse($endDate);
+            $periodLabel = 'Rentang ' . $startObj->format('d/m/Y') . ' - ' . $endObj->format('d/m/Y');
+            $dateList = [];
+            $cursor = $startObj->copy();
             while ($cursor->lte($endObj) && count($dateList) <= 366) {
                 $dateList[] = $cursor->toDateString();
                 $cursor->addDay();
             }
             $dataset = $this->buildDailyNetIncomeDataset($dateList);
 
+            $rangeDays = max(1, $startObj->diffInDays($endObj) + 1);
+            $prevEndObj = $startObj->copy()->subDay();
+            $prevStartObj = $prevEndObj->copy()->subDays($rangeDays - 1);
+            $paymentStatus = $this->buildPaymentStatusStructure(
+                $startObj->toDateString(),
+                $endObj->toDateString(),
+                $prevStartObj->toDateString(),
+                $prevEndObj->toDateString()
+            );
+
             return response()->json([
                 'status' => 'success',
                 'filter_type' => 'range',
                 'period_label' => $periodLabel,
+                'payment_status' => $paymentStatus,
                 'data' => array_merge($dataset, [
                     'dates' => $dataset['categories'],
                     'totals' => $dataset['pendapatan'],
@@ -750,14 +814,18 @@ class HomeTKBController extends Controller
                 ]),
             ]);
         } elseif ($filterType === 'date' && !empty($date)) {
-            $periodLabel = 'Tanggal ' . Carbon::parse($date)->locale('id')->isoFormat('D MMMM YYYY');
-            $cleanDate = Carbon::parse($date)->toDateString();
+            $dateObj = Carbon::parse($date);
+            $periodLabel = 'Tanggal ' . $dateObj->copy()->locale('id')->isoFormat('D MMMM YYYY');
+            $cleanDate = $dateObj->toDateString();
+            $prevDate = $dateObj->copy()->subDay()->toDateString();
             $dataset = $this->buildDailyNetIncomeDataset([$cleanDate]);
+            $paymentStatus = $this->buildPaymentStatusStructure($cleanDate, $cleanDate, $prevDate, $prevDate);
 
             return response()->json([
                 'status' => 'success',
                 'filter_type' => 'date',
                 'period_label' => $periodLabel,
+                'payment_status' => $paymentStatus,
                 'data' => array_merge($dataset, [
                     'hours' => [$cleanDate],
                     'totals' => $dataset['pendapatan'],
@@ -766,12 +834,13 @@ class HomeTKBController extends Controller
                 ]),
             ]);
         } elseif ($filterType === 'month' && !empty($month) && !empty($year)) {
-            $periodLabel = 'Bulan ' . Carbon::createFromDate($year, $month, 1)->locale('id')->isoFormat('MMMM YYYY');
+            $monthStartObj = Carbon::createFromDate($year, $month, 1);
+            $periodLabel = 'Bulan ' . $monthStartObj->copy()->locale('id')->isoFormat('MMMM YYYY');
             $now = Carbon::now();
             if ($year === $now->year && $month === $now->month) {
                 $daysInMonth = $now->day;
             } else {
-                $daysInMonth = Carbon::createFromDate($year, $month, 1)->daysInMonth;
+                $daysInMonth = $monthStartObj->daysInMonth;
             }
 
             $dateList = [];
@@ -784,10 +853,22 @@ class HomeTKBController extends Controller
                 $totalsByDate[$dt] = $dataset['pendapatan'][$idx] ?? 0;
             }
 
+            $monthStartStr = $monthStartObj->copy()->startOfMonth()->toDateString();
+            $monthEndStr = $monthStartObj->copy()->endOfMonth()->toDateString();
+            $prevMonthStartStr = $monthStartObj->copy()->subMonth()->startOfMonth()->toDateString();
+            $prevMonthEndStr = $monthStartObj->copy()->subMonth()->endOfMonth()->toDateString();
+            $paymentStatus = $this->buildPaymentStatusStructure(
+                $monthStartStr,
+                $monthEndStr,
+                $prevMonthStartStr,
+                $prevMonthEndStr
+            );
+
             return response()->json([
                 'status' => 'success',
                 'filter_type' => 'month',
                 'period_label' => $periodLabel,
+                'payment_status' => $paymentStatus,
                 'data' => array_merge($dataset, [
                     'year' => $year,
                     'month' => sprintf('%02d', $month),
@@ -807,10 +888,22 @@ class HomeTKBController extends Controller
                 $totalsByMonth[$mNum] = $dataset['pendapatan'][$idx] ?? 0;
             }
 
+            $yearStartStr = sprintf('%04d-01-01', $year);
+            $yearEndStr = sprintf('%04d-12-31', $year);
+            $prevYearStartStr = sprintf('%04d-01-01', $year - 1);
+            $prevYearEndStr = sprintf('%04d-12-31', $year - 1);
+            $paymentStatus = $this->buildPaymentStatusStructure(
+                $yearStartStr,
+                $yearEndStr,
+                $prevYearStartStr,
+                $prevYearEndStr
+            );
+
             return response()->json([
                 'status' => 'success',
                 'filter_type' => 'year',
                 'period_label' => $periodLabel,
+                'payment_status' => $paymentStatus,
                 'data' => array_merge($dataset, [
                     'year' => $year,
                     'is_current_year' => ($year === $now->year),

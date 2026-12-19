@@ -81,18 +81,59 @@
 @section('content')
 <div class="page-content">
     <div class="container-fluid">
+        @php
+            $waTargetEditForm = '628116029999';
+            $msgUnlockEditForm = urlencode("Halo, saya ingin meminta approval untuk membuka akses (Unlock / Edit) invoice Telkomsel *#{$inv->nomor_invoice}* atas nama *{$inv->customer}* guna perubahan data / pengisian Nomor Faktur Pajak. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman approval:\n" . url("/tokabe-approval/{$inv->id}"));
+        @endphp
+
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
                     <h4 class="mb-0 text-white fw-bold" style="font-size: 20px;">Edit Invoice Telkomsel</h4>
                     <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;font-size:11px;font-weight:700;border-radius:9999px;background:rgba(220,38,38,0.16);color:#FCA5A5;border:1px solid rgba(220,38,38,0.35);">{{ $inv->nomor_invoice }}</span>
+                    @if($isUnlocked)
+                        <span class="badge bg-success"><i class="ri-lock-unlock-line me-1"></i>Unlocked</span>
+                    @else
+                        <span class="badge bg-warning text-dark"><i class="ri-lock-line me-1"></i>Terkunci</span>
+                    @endif
+                    <span class="badge {{ !empty($inv->no_faktur_pajak) ? 'bg-info text-dark' : 'bg-secondary' }}">
+                        {{ !empty($inv->no_faktur_pajak) ? 'Faktur Pajak Lengkap' : 'Faktur Pajak Belum Diisi' }}
+                    </span>
                 </div>
-                <p class="mb-0 mt-1 text-muted" style="font-size: 13px;">Perbarui rincian NO PO, NO BAST, NPWP, dan item invoice Telkomsel</p>
+                <p class="mb-0 mt-1 text-muted" style="font-size: 13px;">Perbarui rincian NO PO, NO BAST, NPWP, No. Faktur Pajak, dan item invoice Telkomsel</p>
             </div>
-            <a href="{{ route('list_invoice_tokabe') }}" class="btn btn-outline-secondary btn-sm px-3 py-2" style="border-radius: 8px;">
-                <i class="ri-arrow-left-line me-1"></i> Kembali ke Daftar
-            </a>
+            <div class="d-flex align-items-center gap-2">
+                @if($isOwner)
+                    @if($isUnlocked)
+                        <a href="{{ route('tokabe.lock', $inv->id) }}" class="btn btn-warning btn-sm px-3 py-2 text-dark fw-semibold" style="border-radius: 8px;">
+                            <i class="ri-lock-line me-1"></i> Lock Invoice
+                        </a>
+                    @else
+                        <a href="{{ route('tokabe.approval.page', $inv->id) }}" class="btn btn-success btn-sm px-3 py-2 fw-semibold" style="border-radius: 8px;">
+                            <i class="ri-lock-unlock-line me-1"></i> Unlock / Approval
+                        </a>
+                    @endif
+                @endif
+                <a href="{{ route('list_invoice_tokabe') }}" class="btn btn-outline-secondary btn-sm px-3 py-2" style="border-radius: 8px;">
+                    <i class="ri-arrow-left-line me-1"></i> Kembali ke Daftar
+                </a>
+            </div>
         </div>
+
+        @if($isLocked)
+            <div class="alert alert-warning border-0 shadow-sm d-flex align-items-start gap-3 p-3 mb-4" role="alert" style="background: rgba(245, 158, 11, 0.12); border-left: 4px solid #f59e0b !important; border-radius: 10px;">
+                <i class="ri-lock-2-line fs-20 text-warning mt-1"></i>
+                <div class="flex-grow-1">
+                    <h6 class="mb-1 fw-semibold text-warning">Status: Invoice Telkomsel Terkunci (Read-Only)</h6>
+                    <p class="mb-2 text-muted" style="font-size: 13px;">
+                        Invoice ini dalam keadaan terkunci. Anda tidak dapat mengubah data atau mengisi <strong>No. Faktur Pajak</strong> sampai mendapatkan persetujuan (Unlock) dari Owner melalui WhatsApp (+62 811-6029-999).
+                    </p>
+                    <a href="https://wa.me/{{ $waTargetEditForm }}?text={{ $msgUnlockEditForm }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-warning text-dark fw-semibold">
+                        <i class="ri-whatsapp-line me-1"></i>Request Unlock / Edit via WA (+62 811-6029-999)
+                    </a>
+                </div>
+            </div>
+        @endif
 
         @if ($errors->any())
             <div class="alert alert-danger mb-4" style="border-radius: 10px;">
@@ -105,7 +146,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('update.inv.telkomsel', $inv->id) }}">
+        <form method="POST" action="{{ route('update.inv.telkomsel', $inv->id) }}" id="telkomsel_edit_form">
             @csrf
             @method('PUT')
             <div class="ts-form-card mb-4">
@@ -143,6 +184,15 @@
                             <label class="ts-label" for="tgl_selesai">Delivery Date <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="tgl_selesai" name="tgl_selesai" value="{{ old('tgl_selesai', $tglSelesai) }}" required>
                         </div>
+                        @if($isUnlocked || $isOwner || !empty($inv->no_faktur_pajak))
+                        <div class="col-md-6">
+                            <label class="ts-label" for="no_faktur_pajak" style="color: #38BDF8;">
+                                <i class="ri-file-shield-2-line me-1"></i>No. Faktur Pajak (Diisi saat Unlock)
+                            </label>
+                            <input type="text" class="form-control" id="no_faktur_pajak" name="no_faktur_pajak" placeholder="Contoh: 010.000-26.00000001" value="{{ old('no_faktur_pajak', $inv->no_faktur_pajak) }}" style="border-color: rgba(56, 189, 248, 0.5) !important;">
+                            <small class="text-muted">Nomor Faktur Pajak akan otomatis tampil pada pratinjau cetak &amp; PDF invoice Telkomsel.</small>
+                        </div>
+                        @endif
                     </div>
 
                     <div class="ts-section-title">
@@ -216,18 +266,18 @@
                                     <tr class="item-row">
                                         <td><input type="number" name="qty[]" class="form-control text-center input-qty" min="1" value="{{ $line->qty }}" required></td>
                                         <td><textarea name="deskripsi_item[]" class="form-control" rows="2" required>{{ $line->deskripsi_item }}</textarea></td>
-                                        <td><input type="text" name="satuan[]" class="form-control" value="{{ $line->satuan }}"></td>
-                                        <td><input type="text" name="hrg[]" class="form-control text-end input-price" value="{{ number_format($line->harga, 0, ',', '.') }}" required></td>
-                                        <td><input type="text" class="form-control text-end fw-bold input-amount" value="{{ number_format($line->jumlah_harga, 0, ',', '.') }}" readonly></td>
+                                        <td><input type="text" inputmode="numeric" pattern="[0-9]*" name="satuan[]" class="form-control text-center input-unit" value="{{ preg_replace('/[^0-9]/', '', (string) $line->satuan) }}" placeholder="Opsional"></td>
+                                        <td><input type="text" name="hrg[]" class="form-control text-end input-price" value="{{ (float)$line->harga > 0 ? number_format($line->harga, 0, ',', '.') : '' }}" placeholder="Opsional"></td>
+                                        <td><input type="text" name="amount[]" class="form-control text-end fw-bold input-amount" value="{{ number_format($line->jumlah_harga, 0, ',', '.') }}" placeholder="0" required></td>
                                         <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="ri-delete-bin-line"></i></button></td>
                                     </tr>
                                 @empty
                                     <tr class="item-row">
                                         <td><input type="number" name="qty[]" class="form-control text-center input-qty" min="1" value="1" required></td>
                                         <td><textarea name="deskripsi_item[]" class="form-control" rows="2" required></textarea></td>
-                                        <td><input type="text" name="satuan[]" class="form-control"></td>
-                                        <td><input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="0" required></td>
-                                        <td><input type="text" class="form-control text-end fw-bold input-amount" value="0" readonly></td>
+                                        <td><input type="text" inputmode="numeric" pattern="[0-9]*" name="satuan[]" class="form-control text-center input-unit" placeholder="Opsional"></td>
+                                        <td><input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="Opsional"></td>
+                                        <td><input type="text" name="amount[]" class="form-control text-end fw-bold input-amount" placeholder="0" required></td>
                                         <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="ri-delete-bin-line"></i></button></td>
                                     </tr>
                                 @endforelse
@@ -265,9 +315,15 @@
 
                 <div class="card-footer d-flex justify-content-end gap-2" style="background: #181E26; border-top: 1px solid #282E37; padding: 14px 22px;">
                     <a href="{{ route('list_invoice_tokabe') }}" class="btn btn-outline-secondary px-4" style="border-radius: 8px;">Batal</a>
-                    <button type="submit" class="btn btn-warning px-4 fw-semibold text-dark" style="border-radius: 8px;">
-                        <i class="ri-save-3-line me-1"></i> Perbarui Invoice Telkomsel
-                    </button>
+                    @if($isLocked)
+                        <button type="button" class="btn btn-secondary px-4 fw-semibold" disabled style="border-radius: 8px;">
+                            <i class="ri-lock-line me-1"></i> Terkunci (Read-Only)
+                        </button>
+                    @else
+                        <button type="submit" class="btn btn-warning px-4 fw-semibold text-dark" style="border-radius: 8px;">
+                            <i class="ri-save-3-line me-1"></i> Perbarui Invoice Telkomsel
+                        </button>
+                    @endif
                 </div>
             </div>
         </form>
@@ -288,14 +344,13 @@
     function parseNum(val) {
         return parseFloat(String(val || '').replace(/[^0-9]/g, '')) || 0;
     }
-    function recalc() {
+    function parseUnitNum(val) {
+        return parseInt(String(val || '').replace(/[^0-9]/g, ''), 10) || 0;
+    }
+    function recalcSummary() {
         let gross = 0;
         itemsBody.querySelectorAll('tr.item-row').forEach((row) => {
-            const qty = Math.max(1, parseFloat(row.querySelector('.input-qty').value) || 1);
-            const price = parseNum(row.querySelector('.input-price').value);
-            const amount = qty * price;
-            row.querySelector('.input-amount').value = formatIDR(amount);
-            gross += amount;
+            gross += parseNum(row.querySelector('.input-amount').value);
         });
         const ppnPct = Math.max(0, parseFloat(ppnInput.value) || 0);
         const vat = Math.round((ppnPct / 100) * gross);
@@ -305,20 +360,44 @@
         document.getElementById('dispVat').textContent = 'IDR ' + formatIDR(vat);
         document.getElementById('dispNet').textContent = 'IDR ' + formatIDR(net);
     }
+    function recalcRowFromUnitPrice(row) {
+        const price = parseNum(row.querySelector('.input-price').value);
+        const unitVal = row.querySelector('.input-unit').value;
+        const unitNum = parseUnitNum(unitVal);
+        const qty = Math.max(1, parseFloat(row.querySelector('.input-qty').value) || 1);
+        const amountEl = row.querySelector('.input-amount');
+
+        if (price > 0) {
+            const multiplier = unitNum > 0 ? unitNum : qty;
+            amountEl.value = formatIDR(Math.round(price * multiplier));
+        }
+    }
 
     itemsBody.addEventListener('input', (e) => {
+        const row = e.target.closest('tr.item-row');
+        if (!row) return;
+
         if (e.target.classList.contains('input-price')) {
             const raw = parseNum(e.target.value);
             e.target.value = raw > 0 ? formatIDR(raw) : '';
+            recalcRowFromUnitPrice(row);
+        } else if (e.target.classList.contains('input-unit')) {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+            recalcRowFromUnitPrice(row);
+        } else if (e.target.classList.contains('input-qty')) {
+            recalcRowFromUnitPrice(row);
+        } else if (e.target.classList.contains('input-amount')) {
+            const raw = parseNum(e.target.value);
+            e.target.value = raw > 0 ? formatIDR(raw) : '';
         }
-        recalc();
+        recalcSummary();
     });
     itemsBody.addEventListener('click', (e) => {
         const btn = e.target.closest('.btn-remove-row');
         if (!btn) return;
         if (itemsBody.querySelectorAll('tr.item-row').length <= 1) return;
         btn.closest('tr.item-row').remove();
-        recalc();
+        recalcSummary();
     });
     btnAddRow.addEventListener('click', () => {
         const tr = document.createElement('tr');
@@ -326,16 +405,24 @@
         tr.innerHTML = `
             <td><input type="number" name="qty[]" class="form-control text-center input-qty" min="1" value="1" required></td>
             <td><textarea name="deskripsi_item[]" class="form-control" rows="2" required></textarea></td>
-            <td><input type="text" name="satuan[]" class="form-control"></td>
-            <td><input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="0" required></td>
-            <td><input type="text" class="form-control text-end fw-bold input-amount" value="0" readonly></td>
+            <td><input type="text" inputmode="numeric" pattern="[0-9]*" name="satuan[]" class="form-control text-center input-unit" placeholder="Opsional"></td>
+            <td><input type="text" name="hrg[]" class="form-control text-end input-price" placeholder="Opsional"></td>
+            <td><input type="text" name="amount[]" class="form-control text-end fw-bold input-amount" placeholder="0" required></td>
             <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="ri-delete-bin-line"></i></button></td>
         `;
         itemsBody.appendChild(tr);
-        recalc();
+        recalcSummary();
     });
-    ppnInput.addEventListener('input', recalc);
-    recalc();
+    ppnInput.addEventListener('input', recalcSummary);
+    recalcSummary();
+
+    @if($isLocked)
+    document.querySelectorAll('#telkomsel_edit_form input, #telkomsel_edit_form select, #telkomsel_edit_form textarea, #telkomsel_edit_form button[type="button"]').forEach((el) => {
+        if (el.name !== '_token' && el.name !== '_method') {
+            el.disabled = true;
+        }
+    });
+    @endif
 })();
 </script>
 @endsection

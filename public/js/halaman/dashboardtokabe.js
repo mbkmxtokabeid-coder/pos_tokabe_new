@@ -378,25 +378,25 @@ function renderNetIncomeChartAndSummary(dataset, periodLabelText, axisMode) {
     const netColor = pendapatanBersih < 0 ? '#E5586B' : 'var(--brand)';
     elementHarga.innerHTML = `
       <div class="d-flex flex-column gap-2">
-        <div class="d-flex justify-content-between align-items-center">
-          <span class="text-muted fs-13">Total Pendapatan (${periodLabelText})</span>
-          <span class="fw-semibold tabular-nums fs-13" style="color: #34C28B;">${formatRupiah(totalPendapatan)}</span>
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <span class="text-muted fs-13" style="min-width: 0; line-height: 1.35;">Total Pendapatan (${periodLabelText})</span>
+          <span class="fw-semibold tabular-nums fs-13 text-nowrap flex-shrink-0 text-end" style="color: #34C28B; white-space: nowrap;">${formatRupiah(totalPendapatan)}</span>
         </div>
-        <div class="d-flex justify-content-between align-items-center">
-          <span class="text-muted fs-12 ps-2">• Beban Belanja</span>
-          <span class="text-light tabular-nums fs-12">${formatRupiah(totalBebanBelanja)}</span>
+        <div class="d-flex justify-content-between align-items-center gap-3">
+          <span class="text-muted fs-12 ps-2" style="min-width: 0;">• Beban Belanja</span>
+          <span class="text-light tabular-nums fs-12 text-nowrap flex-shrink-0 text-end" style="white-space: nowrap;">${formatRupiah(totalBebanBelanja)}</span>
         </div>
-        <div class="d-flex justify-content-between align-items-center">
-          <span class="text-muted fs-12 ps-2">• Beban SPT Masa (Lunas)</span>
-          <span class="text-light tabular-nums fs-12">${formatRupiah(totalBebanSpt)}</span>
+        <div class="d-flex justify-content-between align-items-center gap-3">
+          <span class="text-muted fs-12 ps-2" style="min-width: 0;">• Beban SPT Masa (Lunas)</span>
+          <span class="text-light tabular-nums fs-12 text-nowrap flex-shrink-0 text-end" style="white-space: nowrap;">${formatRupiah(totalBebanSpt)}</span>
         </div>
-        <div class="d-flex justify-content-between align-items-center">
-          <span class="text-muted fs-13">Total Pengeluaran (${periodLabelText})</span>
-          <span class="fw-semibold tabular-nums fs-13" style="color: #E5586B;">${formatRupiah(totalPengeluaran)}</span>
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <span class="text-muted fs-13" style="min-width: 0; line-height: 1.35;">Total Pengeluaran (${periodLabelText})</span>
+          <span class="fw-semibold tabular-nums fs-13 text-nowrap flex-shrink-0 text-end" style="color: #E5586B; white-space: nowrap;">${formatRupiah(totalPengeluaran)}</span>
         </div>
-        <div class="d-flex justify-content-between align-items-center pt-1 border-top" style="border-color: var(--border-subtle) !important;">
-          <span class="text-muted fs-13">Pendapatan Bersih (${periodLabelText})</span>
-          <span class="fw-bold tabular-nums fs-14" style="color: ${netColor};">${formatRupiah(pendapatanBersih)}</span>
+        <div class="d-flex justify-content-between align-items-start gap-3 pt-1 border-top" style="border-color: var(--border-subtle) !important;">
+          <span class="text-muted fs-13" style="min-width: 0; line-height: 1.35;">Pendapatan Bersih (${periodLabelText})</span>
+          <span class="fw-bold tabular-nums fs-14 text-nowrap flex-shrink-0 text-end" style="color: ${netColor}; white-space: nowrap;">${formatRupiah(pendapatanBersih)}</span>
         </div>
       </div>
     `;
@@ -586,6 +586,10 @@ function applyPaymentCustomFilter() {
       } else if (result.filter_type === 'year') {
         renderNetIncomeChartAndSummary(d, String(d.year || label), 'month_year');
       }
+
+      if (result.payment_status) {
+        updatePaymentStatusDonutCustom(result.payment_status, label);
+      }
     }
   })
   .catch(function(err) {
@@ -600,6 +604,47 @@ function applyPaymentCustomFilter() {
       btnApply.innerHTML = '<i class="ri-search-line me-1"></i>Tampilkan';
     }
   });
+}
+
+function updatePaymentStatusDonutCustom(statusData, periodLabel) {
+  if (!charts && document.querySelector("#structure_widget") && typeof ApexCharts !== 'undefined') {
+    charts = new ApexCharts(document.querySelector("#structure_widget"), options);
+    charts.render();
+  }
+
+  const datas = Array.isArray(statusData && statusData.datas) ? statusData.datas : [0, 0, 0];
+  const paid = Number(datas[0]) || 0;
+  const unpaid = Number(datas[1]) || 0;
+  const canceled = Number(datas[2]) || 0;
+
+  if (charts) {
+    charts.updateOptions({
+      series: [paid, unpaid, canceled],
+    });
+  }
+
+  const periodeElement = document.getElementById('periode');
+  const terbayarElement = document.getElementById('terbayar');
+  const belumTerbayarElement = document.getElementById('belumTerbayar');
+  const batalElement = document.getElementById('batal');
+  const persenTerbayarElement = document.getElementById('persenTerbayar');
+  const persenBlmTerbayarElement = document.getElementById('persenBlmTerbayar');
+  const persenBatalElement = document.getElementById('persenBatal');
+
+  if (periodeElement) periodeElement.innerText = periodLabel || 'Filter Khusus';
+  if (terbayarElement) terbayarElement.innerText = formatRupiah(paid);
+  if (belumTerbayarElement) belumTerbayarElement.innerText = formatRupiah(unpaid);
+  if (batalElement) batalElement.innerText = formatRupiah(canceled);
+
+  if (persenTerbayarElement) {
+    formatPersentaseTerbayar(statusData.percent_paid ?? '0.00');
+  }
+  if (persenBlmTerbayarElement) {
+    formatPersentase(statusData.percent_unpaid ?? '0.00');
+  }
+  if (persenBatalElement) {
+    formatPersentaseBatal(statusData.percent_canceled ?? '0.00');
+  }
 }
 
 

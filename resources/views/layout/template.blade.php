@@ -1457,8 +1457,12 @@
                         </a>
                     </li>
 
+                    @php
+                        $isSptMenuOpen = Request::is('spt-masa*');
+                        $activeSptJenis = request()->query('jenis_pajak', 'all');
+                    @endphp
                     <li class="nav-item">
-                        <a class="nav-link menu-link {{ Request::is('spt-masa*') ? 'active' : '' }}" href="{{ route('spt-masa.index') }}">
+                        <a class="nav-link menu-link {{ $isSptMenuOpen ? 'active' : '' }}" href="#sidebarSptMasa" data-bs-toggle="collapse" role="button" aria-expanded="{{ $isSptMenuOpen ? 'true' : 'false' }}" aria-controls="sidebarSptMasa">
                             <span class="icon-box position-relative">
                                 <i class="las la-balance-scale menu-icon"></i>
                                 @if(!empty($sptReminder['should_remind']))
@@ -1475,6 +1479,25 @@
                                 </span>
                             @endif
                         </a>
+                        <div class="collapse menu-dropdown {{ $isSptMenuOpen ? 'show' : '' }}" id="sidebarSptMasa">
+                            <ul class="nav nav-sm flex-column sub-menu-list">
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link {{ ($isSptMenuOpen && $activeSptJenis === 'SPT Masa PPN') ? 'active' : '' }}" href="{{ route('spt-masa.index', ['jenis_pajak' => 'SPT Masa PPN']) }}">
+                                        <i class="ri-file-list-3-line sub-menu-icon"></i> <span class="menu-text">SPT Masa PPN</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link {{ ($isSptMenuOpen && $activeSptJenis === 'PPh Pasal 23') ? 'active' : '' }}" href="{{ route('spt-masa.index', ['jenis_pajak' => 'PPh Pasal 23']) }}">
+                                        <i class="ri-percent-line sub-menu-icon"></i> <span class="menu-text">PPh Pasal 23</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link {{ ($isSptMenuOpen && $activeSptJenis === 'PPh Pasal 21') ? 'active' : '' }}" href="{{ route('spt-masa.index', ['jenis_pajak' => 'PPh Pasal 21']) }}">
+                                        <i class="ri-user-star-line sub-menu-icon"></i> <span class="menu-text">PPh Pasal 21</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </li>
 
                     <div class="sidebar-divider"></div>

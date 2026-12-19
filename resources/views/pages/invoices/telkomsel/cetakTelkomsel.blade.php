@@ -14,9 +14,10 @@
     @php
         $watermarkType = strtolower($type ?? 'asli');
         $isCopy = $watermarkType === 'copy';
-        $isLunas = strtolower(trim($penjualan->status ?? '')) === 'lunas';
-        $sisaDisplay = $isLunas ? '0' : number_format($penjualan->sisa_pembayaran ?? $netAmount, 0, ',', '.');
         $pdfBaseUrl = route('download.inv.telkomsel.pdf', ['id' => $penjualan->id]);
+        $invDateText = $invoiceDateSlash ?? \Carbon\Carbon::parse($penjualan->tgl_penjualan)->format('d/m/Y');
+        $delivDateText = $deliveryDateShort ?? ($penjualan->tgl_selesai ? \Carbon\Carbon::parse($penjualan->tgl_selesai)->format('d/m/y') : \Carbon\Carbon::parse($penjualan->tgl_penjualan)->format('d/m/y'));
+        $blankRowsCount = count($items) <= 3 ? max(0, 4 - count($items)) : 0;
     @endphp
 
     <style id="dynamic-page-style">
@@ -36,9 +37,10 @@
             --tkb-gold-light: #D4A359;
             --tkb-cream: #FDFBF7;
             --tkb-footer-bg: #FBF7F0;
-            --tkb-border: #E8DFD3;
+            --tkb-border: #2C1810;
             --tkb-text: #2C1810;
-            --tkb-muted: #6E5D52;
+            --tkb-muted: #5C4D43;
+            --tkb-link: #1D4ED8;
             --sheet-w: 210mm;
             --sheet-h: 297mm;
             --print-w: 210mm;
@@ -133,7 +135,7 @@
         }
         .preview-scaler { transform-origin: top center; }
 
-        /* SHEET (IDENTIK DENGAN INVOICE KELUAR) */
+        /* SHEET */
         .invoice-sheet {
             position: relative;
             width: var(--sheet-w);
@@ -165,15 +167,15 @@
             z-index: 0;
         }
         .sheet-content { position: relative; z-index: 1; flex: 1 1 auto; display: flex; flex-direction: column; }
-        .sheet-body { padding: 0 var(--pad-x, 8.5mm) var(--pad-bot, 8mm); }
+        .sheet-body { padding: 0 var(--pad-x, 12mm) var(--pad-bot, 10mm); }
 
-        /* HEADER BANNER */
+        /* HEADER BANNER (INVOICE UMUM) */
         .inv-header {
             background: linear-gradient(125deg, #23110A 0%, #341B11 52%, #24120B 100%);
             border-bottom: var(--header-accent, 4px) solid var(--tkb-gold);
             padding: var(--header-pad, 18px 22px);
-            padding-left: var(--pad-x, 8.5mm);
-            padding-right: var(--pad-x, 8.5mm);
+            padding-left: var(--pad-x, 12mm);
+            padding-right: var(--pad-x, 12mm);
             color: #FFFFFF;
             display: flex;
             justify-content: space-between;
@@ -199,126 +201,146 @@
             font-weight: 700;
             color: #F5E6CC;
         }
-        .hdr-status-wrap { margin-top: var(--status-mt, 6px); }
-        .status-pill {
-            display: inline-block;
-            padding: var(--status-pad, 3px 12px);
-            border-radius: 999px;
-            font-size: var(--fs-status, 9px);
-            font-weight: 700;
-            letter-spacing: 0.7px;
-            text-transform: uppercase;
-        }
-        .status-pill.lunas { background: rgba(16, 185, 129, 0.18); border: 1px solid #34D399; color: #6EE7B7; }
-        .status-pill.belum { background: rgba(239, 68, 68, 0.2); border: 1px solid #F87171; color: #FCA5A5; }
 
-        /* INFO CARDS */
-        .info-grid {
+        /* COMPANY CENTERED INFO (FORMAT TELKOMSEL) */
+        .telk-company-center {
+            text-align: center;
+            margin-top: var(--sec-gap, 16px);
+            line-height: 1.55;
+            font-size: var(--fs-body, 11px);
+            color: var(--tkb-text);
+        }
+        .telk-company-center .comp-title {
+            font-weight: 800;
+            font-size: var(--fs-comp-center, 12px);
+            letter-spacing: 0.3px;
+            margin-bottom: 2px;
+        }
+        .telk-company-center .comp-email {
+            color: var(--tkb-link);
+            text-decoration: underline;
+        }
+
+        /* INVOICE DATE & BILL TO / PAY TO */
+        .telk-date-row {
+            margin-top: var(--sec-gap-lg, 20px);
+            text-align: right;
+            font-size: var(--fs-body, 11px);
+            font-weight: 500;
+            color: var(--tkb-text);
+        }
+        .telk-parties {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: var(--card-gap, 14px);
-            margin-top: var(--sec-gap, 16px);
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: var(--party-gap, 24px);
+            margin-top: 4px;
+            font-size: var(--fs-body, 11px);
+            line-height: 1.48;
         }
-        .info-card {
-            background: var(--tkb-cream);
-            border: 1px solid var(--tkb-border);
-            border-radius: 8px;
-            padding: var(--card-pad, 13px 15px);
-        }
-        .card-kicker {
-            font-size: var(--fs-label, 9px);
+        .party-heading {
             font-weight: 700;
-            color: #B8863B;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            padding-bottom: 5px;
-            margin-bottom: var(--kicker-mb, 8px);
-            border-bottom: 1px solid #EAE0D5;
+            margin-bottom: var(--party-mb, 10px);
+            color: var(--tkb-text);
         }
-        .customer-name { font-size: var(--fs-customer, 14px); font-weight: 800; color: var(--tkb-text); margin-bottom: 3px; }
-        .info-line { font-size: var(--fs-body, 11px); color: #4A3B32; margin: 2px 0; }
-        .meta-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: var(--fs-body, 11px); margin-bottom: 3px; }
-        .meta-row .k { color: var(--tkb-muted); }
-        .meta-row .v { font-weight: 700; color: var(--tkb-text); text-align: right; }
+        .party-name {
+            font-weight: 700;
+            color: var(--tkb-text);
+        }
+        .party-text {
+            color: var(--tkb-text);
+        }
 
-        /* ITEMS TABLE */
-        .items-box {
-            margin-top: var(--sec-gap, 16px);
+        /* METADATA TABLE (INVOICE) */
+        .telk-meta-section {
+            margin-top: var(--sec-gap-xl, 26px);
+        }
+        .telk-section-title {
+            font-size: var(--fs-body, 11px);
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            margin-bottom: 3px;
+            color: var(--tkb-text);
+        }
+        .telk-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: var(--fs-table, 10.5px);
+            color: var(--tkb-text);
+        }
+        .telk-table th,
+        .telk-table td {
             border: 1px solid var(--tkb-border);
-            border-radius: 8px;
-            overflow: hidden;
+            padding: var(--td-pad, 5px 8px);
+            vertical-align: middle;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .telk-table th {
+            font-weight: 600;
+            text-align: center;
             background: #FFFFFF;
         }
-        .items-table { width: 100%; border-collapse: collapse; }
-        .items-table thead tr { background: var(--tkb-dark); border-bottom: 2.5px solid var(--tkb-gold); }
-        .items-table th {
-            color: #F5EFE6;
-            font-size: var(--fs-label, 9px);
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-            padding: var(--th-pad, 10px 12px);
-            text-align: left;
+        .telk-meta-table td {
+            text-align: center;
+            min-height: var(--meta-h, 22px);
         }
-        .items-table td {
-            padding: var(--td-pad, 10px 12px);
-            font-size: var(--fs-table, 10.8px);
-            color: var(--tkb-text);
-            border-bottom: 1px solid #F1EAE0;
+
+        /* ITEMS & SUMMARY UNIFIED TABLE */
+        .telk-items-section {
+            margin-top: var(--items-mt, 12px);
+        }
+        .telk-items-table td.col-qty,
+        .telk-items-table td.col-unit {
+            text-align: center;
+        }
+        .telk-items-table td.col-desc {
+            text-align: left;
             vertical-align: top;
         }
-        .items-table tbody tr:last-child td { border-bottom: none; }
-        .t-center { text-align: center !important; }
-        .t-right { text-align: right !important; }
-        .t-bold { font-weight: 700; }
-
-        /* BOTTOM GRID */
-        .bottom-grid {
-            display: grid;
-            grid-template-columns: 1.12fr 0.88fr;
-            gap: var(--card-gap, 14px);
-            margin-top: var(--sec-gap, 16px);
-            align-items: start;
+        .telk-items-table td.col-price,
+        .telk-items-table td.col-amount {
+            text-align: right;
+            white-space: nowrap;
         }
-        .payment-card {
-            background: var(--tkb-cream);
-            border: 1px solid var(--tkb-border);
-            border-left: 3.5px solid var(--tkb-gold);
-            border-radius: 7px;
-            padding: var(--card-pad, 13px 15px);
+        .telk-items-table tr.blank-row td {
+            height: var(--blank-h, 19px);
+            padding-top: 2px;
+            padding-bottom: 2px;
         }
-        .payment-title { font-size: var(--fs-label, 9px); font-weight: 800; color: #B91C1C; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 5px; }
-        .rek-table { width: 100%; border-collapse: collapse; }
-        .rek-table td { padding: 1.5px 0; font-size: var(--fs-body, 11px); color: var(--tkb-text); vertical-align: top; line-height: 1.4; }
-        .rek-table td.rek-lbl { width: var(--rek-lbl-w, 54px); font-weight: 700; color: #5C4D43; white-space: nowrap; }
-        .rek-table td.rek-sep { width: var(--rek-sep-w, 10px); font-weight: 700; color: #5C4D43; text-align: center; }
-        .rek-table td.rek-val { font-weight: 800; color: var(--tkb-text); }
-        .payment-note { font-size: var(--fs-small, 9.5px); font-style: italic; color: var(--tkb-muted); margin-top: 7px; line-height: 1.42; }
+        .telk-items-table td.bank-cell {
+            vertical-align: top;
+            text-align: left;
+            line-height: 1.48;
+            font-weight: 500;
+        }
+        .telk-items-table td.sum-lbl-cell {
+            font-weight: 700;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .telk-items-table td.sum-val-cell {
+            padding: var(--td-pad, 5px 8px);
+            white-space: nowrap;
+        }
+        .idr-split {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .idr-split.is-net {
+            font-weight: 700;
+        }
 
-        .summary-card { border: 1px solid var(--tkb-border); border-radius: 8px; overflow: hidden; background: #FFFFFF; }
-        .summary-table { width: 100%; border-collapse: collapse; }
-        .summary-table td { padding: var(--sum-pad, 7px 13px); font-size: var(--fs-table, 10.8px); border-bottom: 1px solid #F3ECE2; }
-        .summary-table tr:last-child td { border-bottom: none; }
-        .summary-table .s-lbl { color: #5C4D43; }
-        .summary-table .s-val { text-align: right; font-weight: 700; color: var(--tkb-text); white-space: nowrap; }
-        .summary-table tr.s-total td { border-top: 1.5px solid var(--tkb-gold); font-weight: 800; color: var(--tkb-text); }
-        .summary-table tr.s-sisa-lunas td { background: #ECFDF5; color: #059669; font-weight: 800; font-size: var(--fs-sisa, 12px); border-top: 1px solid #A7F3D0; }
-        .summary-table tr.s-sisa-belum td { background: #FEF2F2; color: #DC2626; font-weight: 800; font-size: var(--fs-sisa, 12px); border-top: 1px solid #FECACA; }
-
-        .sig-block { margin-top: var(--sig-mt, 22px); width: var(--sig-w, 185px); text-align: center; }
-        .sig-date { font-size: var(--fs-small, 9.8px); color: #4A3B32; }
-        .sig-space { height: var(--sig-h, 46px); }
-        .sig-name { border-top: 1.2px solid var(--tkb-text); padding-top: 5px; font-size: var(--fs-body, 11px); font-weight: 800; color: var(--tkb-text); }
-        .sig-company { font-size: var(--fs-small, 9.5px); color: var(--tkb-muted); margin-top: 1px; }
-
-        /* FOOTER BAR */
+        /* FOOTER BAR (INVOICE UMUM) */
         .inv-footer {
             margin-top: auto;
             background: var(--tkb-footer-bg);
             border-top: 2px solid var(--tkb-gold);
             padding: var(--footer-pad, 9px 16px);
-            padding-left: var(--pad-x, 8.5mm);
-            padding-right: var(--pad-x, 8.5mm);
+            padding-left: var(--pad-x, 12mm);
+            padding-right: var(--pad-x, 12mm);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -329,70 +351,72 @@
 
         /* 6 PRESETS */
         .invoice-sheet.paper-a4.orient-portrait {
-            --sheet-w: 210mm; --sheet-h: 297mm; --pad-x: 8.5mm; --pad-bot: 8mm;
+            --sheet-w: 210mm; --sheet-h: 297mm; --pad-x: 12mm; --pad-bot: 10mm;
             --header-pad: 18px 22px; --logo-size: 36px; --fs-brand: 18px;
             --fs-company: 10.5px; --fs-tagline: 9.2px; --fs-title: 23px;
-            --fs-invno: 10.5px; --fs-status: 9px; --sec-gap: 16px; --card-gap: 14px; --card-pad: 13px 15px;
-            --fs-label: 9px; --fs-body: 11px; --fs-customer: 14px; --fs-small: 9.5px;
-            --th-pad: 10px 12px; --td-pad: 10px 12px; --fs-table: 10.8px;
-            --sum-pad: 7px 13px; --fs-sisa: 12px; --sig-mt: 22px; --sig-h: 46px; --sig-w: 185px;
-            --footer-pad: 9px 16px; --fs-footer: 9.2px; --rek-lbl-w: 54px; --rek-sep-w: 10px;
+            --fs-invno: 10.5px; --header-accent: 4px;
+            --sec-gap: 16px; --sec-gap-lg: 22px; --sec-gap-xl: 28px; --items-mt: 14px;
+            --party-gap: 26px; --party-mb: 10px;
+            --fs-comp-center: 12px; --fs-body: 11px; --fs-table: 10.5px;
+            --td-pad: 5.5px 8px; --blank-h: 20px;
+            --footer-pad: 9px 16px; --fs-footer: 9.2px; --fs-wm: 108px;
         }
         .invoice-sheet.paper-a4.orient-landscape {
-            --sheet-w: 297mm; --sheet-h: 210mm; --pad-x: 9mm; --pad-bot: 6.5mm;
+            --sheet-w: 297mm; --sheet-h: 210mm; --pad-x: 12mm; --pad-bot: 7mm;
             --header-pad: 13px 20px; --logo-size: 32px; --fs-brand: 17px;
             --fs-company: 9.8px; --fs-tagline: 8.8px; --fs-title: 21px;
-            --fs-invno: 10px; --fs-status: 8.5px; --sec-gap: 11px; --card-gap: 12px; --card-pad: 10px 14px;
-            --fs-label: 8.5px; --fs-body: 10.2px; --fs-customer: 13px; --fs-small: 8.8px;
-            --th-pad: 8px 10px; --td-pad: 7.5px 10px; --fs-table: 10px;
-            --sum-pad: 5.5px 11px; --fs-sisa: 11.2px; --sig-mt: 12px; --sig-h: 28px; --sig-w: 170px;
-            --footer-pad: 7px 14px; --fs-footer: 8.8px; --rek-lbl-w: 48px; --rek-sep-w: 9px;
+            --fs-invno: 10px; --header-accent: 3.5px;
+            --sec-gap: 10px; --sec-gap-lg: 12px; --sec-gap-xl: 14px; --items-mt: 10px;
+            --party-gap: 24px; --party-mb: 6px;
+            --fs-comp-center: 11px; --fs-body: 10px; --fs-table: 9.8px;
+            --td-pad: 4.5px 7px; --blank-h: 15px;
+            --footer-pad: 7px 14px; --fs-footer: 8.8px; --fs-wm: 94px;
         }
         .invoice-sheet.paper-a5.orient-portrait {
-            --sheet-w: 148mm; --sheet-h: 210mm; --pad-x: 6mm; --pad-bot: 5.5mm;
+            --sheet-w: 148mm; --sheet-h: 210mm; --pad-x: 8mm; --pad-bot: 6mm;
             --header-pad: 12px 15px; --logo-size: 26px; --fs-brand: 14px;
             --fs-company: 8.2px; --fs-tagline: 7.2px; --fs-title: 16.5px;
-            --fs-invno: 8.5px; --fs-status: 7.2px; --header-accent: 3px;
-            --sec-gap: 10px; --card-gap: 9px; --card-pad: 9px 11px;
-            --fs-label: 7.5px; --fs-body: 8.8px; --fs-customer: 10.8px; --fs-small: 7.5px;
-            --th-pad: 7px 8px; --td-pad: 6.5px 8px; --fs-table: 8.5px;
-            --sum-pad: 5px 9px; --fs-sisa: 9.5px; --sig-mt: 14px; --sig-h: 30px; --sig-w: 135px;
-            --footer-pad: 6px 11px; --fs-footer: 7.3px; --rek-lbl-w: 40px; --rek-sep-w: 8px;
+            --fs-invno: 8.5px; --header-accent: 3px;
+            --sec-gap: 10px; --sec-gap-lg: 13px; --sec-gap-xl: 16px; --items-mt: 9px;
+            --party-gap: 16px; --party-mb: 6px;
+            --fs-comp-center: 9.5px; --fs-body: 8.6px; --fs-table: 8.2px;
+            --td-pad: 4px 6px; --blank-h: 14px;
+            --footer-pad: 6px 11px; --fs-footer: 7.3px; --fs-wm: 72px;
         }
         .invoice-sheet.paper-a5.orient-landscape {
-            --sheet-w: 210mm; --sheet-h: 148mm; --pad-x: 6.5mm; --pad-bot: 4.5mm;
+            --sheet-w: 210mm; --sheet-h: 148mm; --pad-x: 8mm; --pad-bot: 5mm;
             --header-pad: 9px 14px; --logo-size: 24px; --fs-brand: 13px;
             --fs-company: 7.8px; --fs-tagline: 6.8px; --fs-title: 15px;
-            --fs-invno: 8px; --fs-status: 7px; --header-accent: 3px;
-            --sec-gap: 8px; --card-gap: 9px; --card-pad: 7px 10px;
-            --fs-label: 7px; --fs-body: 8.2px; --fs-customer: 10px; --fs-small: 7px;
-            --th-pad: 5.5px 7px; --td-pad: 5px 7px; --fs-table: 8px;
-            --sum-pad: 4px 8px; --fs-sisa: 9px; --sig-mt: 8px; --sig-h: 18px; --sig-w: 125px;
-            --footer-pad: 5px 10px; --fs-footer: 7px; --rek-lbl-w: 38px; --rek-sep-w: 8px;
+            --fs-invno: 8px; --header-accent: 3px;
+            --sec-gap: 7px; --sec-gap-lg: 8px; --sec-gap-xl: 10px; --items-mt: 7px;
+            --party-gap: 16px; --party-mb: 4px;
+            --fs-comp-center: 8.8px; --fs-body: 8px; --fs-table: 7.6px;
+            --td-pad: 3px 5.5px; --blank-h: 11px;
+            --footer-pad: 5px 10px; --fs-footer: 7px; --fs-wm: 64px;
         }
         .invoice-sheet.paper-a6.orient-portrait {
-            --sheet-w: 105mm; --sheet-h: 148mm; --pad-x: 4mm; --pad-bot: 3.5mm;
+            --sheet-w: 105mm; --sheet-h: 148mm; --pad-x: 5mm; --pad-bot: 4mm;
             --header-pad: 8px 10px; --logo-size: 18px; --logo-gap: 6px; --fs-brand: 10px;
             --fs-company: 6px; --fs-tagline: 5.5px; --fs-title: 12px;
-            --fs-invno: 6.5px; --fs-status: 5.5px; --header-accent: 2.5px;
-            --pill-mt: 4px; --pill-pad: 2.5px 7px; --status-mt: 4px; --status-pad: 2px 7px;
-            --sec-gap: 6.5px; --card-gap: 6px; --card-pad: 6px 7.5px; --kicker-mb: 4px;
-            --fs-label: 5.8px; --fs-body: 6.6px; --fs-customer: 8px; --fs-small: 5.6px;
-            --th-pad: 4.5px 5.5px; --td-pad: 4.5px 5.5px; --fs-table: 6.4px;
-            --sum-pad: 3.2px 6px; --fs-sisa: 7.2px; --sig-mt: 9px; --sig-h: 18px; --sig-w: 95px;
-            --footer-pad: 4.5px 7px; --fs-footer: 5.4px; --rek-lbl-w: 32px; --rek-sep-w: 7px;
+            --fs-invno: 6.5px; --header-accent: 2.5px;
+            --pill-mt: 4px; --pill-pad: 2.5px 7px;
+            --sec-gap: 6px; --sec-gap-lg: 8px; --sec-gap-xl: 10px; --items-mt: 6px;
+            --party-gap: 10px; --party-mb: 4px;
+            --fs-comp-center: 7px; --fs-body: 6.4px; --fs-table: 6px;
+            --td-pad: 2.5px 4px; --blank-h: 10px;
+            --footer-pad: 4.5px 7px; --fs-footer: 5.4px; --fs-wm: 46px;
         }
         .invoice-sheet.paper-a6.orient-landscape {
-            --sheet-w: 148mm; --sheet-h: 105mm; --pad-x: 4mm; --pad-bot: 3mm;
-            --header-pad: 6.5px 10px; --logo-size: 17px; --logo-gap: 6px; --fs-brand: 9.5px;
-            --fs-company: 5.8px; --fs-tagline: 5.2px; --fs-title: 11px;
-            --fs-invno: 6.2px; --fs-status: 5.2px; --header-accent: 2px;
-            --pill-mt: 3px; --pill-pad: 2px 6px; --status-mt: 3px; --status-pad: 1.5px 6px;
-            --sec-gap: 5px; --card-gap: 6px; --card-pad: 5px 7px; --kicker-mb: 3px;
-            --fs-label: 5.5px; --fs-body: 6.2px; --fs-customer: 7.5px; --fs-small: 5.2px;
-            --th-pad: 3.5px 5px; --td-pad: 3.5px 5px; --fs-table: 6px;
-            --sum-pad: 2.6px 5.5px; --fs-sisa: 6.8px; --sig-mt: 6px; --sig-h: 12px; --sig-w: 90px;
-            --footer-pad: 3.5px 7px; --fs-footer: 5.2px; --rek-lbl-w: 30px; --rek-sep-w: 7px;
+            --sheet-w: 148mm; --sheet-h: 105mm; --pad-x: 5mm; --pad-bot: 3mm;
+            --header-pad: 6px 10px; --logo-size: 16px; --logo-gap: 6px; --fs-brand: 9.2px;
+            --fs-company: 5.6px; --fs-tagline: 5px; --fs-title: 10.5px;
+            --fs-invno: 6px; --header-accent: 2px;
+            --pill-mt: 3px; --pill-pad: 2px 6px;
+            --sec-gap: 4px; --sec-gap-lg: 5px; --sec-gap-xl: 6px; --items-mt: 4.5px;
+            --party-gap: 10px; --party-mb: 2.5px;
+            --fs-comp-center: 6.5px; --fs-body: 5.8px; --fs-table: 5.5px;
+            --td-pad: 2px 3.5px; --blank-h: 8px;
+            --footer-pad: 3.5px 7px; --fs-footer: 5px; --fs-wm: 38px;
         }
 
         /* MODE FOTOCOPY (COPY / HITAM-PUTIH) */
@@ -402,9 +426,10 @@
             --tkb-gold-light: #D4D4D4;
             --tkb-cream: #F5F5F5;
             --tkb-footer-bg: #F2F2F2;
-            --tkb-border: #CFCFCF;
+            --tkb-border: #222222;
             --tkb-text: #1A1A1A;
             --tkb-muted: #555555;
+            --tkb-link: #1A1A1A;
             filter: grayscale(100%) contrast(1.06);
         }
         .invoice-sheet.is-copy .inv-header { background: #2B2B2B; border-bottom-color: #666666; }
@@ -412,12 +437,6 @@
         .invoice-sheet.is-copy .hdr-company { color: #D4D4D4; }
         .invoice-sheet.is-copy .hdr-tagline { color: #CCCCCC; }
         .invoice-sheet.is-copy .hdr-no-box { border-color: #888888; background: #3D3D3D; color: #F0F0F0; }
-        .invoice-sheet.is-copy .card-kicker { color: #333333; }
-        .invoice-sheet.is-copy .items-table thead tr { background: #2B2B2B; border-bottom-color: #666666; }
-        .invoice-sheet.is-copy .items-table th { color: #FFFFFF; }
-        .invoice-sheet.is-copy .payment-title { color: #222222; }
-        .invoice-sheet.is-copy .summary-table tr.s-sisa-lunas td,
-        .invoice-sheet.is-copy .summary-table tr.s-sisa-belum td { background: #EAEAEA; color: #1A1A1A; border-top-color: #BDBDBD; }
         .invoice-sheet.is-copy .sheet-watermark { color: rgba(0, 0, 0, 0.09); }
 
         @media (max-width: 768px) {
@@ -458,12 +477,11 @@
                 height: auto !important;
                 overflow: visible !important;
             }
-            .inv-header, .info-grid, .info-card, .items-table tbody tr, .bottom-grid, .payment-card, .summary-card, .sig-block, .inv-footer {
+            .inv-header, .telk-company-center, .telk-parties, .telk-meta-section, .telk-items-table tbody tr, .telk-items-table tfoot, .inv-footer {
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
-            .items-box { overflow: visible !important; }
-            .items-table thead { display: table-header-group !important; }
+            .telk-table thead { display: table-header-group !important; }
         }
     </style>
 </head>
@@ -504,7 +522,7 @@
                     <div class="sheet-watermark">{{ strtoupper($watermarkType) }}</div>
                 @endif
                 <div class="sheet-content">
-                    {{-- HEADER BANNER --}}
+                    {{-- HEADER BANNER (INVOICE UMUM) --}}
                     <div class="inv-header">
                         <div class="hdr-left">
                             <div class="hdr-brand">
@@ -528,152 +546,155 @@
                     </div>
 
                     <div class="sheet-body">
-                        {{-- INFO CARDS --}}
-                        <div class="info-grid">
-                            <div class="info-card">
-                                <div class="card-kicker">KEPADA YTH.</div>
-                                <div class="customer-name">{{ $penjualan->customer }}</div>
+                        {{-- COMPANY INFO CENTERED (FORMAT TELKOMSEL) --}}
+                        <div class="telk-company-center">
+                            <div class="comp-title">PT. TOTAL KARYA BERKAH</div>
+                            <div>Jl Setia Budi Komplek Setia Budi Point No D-10, Kelurahan Tanjungsari, Kec. Medan Selayang 20132</div>
+                            <div>+628115239999</div>
+                            <div><span class="comp-email">totalkaryaberkah@gmail.com</span></div>
+                            <div>{{ $penjualan->npwp ?: '40.705.203.4-124.000' }}</div>
+                        </div>
+
+                        {{-- INVOICE DATE --}}
+                        <div class="telk-date-row">
+                            Invoice Date : {{ $invDateText }}
+                        </div>
+
+                        {{-- BILL TO & PAY TO --}}
+                        <div class="telk-parties">
+                            <div>
+                                <div class="party-heading">Bill To</div>
+                                <div class="party-name">{{ $penjualan->customer }}</div>
                                 @if(!empty($penjualan->bill_to_address))
-                                    <div class="info-line">{!! nl2br(e($penjualan->bill_to_address)) !!}</div>
-                                @else
-                                    <div class="info-line">Telepon: {{ $penjualan->no_telepon }}</div>
-                                @endif
-                                @if(!empty($penjualan->npwp))
-                                    <div class="info-line" style="margin-top: 4px;">NPWP: <strong>{{ $penjualan->npwp }}</strong></div>
+                                    <div class="party-text">{!! nl2br(e($penjualan->bill_to_address)) !!}</div>
+                                @elseif(!empty($penjualan->no_telepon))
+                                    <div class="party-text">Tel: {{ $penjualan->no_telepon }}</div>
                                 @endif
                             </div>
-
-                            <div class="info-card">
-                                <div class="card-kicker">INFORMASI TRANSAKSI &amp; DOKUMEN</div>
-                                <div class="meta-row">
-                                    <span class="k">Invoice Date</span>
-                                    <span class="v">{{ $invoiceDate }}</span>
-                                </div>
-                                <div class="meta-row">
-                                    <span class="k">Delivery Date</span>
-                                    <span class="v">{{ $deliveryDate }}</span>
-                                </div>
-                                <div class="meta-row">
-                                    <span class="k">NO PO</span>
-                                    <span class="v">{{ $penjualan->no_po ?: '-' }}</span>
-                                </div>
-                                <div class="meta-row">
-                                    <span class="k">NO BAST</span>
-                                    <span class="v">{{ $penjualan->no_bast ?: '-' }}</span>
-                                </div>
-                                @if(!empty($penjualan->reference_buyer))
-                                <div class="meta-row">
-                                    <span class="k">Reference / Buyer</span>
-                                    <span class="v">{{ $penjualan->reference_buyer }}</span>
-                                </div>
-                                @endif
-                                <div class="meta-row">
-                                    <span class="k">Pembayaran</span>
-                                    <span class="v">{{ $penjualan->jenis_pembayaran ?? '-' }}</span>
+                            <div>
+                                <div class="party-heading">Pay To</div>
+                                <div class="party-name">PT. Total Karya Berkah</div>
+                                <div class="party-text">
+                                    Jl Setia Budi Komplek Setia Budi Point No D-10 Kelurahan Tanjungsari, Kec. Medan Selayang<br>
+                                    20132<br>
+                                    totalkaryaberkah@gmail.com
                                 </div>
                             </div>
                         </div>
 
-                        {{-- ITEMS TABLE --}}
-                        <div class="items-box">
-                            <table class="items-table">
+                        {{-- INVOICE METADATA TABLE --}}
+                        <div class="telk-meta-section">
+                            <div class="telk-section-title">INVOICE</div>
+                            <table class="telk-table telk-meta-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 6%;" class="t-center">#</th>
-                                        <th style="width: 46%;">DESKRIPSI BARANG / LAYANAN</th>
-                                        <th style="width: 17%;" class="t-right">HARGA</th>
-                                        <th style="width: 13%;" class="t-center">QTY</th>
-                                        <th style="width: 18%;" class="t-right">JUMLAH</th>
+                                        <th style="width: 21%;">Reference / Buyer</th>
+                                        <th style="width: 20%;">PO Number</th>
+                                        <th style="width: 20%;">BAST Number</th>
+                                        <th style="width: 22%;">Invoice No</th>
+                                        <th style="width: 17%;">Delivery Date</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @forelse ($items as $index => $item)
-                                        <tr>
-                                            <td class="t-center">{{ $index + 1 }}</td>
-                                            <td>{!! nl2br(e($item->deskripsi_item)) !!}</td>
-                                            <td class="t-right">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
-                                            <td class="t-center">{{ $item->qty }} {{ $item->satuan ?? '' }}</td>
-                                            <td class="t-right t-bold">Rp {{ number_format($item->jumlah_harga, 0, ',', '.') }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" class="t-center" style="color: #8C7A6E; padding: 16px;">
-                                                <em>(Tidak ada rincian item pada invoice ini)</em>
-                                            </td>
-                                        </tr>
-                                    @endforelse
+                                    <tr>
+                                        <td>{{ $penjualan->reference_buyer ?: '' }}</td>
+                                        <td>{{ $penjualan->no_po ?: '' }}</td>
+                                        <td>{{ $penjualan->no_bast ?: '' }}</td>
+                                        <td>{{ $penjualan->nomor_invoice ?: '' }}</td>
+                                        <td>{{ $delivDateText }}</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
 
-                        {{-- PAYMENT INFO & SUMMARY --}}
-                        <div class="bottom-grid">
-                            <div>
-                                <div class="payment-card">
-                                    <div class="payment-title">MOHON TRANSFER KE :</div>
-                                    <table class="rek-table">
+                        {{-- ITEMS + BANK & TOTALS TABLE --}}
+                        <div class="telk-items-section">
+                            <table class="telk-table telk-items-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 11%;">Quantity</th>
+                                        <th style="width: 41%;">Description</th>
+                                        <th style="width: 11%;">Unit</th>
+                                        <th style="width: 16%;">Unit Price</th>
+                                        <th style="width: 21%;">Amount IDR</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($items as $item)
                                         <tr>
-                                            <td class="rek-lbl">BANK</td>
-                                            <td class="rek-sep">:</td>
-                                            <td class="rek-val">{{ $rekBank ?: '-' }}</td>
+                                            <td class="col-qty">{{ $item->qty }}</td>
+                                            <td class="col-desc">{!! nl2br(e($item->deskripsi_item)) !!}</td>
+                                            <td class="col-unit">{{ $item->satuan ?? '' }}</td>
+                                            <td class="col-price">
+                                                @if((float)($item->harga ?? 0) > 0)
+                                                    IDR {{ number_format($item->harga, 0, ',', '.') }}
+                                                @endif
+                                            </td>
+                                            <td class="col-amount">
+                                                <div class="idr-split">
+                                                    <span>IDR</span>
+                                                    <span>{{ number_format($item->jumlah_harga, 0, ',', '.') }}</span>
+                                                </div>
+                                            </td>
                                         </tr>
+                                    @empty
                                         <tr>
-                                            <td class="rek-lbl">A / N</td>
-                                            <td class="rek-sep">:</td>
-                                            <td class="rek-val">{{ $rekAn ?: '-' }}</td>
+                                            <td colspan="5" style="text-align: center; color: #6E5D52; padding: 12px;">
+                                                <em>(Tidak ada rincian item pada invoice ini)</em>
+                                            </td>
                                         </tr>
-                                        <tr>
-                                            <td class="rek-lbl">No REK</td>
-                                            <td class="rek-sep">:</td>
-                                            <td class="rek-val">{{ $rekNo ?: '-' }}</td>
-                                        </tr>
-                                    </table>
-                                    <div class="payment-note">
-                                        Pembayaran mohon ditransfer ke rekening resmi yang tertera pada invoice.
-                                    </div>
-                                </div>
+                                    @endforelse
 
-                                <div class="sig-block">
-                                    <div class="sig-date">Medan, {{ $invoiceDate }}</div>
-                                    <div class="sig-space"></div>
-                                    <div class="sig-name">{{ $adminName }}</div>
-                                    <div class="sig-company">PT. Total Karya Berkah</div>
-                                </div>
-                            </div>
-
-                            <div class="summary-card">
-                                <table class="summary-table">
+                                    @for ($b = 0; $b < $blankRowsCount; $b++)
+                                        <tr class="blank-row">
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                        </tr>
+                                    @endfor
+                                </tbody>
+                                <tfoot>
                                     <tr>
-                                        <td class="s-lbl">Total Harga (Gross)</td>
-                                        <td class="s-val">Rp {{ number_format($grossAmount, 0, ',', '.') }}</td>
+                                        <td colspan="3" rowspan="3" class="bank-cell">
+                                            <div>{{ $rekAn ?: 'PT. Total Karya Berkah' }}</div>
+                                            <div>{{ $rekBank ?: 'Bank Mandiri' }}</div>
+                                            <div>{{ $rekNo ?: '1050009589999' }}</div>
+                                        </td>
+                                        <td class="sum-lbl-cell">Gross Amount</td>
+                                        <td class="sum-val-cell">
+                                            <div class="idr-split">
+                                                <span>IDR</span>
+                                                <span>{{ number_format($grossAmount, 0, ',', '.') }}</span>
+                                            </div>
+                                        </td>
                                     </tr>
-                                    @if ($vatAmount > 0)
                                     <tr>
-                                        <td class="s-lbl">PPN / VAT ({{ $ppnPct }}%)</td>
-                                        <td class="s-val">+ Rp {{ number_format($vatAmount, 0, ',', '.') }}</td>
+                                        <td class="sum-lbl-cell">VAT</td>
+                                        <td class="sum-val-cell">
+                                            <div class="idr-split">
+                                                <span>IDR</span>
+                                                <span>{{ number_format($vatAmount, 0, ',', '.') }}</span>
+                                            </div>
+                                        </td>
                                     </tr>
-                                    @endif
-                                    <tr class="s-total">
-                                        <td>Total Pembayaran (Net)</td>
-                                        <td class="t-right">Rp {{ number_format($netAmount, 0, ',', '.') }}</td>
-                                    </tr>
-                                    @if (!empty($penjualan->dp) && (float)$penjualan->dp > 0)
                                     <tr>
-                                        <td class="s-lbl">DP / Panjar</td>
-                                        <td class="s-val">- Rp {{ number_format($penjualan->dp, 0, ',', '.') }}</td>
+                                        <td class="sum-lbl-cell">Net Amount</td>
+                                        <td class="sum-val-cell">
+                                            <div class="idr-split is-net">
+                                                <span>IDR</span>
+                                                <span>{{ number_format($netAmount, 0, ',', '.') }}</span>
+                                            </div>
+                                        </td>
                                     </tr>
-                                    @endif
-                                    <tr class="{{ $isLunas ? 's-sisa-lunas' : 's-sisa-belum' }}">
-                                        <td>Sisa Pembayaran</td>
-                                        <td class="t-right">Rp {{ $sisaDisplay }}</td>
-                                    </tr>
-                                </table>
-                            </div>
+                                </tfoot>
+                            </table>
                         </div>
                     </div>
                 </div>
 
-                {{-- FOOTER BAR --}}
+                {{-- FOOTER BAR (INVOICE UMUM) --}}
                 <div class="inv-footer">
                     <div>info@tokabe.id</div>
                     <div>PT. Total Karya Berkah &mdash; Member of KADIN INDONESIA</div>

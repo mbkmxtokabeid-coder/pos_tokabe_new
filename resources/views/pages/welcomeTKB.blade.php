@@ -733,11 +733,11 @@ body,
                                         <!-- Kolom Kanan: Donut Chart Struktur Status Pembayaran (4 Kolom) -->
                                         <div class="col-xl-4 col-lg-5 ps-xl-3 d-flex flex-column justify-content-between">
                                             <div>
-                                                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
                                                     <h5 class="fs-15 mb-0 fw-semibold" style="color: #F8FAFC !important;">
                                                         <i class="ri-pie-chart-line me-1" style="color: var(--brand);"></i> Struktur Status Pembayaran
                                                     </h5>
-                                                    <span class="badge-tint badge-tint-neutral" id="periode">
+                                                    <span class="badge-tint badge-tint-neutral text-nowrap" id="periode" style="white-space: nowrap;">
                                                         Tahun Lalu
                                                     </span>
                                                 </div>

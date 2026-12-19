@@ -16,13 +16,8 @@ class SptMasaController extends Controller
 {
     public const JENIS_PAJAK_LIST = [
         'SPT Masa PPN',
-        'PPh Pasal 21',
-        'PPh Pasal 22',
         'PPh Pasal 23',
-        'PPh Pasal 4 Ayat (2) / Final',
-        'PPh Pasal 25',
-        'PPh Final UMKM (0,5%)',
-        'Pajak Lainnya',
+        'PPh Pasal 21',
     ];
 
     public function index(Request $request)
@@ -99,9 +94,17 @@ class SptMasaController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        // Rekapitulasi Bulanan dalam Tahun Terpilih
+        // Rekapitulasi Bulanan dalam Tahun Terpilih (mengikuti jenis pajak aktif dari sidebar/filter)
         $rekapTahun = ($filterTahun !== 'all' && $filterTahun !== '') ? (int) $filterTahun : $currentYear;
-        $rekapRows = SptMasa::where('masa_pajak_tahun', $rekapTahun)
+        $rekapQuery = SptMasa::where('masa_pajak_tahun', $rekapTahun);
+        if ($filterJenis !== 'all' && $filterJenis !== '') {
+            if ($filterJenis === 'SPT Masa PPN') {
+                $rekapQuery->whereIn('jenis_pajak', ['SPT Masa PPN', 'PPN Masa']);
+            } else {
+                $rekapQuery->where('jenis_pajak', $filterJenis);
+            }
+        }
+        $rekapRows = $rekapQuery
             ->select(
                 'masa_pajak_bulan',
                 DB::raw('COUNT(*) as total_spt'),
@@ -936,7 +939,139 @@ class SptMasaController extends Controller
         $spt->delete();
 
         Alert::success('Berhasil', 'Data SPT Masa berhasil dihapus.');
-        return redirect()->route('spt-masa.index');
+        return redirect()->back();
+    }
+
+    public function bulkDelete(Request $request)
+    {
+        $ids = array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v));
+        if (empty($ids)) {
+            Alert::warning('Belum Ada Pilihan', 'Silakan centang minimal 1 data SPT Masa yang ingin dihapus.');
+            return redirect()->back();
+        }
+
+        $role = Auth::user()->role ?? null;
+        $records = SptMasa::whereIn('id', $ids)->get();
+        $deleted = 0;
+        $skippedLocked = 0;
+
+        foreach ($records as $spt) {
+            if ($role === 'Admin' && $spt->approval !== 'Unlock') {
+                $skippedLocked++;
+                continue;
+            }
+            $spt->delete();
+            $deleted++;
+        }
+
+        if ($deleted > 0 && $skippedLocked > 0) {
+            Alert::warning('Sebagian Dihapus', "{$deleted} data SPT Masa dihapus, {$skippedLocked} data dilewati karena masih terkunci.");
+        } elseif ($deleted > 0) {
+            Alert::success('Berhasil Dihapus', "{$deleted} data SPT Masa terpilih berhasil dihapus.");
+        } else {
+            Alert::error('Akses Terkunci', 'Seluruh data yang dipilih masih terkunci. Silakan minta persetujuan Owner terlebih dahulu.');
+        }
+
+        return redirect()->back();
+    }
+
+    public function bulkUpdate(Request $request)
+    {
+        $ids = array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v));
+        if (empty($ids)) {
+            Alert::warning('Belum Ada Pilihan', 'Silakan centang minimal 1 data SPT Masa yang ingin diedit.');
+            return redirect()->back();
+        }
+
+        $request->validate([
+            'jenis_pajak'         => ['nullable', 'string', 'max:100'],
+            'masa_pajak_bulan'    => ['nullable', 'integer', 'min:1', 'max:12'],
+            'masa_pajak_tahun'    => ['nullable', 'integer', 'min:2020', 'max:2099'],
+            'pembetulan_ke'       => ['nullable', 'integer', 'min:0', 'max:99'],
+            'dpp'                 => ['nullable', 'string'],
+            'tarif_persen'        => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'nominal_pajak'       => ['nullable', 'string'],
+            'status_kb_lb'        => ['nullable', 'in:Kurang Bayar,Lebih Bayar,Nihil'],
+            'nominal_lebih_bayar' => ['nullable', 'string'],
+            'opsi_lebih_bayar'    => ['nullable', 'in:Dikompensasikan,Restitusi'],
+            'nomor_billing'       => ['nullable', 'string', 'max:100'],
+            'tgl_billing'         => ['nullable', 'date'],
+            'tgl_jatuh_tempo'     => ['nullable', 'date'],
+            'tgl_bayar'           => ['nullable', 'date'],
+            'tgl_lapor'           => ['nullable', 'date'],
+            'ntpn'                => ['nullable', 'string', 'max:100'],
+            'status'              => ['nullable', 'in:Belum Dibayar,Menunggu Pembayaran,Lunas,Terlambat,Nihil,Dikompensasikan,Restitusi'],
+            'keterangan'          => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $payload = [];
+        $directFields = [
+            'jenis_pajak', 'masa_pajak_bulan', 'masa_pajak_tahun', 'pembetulan_ke',
+            'tarif_persen', 'status_kb_lb', 'opsi_lebih_bayar', 'nomor_billing',
+            'tgl_billing', 'tgl_jatuh_tempo', 'tgl_bayar', 'tgl_lapor', 'ntpn',
+            'status', 'keterangan',
+        ];
+        foreach ($directFields as $field) {
+            if ($request->filled($field)) {
+                $payload[$field] = $request->input($field);
+            }
+        }
+        foreach (['dpp', 'nominal_pajak', 'nominal_lebih_bayar'] as $moneyField) {
+            if ($request->filled($moneyField)) {
+                $payload[$moneyField] = (int) preg_replace('/[^0-9]/', '', (string) $request->input($moneyField));
+            }
+        }
+
+        if (empty($payload)) {
+            Alert::warning('Tidak Ada Perubahan', 'Isi minimal satu kolom yang ingin diubah secara massal.');
+            return redirect()->back();
+        }
+
+        $role = Auth::user()->role ?? null;
+        $records = SptMasa::whereIn('id', $ids)->get();
+        $updated = 0;
+        $skippedLocked = 0;
+
+        foreach ($records as $spt) {
+            if ($role === 'Admin' && $spt->approval !== 'Unlock') {
+                $skippedLocked++;
+                continue;
+            }
+            $spt->update($payload);
+            $updated++;
+        }
+
+        if ($updated > 0 && $skippedLocked > 0) {
+            Alert::warning('Sebagian Diperbarui', "{$updated} data SPT Masa diperbarui, {$skippedLocked} data dilewati karena masih terkunci.");
+        } elseif ($updated > 0) {
+            Alert::success('Berhasil Diperbarui', "{$updated} data SPT Masa terpilih berhasil diperbarui.");
+        } else {
+            Alert::error('Akses Terkunci', 'Seluruh data yang dipilih masih terkunci. Silakan minta persetujuan Owner terlebih dahulu.');
+        }
+
+        return redirect()->back();
+    }
+
+    public function bulkUnlock(Request $request)
+    {
+        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat membuka akses edit/hapus SPT Masa.');
+            return redirect()->back();
+        }
+
+        $ids = array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v));
+        if (empty($ids)) {
+            Alert::warning('Belum Ada Pilihan', 'Silakan centang minimal 1 data SPT Masa yang ingin dibuka aksesnya.');
+            return redirect()->back();
+        }
+
+        $count = SptMasa::whereIn('id', $ids)->update([
+            'approval'    => 'Unlock',
+            'approved_at' => now(),
+        ]);
+
+        Alert::success('Akses Dibuka', "Akses edit/hapus berhasil dibuka untuk {$count} data SPT Masa terpilih (berlaku 6 jam).");
+        return redirect()->back();
     }
 
     /**

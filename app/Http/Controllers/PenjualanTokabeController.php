@@ -1801,6 +1801,7 @@ class PenjualanTokabeController extends Controller
             $penjualan->faktur_pajak_status = 'Belum Diisi';
         }
         $penjualan->approval = 'Lock'; // Otomatis terkunci kembali secara permanen
+        $penjualan->approved_at = null;
         $penjualan->save();
         
         // 4. TAMBAHKAN ITEM BARU & POTONG STOK
@@ -2462,6 +2463,13 @@ class PenjualanTokabeController extends Controller
             $bank = $rek->nama_bank;
             $nomor = $rek->nomor_rekening;
             $atasNama = $rek->atas_nama;
+        } elseif (strtoupper(trim((string) $no_rek)) === 'TKB' || stripos((string) $no_rek, 'BSI') !== false) {
+            $bsiRek = $rekenings->first(function ($item) {
+                return stripos((string) $item->nama_bank, 'BSI') !== false;
+            });
+            $bank = $bsiRek ? $bsiRek->nama_bank : 'BSI';
+            $nomor = $bsiRek ? $bsiRek->nomor_rekening : '3557999999';
+            $atasNama = $bsiRek ? $bsiRek->atas_nama : 'PT. Total Karya Berkah';
         } elseif ($no_rek === 'BNI') {
             $bank = 'BNI';
             $nomor = '8331119999';
@@ -2470,14 +2478,13 @@ class PenjualanTokabeController extends Controller
             $bank = 'BNI';
             $nomor = '3528289999';
             $atasNama = 'PT. Total Karya Berkah';
-        } elseif ($activeRek) {
-            $bank = $activeRek->nama_bank;
-            $nomor = $activeRek->nomor_rekening;
-            $atasNama = $activeRek->atas_nama;
         } else {
-            $bank = 'BSI';
-            $nomor = '3557999999';
-            $atasNama = 'PT. Total Karya Berkah';
+            $bsiRek = $rekenings->first(function ($item) {
+                return stripos((string) $item->nama_bank, 'BSI') !== false;
+            });
+            $bank = $bsiRek ? $bsiRek->nama_bank : 'BSI';
+            $nomor = $bsiRek ? $bsiRek->nomor_rekening : '3557999999';
+            $atasNama = $bsiRek ? $bsiRek->atas_nama : 'PT. Total Karya Berkah';
         }
 
         return [
@@ -2526,21 +2533,22 @@ class PenjualanTokabeController extends Controller
             if (is_numeric($no_rek)) {
                 $rek = Rekening::find($no_rek);
                 if ($rek) return $rek->formatted;
+            } elseif (strtoupper(trim((string) $no_rek)) === 'TKB' || stripos((string) $no_rek, 'BSI') !== false) {
+                $bsiRek = Rekening::where('nama_bank', 'LIKE', '%BSI%')->first();
+                return $bsiRek ? $bsiRek->formatted : "BSI | A/N : PT. Total Karya Berkah | No. Rek : 3557999999";
+            } elseif ($no_rek == "BNI") {
+                return "BNI | A/N : Yusni Kurniasih | No. Rek : 8331119999";
+            } elseif ($no_rek == "TKBBNI") {
+                return "BNI | A/N : PT. Total Karya Berkah | No. Rek : 3528289999";
             } else {
                 $rek = Rekening::where('nama_bank', $no_rek)->orWhere('atas_nama', 'LIKE', "%{$no_rek}%")->first();
                 if ($rek) return $rek->formatted;
             }
         }
 
-        if ($no_rek == "BNI") {
-            return "BNI | A/N : Yusni Kurniasih | No. Rek : 8331119999";
-        } elseif ($no_rek == "TKBBNI") {
-            return "BNI | A/N : PT. Total Karya Berkah | No. Rek : 3528289999";
-        }
-
-        $activeRek = Rekening::where('status', 'Aktif')->first();
-        if ($activeRek) {
-            return $activeRek->formatted;
+        $bsiRek = Rekening::where('nama_bank', 'LIKE', '%BSI%')->first();
+        if ($bsiRek) {
+            return $bsiRek->formatted;
         }
 
         return "BSI | A/N : PT. Total Karya Berkah | No. Rek : 3557999999";

@@ -1,33 +1,30 @@
 <?php
 
-use App\Exports\LaporanExport;
 use App\Http\Controllers\BarangController;
-use App\Http\Controllers\ItemController;
-use App\Http\Controllers\HomeTKBController;
+use App\Http\Controllers\BebanBelanjaController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\HomeTKBController;
+use App\Http\Controllers\InvoiceTelkomselController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\KategoriBebanController;
+use App\Http\Controllers\KategoriInvoiceController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LaporanCustomController;
+use App\Http\Controllers\LaporanPembelianController;
+use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\PembelianController;
 use App\Http\Controllers\PenjualanTokabeController;
+use App\Http\Controllers\RekeningController;
 use App\Http\Controllers\SpbController;
 use App\Http\Controllers\SpjController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\BudgetController;
-use App\Http\Controllers\RekeningController;
-use App\Http\Controllers\PembelianController;
-use App\Http\Controllers\LaporanPembelianController;
-use App\Http\Controllers\BebanBelanjaController;
-use App\Http\Controllers\KategoriBebanController;
 use App\Http\Controllers\SptMasaController;
-use App\Http\Controllers\NotifikasiController;
-use App\Http\Controllers\KategoriInvoiceController;
-use App\Http\Controllers\InvoiceTelkomselController;
-
-use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\TokenController;
+use App\Http\Controllers\UserController;
 use App\Models\Barang;
 use App\Models\KategoriBarang;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -58,7 +55,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/toggle-invoice-signer/{id}', [UserController::class, 'toggleInvoiceSigner'])->name('user.toggle_invoice_signer');
             Route::get('/edit-user/{id}', [UserController::class, 'edit'])->name('user.edit');
             Route::put('/update-user/{id}', [UserController::class, 'update'])->name('user.update');
-            
+
             // ROUTE BUDGET
             Route::get('/tambah-budget', [BudgetController::class, 'tambah'])->name('budget.add');
             Route::get('/daftar-budget', [BudgetController::class, 'index'])->name('budget.list');
@@ -66,7 +63,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/edit-budget/{id}', [BudgetController::class, 'edit'])->name('budget.edit');
             Route::put('/update-budget/{id}', [BudgetController::class, 'update'])->name('budget.update');
             Route::delete('/delete-budget/{id}', [BudgetController::class, 'delete'])->name('budget.delete');
-            
+
             // ROUTE REKENING BANK (KHUSUS PEMILIK)
             Route::get('/daftar-rekening', [RekeningController::class, 'index'])->name('rekening.index');
             Route::get('/tambah-rekening', [RekeningController::class, 'create'])->name('rekening.create');
@@ -77,7 +74,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/status-rekening/{id}', [RekeningController::class, 'toggleStatus'])->name('rekening.status');
 
         });
-        
+
         // ====================================================================
         // ROUTE ADMIN
         // ====================================================================
@@ -183,6 +180,9 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/spt-masa/tarik-data-transaksi', [SptMasaController::class, 'tarikDataTransaksiAjax'])->name('spt-masa.tarik-data');
             Route::get('/spt-masa/{id}/dokumen', [SptMasaController::class, 'dokumen'])->name('spt-masa.dokumen');
             Route::post('/spt-masa', [SptMasaController::class, 'store'])->name('spt-masa.store');
+            Route::post('/spt-masa/bulk-update', [SptMasaController::class, 'bulkUpdate'])->name('spt-masa.bulk-update');
+            Route::post('/spt-masa/bulk-delete', [SptMasaController::class, 'bulkDelete'])->name('spt-masa.bulk-delete');
+            Route::post('/spt-masa/bulk-unlock', [SptMasaController::class, 'bulkUnlock'])->middleware('role:Pemilik')->name('spt-masa.bulk-unlock');
             Route::put('/spt-masa/{id}', [SptMasaController::class, 'update'])->name('spt-masa.update');
             Route::post('/spt-masa/{id}/bayar', [SptMasaController::class, 'bayar'])->name('spt-masa.bayar');
             Route::delete('/spt-masa/{id}', [SptMasaController::class, 'destroy'])->name('spt-masa.destroy');
@@ -220,8 +220,6 @@ Route::group(['middleware' => ['auth']], function () {
             Route::delete('invoice/deleteBarang/{id}', [BarangController::class, 'destroy']);
             Route::get('/edit-stok/{id}', [BarangController::class, 'edit']);
             Route::put('/update-stok/{id}', [BarangController::class, 'update']);
-                                    
-            
 
             // ROUTE DAFTAR CUSTOMER
             Route::get('/daftar-pelanggan', [CustomerController::class, 'index'])->name('daftar.pelanggan');
@@ -254,7 +252,6 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/laporan-custom/export-month', [LaporanCustomController::class, 'exportByMonth'])->name('laporan.custom.export_month');
             Route::post('/laporan-custom/export-year', [LaporanCustomController::class, 'exportByYear'])->name('laporan.custom.export_year');
 
-
             // ROUTE TOKABE DASHBOARD
             Route::get('/welcomeTKB', [HomeTKBController::class, 'index']);
             Route::get('/dashboard-tkb/barang-chart-data', [HomeTKBController::class, 'getBarangDataAjax'])->name('dashboard.barang.chart.data');
@@ -267,22 +264,24 @@ Route::group(['middleware' => ['auth']], function () {
         // ====================================================================
         Route::get('/profile', [UserController::class, 'profiles'])->name('auth.profile');
         Route::put('/profile/update/{id}', [UserController::class, 'updateProfile'])->name('user.profile.update');
-        
+
         Route::get('invoice/get-barang-data/{kategoriId}', [BarangController::class, 'dataBarang']);
         Route::get('invoice/get-potensi-profit/{kategoriId}', [BarangController::class, 'potensiProfit']);
-    
+
     });
-    
+
     Route::post('/token-notif', TokenController::class)->name('token');
 });
 
 // ROUTE JSON
 Route::get('/jenis-barang', function () {
     $jenis = Barang::all();
+
     return response()->json($jenis);
 });
 Route::get('/kategori-barang', function () {
     $jenis = KategoriBarang::all();
+
     return response()->json($jenis);
 });
 
@@ -298,7 +297,7 @@ Route::get('/view/download/invoiceTKB/{id}/pdf', [PenjualanTokabeController::cla
 Route::get('/invoice-tkb/public-download/{id}', [PenjualanTokabeController::class, 'publicDownloadTokabe'])
     ->name('invoice_tkb.public_download')
     ->middleware('signed');
- 
+
 // TEST ROUTE
 Route::get('/test', function () {
     return view('pages.laporan.pdf');
@@ -310,5 +309,6 @@ Route::get('/clear-cache', function () {
     \Illuminate\Support\Facades\Artisan::call('route:clear');
     \Illuminate\Support\Facades\Artisan::call('config:clear');
     \Illuminate\Support\Facades\Artisan::call('cache:clear');
-    return response('<h3>Semua Cache Hostinger Berhasil Dibersihkan!</h3><p>Silakan kembali ke <a href="' . url('/welcomeTKB') . '">Dashboard Tokabe</a>.</p>');
+
+    return response('<h3>Semua Cache Hostinger Berhasil Dibersihkan!</h3><p>Silakan kembali ke <a href="'.url('/welcomeTKB').'">Dashboard Tokabe</a>.</p>');
 })->middleware('auth');
