@@ -687,8 +687,9 @@
             padding-left: var(--pad-x, 8.5mm);
             padding-right: var(--pad-x, 8.5mm);
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
+            text-align: center;
             gap: 10px;
             font-size: var(--fs-footer, 9.2px);
             color: #5C4D43;
@@ -1018,10 +1019,10 @@
                             <div class="hdr-tagline">
                                 Advertising Agency Solutions &bull; Videotron (DOOH) &bull; Billboard (OOH) &bull; Event &amp; Brand Activation
                             </div>
-                            <div class="hdr-tagline"> 
-                                <span>+62 811-5239-999</span>
-                                <br>
-                                <span>Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132</span>
+                            <div class="hdr-tagline">
+                                +62 811-5239-999<br>
+                                Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132<br>
+                                totalkaryaberkah@gmail.com | info@tokabe.id
                             </div>
 
                         </div>
@@ -1216,9 +1217,6 @@
 
                 {{-- FOOTER BAR --}}
                 <div class="inv-footer">
-                    <div>
-                          info@tokabe.id 
-                    </div>
                     <div>
                         PT. Total Karya Berkah &mdash; Member of KADIN INDONESIA
                     </div>

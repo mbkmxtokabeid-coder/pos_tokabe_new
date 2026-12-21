@@ -258,13 +258,14 @@ class SpjController extends Controller
     public function cetak($id)
     {
         Carbon::setLocale('id');
-        $current_date=Carbon::now()->format('d-m-Y'); 
+        $current_date = Carbon::now()->format('d-m-Y');
+        $currentDateIndo = Carbon::now()->isoFormat('DD MMMM YYYY');
         $spj = Spj::findOrFail($id);
-        $spj->tanggal_tugas = Carbon::parse($spj->tanggal_tugas)->format('d-m-y');
-        $spj->waktu_berangkat = Carbon::parse($spj->waktu_berangkat)->format('H:i');
-        $spj->jam_kembali = Carbon::parse($spj->jam_kembali)->format('H:i');
-        $spj->biaya_bahan_bakar = number_format($spj->biaya_bahan_bakar, 0, ',', '.');
-        return view('pages.SPJ.cetak-spj', compact('spj','current_date'));
+        $spj->tanggal_tugas = $spj->tanggal_tugas ? Carbon::parse($spj->tanggal_tugas)->format('d-m-y') : '-';
+        $spj->waktu_berangkat = $spj->waktu_berangkat ? Carbon::parse($spj->waktu_berangkat)->format('H:i') : '-';
+        $spj->jam_kembali = $spj->jam_kembali ? Carbon::parse($spj->jam_kembali)->format('H:i') : '-';
+        $spj->biaya_bahan_bakar = number_format((float) ($spj->biaya_bahan_bakar ?? 0), 0, ',', '.');
+        return view('pages.SPJ.cetak-spj', compact('spj', 'current_date', 'currentDateIndo'));
     }
 
     public function lihat($id)

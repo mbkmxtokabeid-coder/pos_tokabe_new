@@ -25,6 +25,12 @@ class InvoiceTelkomselController extends Controller
 
     public const DEFAULT_NPWP = '40.705.203.4-124.000';
 
+    public const DEFAULT_PAY_TO_NAME = 'PT. Total Karya Berkah';
+
+    public const DEFAULT_PAY_TO_ADDRESS = "Jl Setia Budi Komplek Setia Budi Point No D-10 Kelurahan Tanjungsari, Kec. Medan Selayang\n20132";
+
+    public const DEFAULT_PAY_TO_EMAIL = 'totalkaryaberkah@gmail.com';
+
     public function index(Request $request)
     {
         $query = PenjualanTokabe::with(['user', 'penjualanBarang'])
@@ -84,10 +90,14 @@ class InvoiceTelkomselController extends Controller
         $defaultBillTo = self::DEFAULT_BILL_TO;
         $defaultAddress = self::DEFAULT_BILL_TO_ADDRESS;
         $defaultNpwp = self::DEFAULT_NPWP;
+        $defaultPayToName = self::DEFAULT_PAY_TO_NAME;
+        $defaultPayToAddress = self::DEFAULT_PAY_TO_ADDRESS;
+        $defaultPayToEmail = self::DEFAULT_PAY_TO_EMAIL;
 
         return view('pages.invoices.telkomsel.addInvoiceTelkomsel', compact(
             'no_invoice', 'hariIni', 'formatJam', 'admins', 'rekenings', 'defaultRekeningId',
-            'orders', 'items', 'defaultBillTo', 'defaultAddress', 'defaultNpwp'
+            'orders', 'items', 'defaultBillTo', 'defaultAddress', 'defaultNpwp',
+            'defaultPayToName', 'defaultPayToAddress', 'defaultPayToEmail'
         ));
     }
 
@@ -100,6 +110,9 @@ class InvoiceTelkomselController extends Controller
             'npwp' => 'required|string|max:50',
             'reference_buyer' => 'nullable|string|max:191',
             'bill_to_address' => 'nullable|string|max:1000',
+            'pay_to_name' => 'nullable|string|max:255',
+            'pay_to_address' => 'nullable|string|max:1000',
+            'pay_to_email' => 'nullable|string|max:191',
             'tlp' => 'nullable|string|max:50',
             'adm' => 'required|integer|exists:users,id',
             'tgl_jual' => 'required|date',
@@ -206,6 +219,9 @@ class InvoiceTelkomselController extends Controller
                 'no_bast' => trim($request->no_bast),
                 'reference_buyer' => trim((string) $request->input('reference_buyer', '')),
                 'bill_to_address' => trim((string) $request->input('bill_to_address', self::DEFAULT_BILL_TO_ADDRESS)),
+                'pay_to_name' => trim((string) ($request->input('pay_to_name') ?: self::DEFAULT_PAY_TO_NAME)),
+                'pay_to_address' => trim((string) ($request->input('pay_to_address') ?: self::DEFAULT_PAY_TO_ADDRESS)),
+                'pay_to_email' => trim((string) ($request->input('pay_to_email') ?? '')),
                 'admin' => $request->adm,
                 'order_by' => $request->input('order') ?: 'Langsung',
                 'nama_sales' => $request->input('sales') ?: '-',
@@ -288,9 +304,14 @@ class InvoiceTelkomselController extends Controller
         $isLocked = ! $isUnlocked && ! $isOwner;
         $latestApprovalRequest = $inv->latestApprovalRequest;
 
+        $defaultPayToName = self::DEFAULT_PAY_TO_NAME;
+        $defaultPayToAddress = self::DEFAULT_PAY_TO_ADDRESS;
+        $defaultPayToEmail = self::DEFAULT_PAY_TO_EMAIL;
+
         return view('pages.invoices.telkomsel.editInvoiceTelkomsel', compact(
             'inv', 'admins', 'rekenings', 'orders', 'items', 'tglJual', 'jamJual', 'tglSelesai',
-            'isOwner', 'isAdmin', 'isUnlocked', 'isLocked', 'latestApprovalRequest'
+            'isOwner', 'isAdmin', 'isUnlocked', 'isLocked', 'latestApprovalRequest',
+            'defaultPayToName', 'defaultPayToAddress', 'defaultPayToEmail'
         ));
     }
 
@@ -312,6 +333,9 @@ class InvoiceTelkomselController extends Controller
             'no_faktur_pajak' => 'nullable|string|max:100',
             'reference_buyer' => 'nullable|string|max:191',
             'bill_to_address' => 'nullable|string|max:1000',
+            'pay_to_name' => 'nullable|string|max:255',
+            'pay_to_address' => 'nullable|string|max:1000',
+            'pay_to_email' => 'nullable|string|max:191',
             'tlp' => 'nullable|string|max:50',
             'adm' => 'required|integer|exists:users,id',
             'tgl_jual' => 'required|date',
@@ -398,6 +422,9 @@ class InvoiceTelkomselController extends Controller
                 'no_bast' => trim($request->no_bast),
                 'reference_buyer' => trim((string) $request->input('reference_buyer', '')),
                 'bill_to_address' => trim((string) $request->input('bill_to_address', '')),
+                'pay_to_name' => trim((string) ($request->input('pay_to_name') ?: self::DEFAULT_PAY_TO_NAME)),
+                'pay_to_address' => trim((string) ($request->input('pay_to_address') ?: self::DEFAULT_PAY_TO_ADDRESS)),
+                'pay_to_email' => trim((string) ($request->input('pay_to_email') ?? '')),
                 'admin' => $request->adm,
                 'order_by' => $request->input('order') ?: $penjualan->order_by,
                 'nama_sales' => $request->input('sales') ?: '-',
@@ -497,7 +524,10 @@ class InvoiceTelkomselController extends Controller
                 'isHtml5ParserEnabled' => true,
                 'isRemoteEnabled' => false,
                 'dpi' => 96,
-                'defaultFont' => 'DejaVu Sans',
+                'defaultFont' => 'Plus Jakarta Sans',
+                'fontDir' => storage_path('fonts'),
+                'fontCache' => storage_path('fonts'),
+                'chroot' => [public_path(), storage_path('fonts')],
             ]);
 
         $safeNo = preg_replace('/[^A-Za-z0-9\-_]/', '_', $data['penjualan']->nomor_invoice ?? 'Telkomsel_'.$id);
@@ -569,6 +599,9 @@ class InvoiceTelkomselController extends Controller
             'rekBank' => $rek['bank'],
             'rekAn' => $rek['atas_nama'],
             'rekNo' => $rek['nomor'],
+            'payToName' => trim((string) ($penjualan->pay_to_name ?: self::DEFAULT_PAY_TO_NAME)),
+            'payToAddress' => trim((string) ($penjualan->pay_to_address ?: self::DEFAULT_PAY_TO_ADDRESS)),
+            'payToEmail' => $penjualan->pay_to_email !== null ? trim((string) $penjualan->pay_to_email) : self::DEFAULT_PAY_TO_EMAIL,
             'grossAmount' => $grossAmount,
             'ppnPct' => $ppnPct,
             'vatAmount' => $vatAmount,

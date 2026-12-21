@@ -1,164 +1,673 @@
-
-<html>
+<!doctype html>
+<html lang="id">
 <head>
-    <title>Cetak SPB Tokabe - {{$spb->customer ?? 'Tokabe'}}</title>
-    <!-- App favicon -->
-    <link rel="shortcut icon" href="{{asset('favicon.ico')}}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{asset('images/favicon-32x32.png')}}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{asset('images/favicon-16x16.png')}}">
-    <link rel="icon" type="image/png" href="{{asset('images/LogoTKB.png')}}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{asset('images/apple-touch-icon.png')}}">
-    <link href="style.css" type="text/css" rel="stylesheet" />
+    <meta charset="utf-8" />
+    <title>Cetak SPB Tokabe - {{ $spb->customer ?? 'Tokabe' }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/LogoTKB.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
+
+    <style>
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-Regular.ttf') }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-Medium.ttf') }}') format('truetype');
+            font-weight: 500;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-SemiBold.ttf') }}') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-Bold.ttf') }}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-ExtraBold.ttf') }}') format('truetype');
+            font-weight: 800;
+            font-style: normal;
+        }
+    </style>
+
+    <style id="dynamic-page-style">
+        @page {
+            size: 210mm 297mm;
+            margin: 8mm 0 0 0;
+        }
+        @page :first {
+            margin: 0;
+        }
+    </style>
+
+    <style>
+        :root {
+            --tkb-dark: #2A160E;
+            --tkb-gold: #C58B3B;
+            --tkb-gold-light: #D4A359;
+            --tkb-cream: #FDFBF7;
+            --tkb-footer-bg: #FBF7F0;
+            --tkb-border: #E8DFD3;
+            --tkb-text: #2C1810;
+            --tkb-muted: #6E5D52;
+            --sheet-w: 210mm;
+            --sheet-h: 297mm;
+            --print-w: 210mm;
+            --print-h: 297mm;
+        }
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #EAE5DF;
+            color: var(--tkb-text);
+            min-height: 100vh;
+        }
+
+        /* TOOLBAR */
+        .toolbar-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: linear-gradient(135deg, #21110A 0%, #331B11 100%);
+            border-bottom: 3px solid var(--tkb-gold);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+            padding: 10px 16px;
+        }
+        .toolbar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .toolbar-brand { display: flex; align-items: center; gap: 10px; color: #FFF; }
+        .toolbar-brand img { width: 30px; height: 30px; border-radius: 50%; }
+        .toolbar-brand-title { font-weight: 800; font-size: 13.5px; display: block; color: #FFF; }
+        .toolbar-brand-sub { font-size: 11px; color: var(--tkb-gold-light); display: block; }
+        .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .control-group {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(212, 163, 89, 0.35);
+            border-radius: 8px;
+            padding: 3px;
+            gap: 2px;
+        }
+        .control-label { font-size: 11px; font-weight: 700; color: #D4C5B9; padding: 0 8px 0 6px; text-transform: uppercase; }
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: #E8DFD3;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .seg-btn.active { background: var(--tkb-gold); color: #1F1009; font-weight: 700; }
+        .toolbar-actions { display: flex; align-items: center; gap: 8px; }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn-print { background: linear-gradient(135deg, #D49A45 0%, #B87B28 100%); color: #1E0F08; }
+
+        /* PREVIEW STAGE */
+        .preview-stage {
+            width: 100%;
+            padding: 20px 10px 36px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: hidden;
+        }
+        .preview-scaler { transform-origin: top center; }
+
+        /* SHEET */
+        .spb-sheet {
+            position: relative;
+            width: var(--sheet-w);
+            min-height: var(--sheet-h);
+            background: #FFFFFF;
+            box-shadow: 0 10px 36px rgba(34, 18, 11, 0.18);
+            border-radius: 2px;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            font-size: var(--fs-body, 11px);
+            line-height: 1.45;
+            color: var(--tkb-text);
+        }
+        .sheet-content { position: relative; z-index: 1; flex: 1 1 auto; display: flex; flex-direction: column; }
+        .sheet-body { padding: 0 var(--pad-x, 12mm) var(--pad-bot, 10mm); }
+
+        /* HEADER BANNER (SERAGAM DENGAN INVOICE UMUM, TELKOMSEL & SPJ) */
+        .inv-header {
+            background: linear-gradient(125deg, #23110A 0%, #341B11 52%, #24120B 100%);
+            border-bottom: var(--header-accent, 4px) solid var(--tkb-gold);
+            padding: var(--header-pad, 18px 22px);
+            padding-left: var(--pad-x, 12mm);
+            padding-right: var(--pad-x, 12mm);
+            color: #FFFFFF;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .hdr-left { flex: 1 1 60%; }
+        .hdr-brand { display: flex; align-items: center; gap: var(--logo-gap, 10px); margin-bottom: var(--brand-mb, 6px); }
+        .hdr-logo { width: var(--logo-size, 36px); height: var(--logo-size, 36px); border-radius: 50%; }
+        .hdr-brand-name { font-size: var(--fs-brand, 18px); font-weight: 800; letter-spacing: 0.8px; color: #FFFFFF; }
+        .hdr-company { font-size: var(--fs-company, 10.5px); font-weight: 700; color: var(--tkb-gold-light); letter-spacing: 0.7px; text-transform: uppercase; }
+        .hdr-tagline { font-size: var(--fs-tagline, 9.2px); color: #C7B9AC; margin-top: 3px; line-height: 1.38; }
+        .hdr-right { flex: 0 0 auto; text-align: right; }
+        .hdr-title { margin: 0; font-size: var(--fs-title, 22px); font-weight: 800; letter-spacing: 1.4px; color: #FFFFFF; line-height: 1.1; }
+        .hdr-sub-title { font-size: var(--fs-subtitle, 9.5px); font-weight: 600; color: var(--tkb-gold-light); letter-spacing: 0.6px; margin-top: 2px; text-transform: uppercase; }
+        .hdr-no-box {
+            display: inline-block;
+            margin-top: var(--pill-mt, 7px);
+            padding: var(--pill-pad, 4px 11px);
+            border: 1px solid rgba(212, 163, 89, 0.55);
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            font-size: var(--fs-invno, 10.5px);
+            font-weight: 700;
+            color: #F5E6CC;
+        }
+
+        /* INFO RECIPIENT CARD */
+        .info-card {
+            margin-top: var(--sec-gap, 16px);
+            background: var(--tkb-cream);
+            border: 1px solid var(--tkb-border);
+            border-radius: 8px;
+            padding: var(--card-pad, 12px 15px);
+        }
+        .card-kicker {
+            font-size: var(--fs-label, 9px);
+            font-weight: 700;
+            color: #B8863B;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding-bottom: 5px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #EAE0D5;
+        }
+        .meta-table { width: 100%; border-collapse: collapse; }
+        .meta-table td {
+            padding: 2.5px 0;
+            font-size: var(--fs-body, 11px);
+            vertical-align: top;
+        }
+        .meta-table td.m-lbl { width: 110px; font-weight: 700; color: #5C4D43; white-space: nowrap; }
+        .meta-table td.m-sep { width: 14px; text-align: center; font-weight: 700; color: #8C7A6E; }
+        .meta-table td.m-val { font-weight: 600; color: var(--tkb-text); }
+
+        /* ITEMS TABLE */
+        .items-box {
+            margin-top: var(--sec-gap, 16px);
+            border: 1px solid var(--tkb-border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+        .items-table { width: 100%; border-collapse: collapse; }
+        .items-table thead tr { background: var(--tkb-dark); border-bottom: 2.5px solid var(--tkb-gold); }
+        .items-table th {
+            color: #F5EFE6;
+            font-size: var(--fs-label, 9px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            padding: var(--th-pad, 9px 12px);
+            text-align: left;
+        }
+        .items-table td {
+            padding: var(--td-pad, 9px 12px);
+            font-size: var(--fs-table, 10.8px);
+            color: var(--tkb-text);
+            border-bottom: 1px solid #F1EAE0;
+            vertical-align: top;
+        }
+        .items-table tbody tr:last-child td { border-bottom: none; }
+        .t-center { text-align: center !important; }
+
+        .spb-note {
+            margin-top: var(--sec-gap-sm, 12px);
+            font-size: var(--fs-small, 10px);
+            font-style: italic;
+            color: var(--tkb-muted);
+        }
+
+        /* SIGNATURES */
+        .sig-section {
+            margin-top: var(--sig-mt, 28px);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .sig-box {
+            width: var(--sig-w, 200px);
+            text-align: center;
+        }
+        .sig-date {
+            font-size: var(--fs-small, 10px);
+            color: var(--tkb-muted);
+            margin-bottom: 2px;
+        }
+        .sig-role {
+            font-size: var(--fs-small, 10px);
+            font-weight: 700;
+            color: var(--tkb-text);
+        }
+        .sig-space {
+            height: var(--sig-h, 54px);
+        }
+        .sig-name {
+            border-top: 1.2px solid var(--tkb-text);
+            padding-top: 5px;
+            font-size: var(--fs-body, 11px);
+            font-weight: 800;
+            color: var(--tkb-text);
+        }
+        .sig-company {
+            font-size: var(--fs-small, 9.2px);
+            color: var(--tkb-muted);
+            margin-top: 2px;
+        }
+
+        /* FOOTER BAR (TENGAH, TANPA info@tokabe.id) */
+        .inv-footer {
+            margin-top: auto;
+            background: var(--tkb-footer-bg);
+            border-top: 2px solid var(--tkb-gold);
+            padding: var(--footer-pad, 9px 16px);
+            padding-left: var(--pad-x, 12mm);
+            padding-right: var(--pad-x, 12mm);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            font-size: var(--fs-footer, 9.2px);
+            color: #5C4D43;
+        }
+
+        /* 6 PRESETS */
+        .spb-sheet.paper-a4.orient-portrait {
+            --sheet-w: 210mm; --sheet-h: 297mm; --pad-x: 12mm; --pad-bot: 10mm;
+            --header-pad: 18px 22px; --logo-size: 36px; --fs-brand: 18px;
+            --fs-company: 10.5px; --fs-tagline: 9.2px; --fs-title: 22px; --fs-subtitle: 9.5px;
+            --fs-invno: 10.5px; --header-accent: 4px;
+            --sec-gap: 16px; --sec-gap-sm: 12px; --card-pad: 12px 15px;
+            --fs-label: 9px; --fs-body: 11px; --fs-table: 10.8px; --fs-small: 9.8px;
+            --th-pad: 9px 12px; --td-pad: 9px 12px;
+            --sig-mt: 28px; --sig-h: 54px; --sig-w: 205px;
+            --footer-pad: 9px 16px; --fs-footer: 9.2px;
+        }
+        .spb-sheet.paper-a4.orient-landscape {
+            --sheet-w: 297mm; --sheet-h: 210mm; --pad-x: 12mm; --pad-bot: 7mm;
+            --header-pad: 13px 20px; --logo-size: 32px; --fs-brand: 17px;
+            --fs-company: 9.8px; --fs-tagline: 8.8px; --fs-title: 20px; --fs-subtitle: 8.8px;
+            --fs-invno: 10px; --header-accent: 3.5px;
+            --sec-gap: 11px; --sec-gap-sm: 8px; --card-pad: 9px 13px;
+            --fs-label: 8.5px; --fs-body: 10px; --fs-table: 10px; --fs-small: 9px;
+            --th-pad: 7px 10px; --td-pad: 7px 10px;
+            --sig-mt: 16px; --sig-h: 34px; --sig-w: 190px;
+            --footer-pad: 7px 14px; --fs-footer: 8.8px;
+        }
+        .spb-sheet.paper-a5.orient-portrait {
+            --sheet-w: 148mm; --sheet-h: 210mm; --pad-x: 8mm; --pad-bot: 6mm;
+            --header-pad: 12px 15px; --logo-size: 26px; --fs-brand: 14px;
+            --fs-company: 8.2px; --fs-tagline: 7.2px; --fs-title: 16px; --fs-subtitle: 7.5px;
+            --fs-invno: 8.5px; --header-accent: 3px;
+            --sec-gap: 10px; --sec-gap-sm: 8px; --card-pad: 8px 11px;
+            --fs-label: 7.5px; --fs-body: 8.6px; --fs-table: 8.5px; --fs-small: 7.8px;
+            --th-pad: 6px 8px; --td-pad: 6px 8px;
+            --sig-mt: 18px; --sig-h: 34px; --sig-w: 150px;
+            --footer-pad: 6px 11px; --fs-footer: 7.3px;
+        }
+        .spb-sheet.paper-a5.orient-landscape {
+            --sheet-w: 210mm; --sheet-h: 148mm; --pad-x: 8mm; --pad-bot: 5mm;
+            --header-pad: 9px 14px; --logo-size: 24px; --fs-brand: 13px;
+            --fs-company: 7.8px; --fs-tagline: 6.8px; --fs-title: 14.5px; --fs-subtitle: 7px;
+            --fs-invno: 8px; --header-accent: 3px;
+            --sec-gap: 8px; --sec-gap-sm: 6px; --card-pad: 7px 10px;
+            --fs-label: 7px; --fs-body: 8px; --fs-table: 7.8px; --fs-small: 7px;
+            --th-pad: 5px 7px; --td-pad: 5px 7px;
+            --sig-mt: 12px; --sig-h: 22px; --sig-w: 145px;
+            --footer-pad: 5px 10px; --fs-footer: 7px;
+        }
+        .spb-sheet.paper-a6.orient-portrait {
+            --sheet-w: 105mm; --sheet-h: 148mm; --pad-x: 5mm; --pad-bot: 4mm;
+            --header-pad: 8px 10px; --logo-size: 18px; --logo-gap: 6px; --fs-brand: 10px;
+            --fs-company: 6px; --fs-tagline: 5.5px; --fs-title: 11.5px; --fs-subtitle: 5.8px;
+            --fs-invno: 6.5px; --header-accent: 2.5px;
+            --pill-mt: 4px; --pill-pad: 2.5px 7px;
+            --sec-gap: 7px; --sec-gap-sm: 5px; --card-pad: 6px 8px;
+            --fs-label: 5.8px; --fs-body: 6.4px; --fs-table: 6.4px; --fs-small: 5.8px;
+            --th-pad: 4px 6px; --td-pad: 4px 6px;
+            --sig-mt: 12px; --sig-h: 20px; --sig-w: 110px;
+            --footer-pad: 4.5px 7px; --fs-footer: 5.4px;
+        }
+        .spb-sheet.paper-a6.orient-landscape {
+            --sheet-w: 148mm; --sheet-h: 105mm; --pad-x: 5mm; --pad-bot: 3mm;
+            --header-pad: 6px 10px; --logo-size: 16px; --logo-gap: 6px; --fs-brand: 9.2px;
+            --fs-company: 5.6px; --fs-tagline: 5px; --fs-title: 10px; --fs-subtitle: 5.2px;
+            --fs-invno: 6px; --header-accent: 2px;
+            --pill-mt: 3px; --pill-pad: 2px 6px;
+            --sec-gap: 5px; --sec-gap-sm: 4px; --card-pad: 5px 7px;
+            --fs-label: 5.5px; --fs-body: 5.8px; --fs-table: 5.6px; --fs-small: 5.2px;
+            --th-pad: 3px 5px; --td-pad: 3px 5px;
+            --sig-mt: 8px; --sig-h: 14px; --sig-w: 105px;
+            --footer-pad: 3.5px 7px; --fs-footer: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .toolbar-inner { flex-direction: column; align-items: stretch; gap: 8px; }
+            .control-label { display: none; }
+            .control-group { flex: 1 1 auto; justify-content: center; }
+            .seg-btn { flex: 1 1 auto; text-align: center; }
+        }
+
+        @media print {
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #FFFFFF !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            .no-print { display: none !important; }
+            .preview-stage, .preview-scaler {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                transform: none !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+            .spb-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                min-height: calc(var(--print-h, 297mm) - 2mm) !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .inv-header, .info-card, .items-table tbody tr, .sig-section, .inv-footer {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .items-box { overflow: visible !important; }
+            .items-table thead { display: table-header-group !important; }
+        }
+    </style>
 </head>
-<style>
-body{
-  font-family: Bookman Old Style, sans-serif;
-  letter-spacing: 1px;
-  color: #000000;
-  font-size:12px;
-
-}
-/* Create two equal columns that floats next to each other */
-.column {
-  float: left;
-
-  width: 50%;
-
-}
-
-/* Clear floats after the columns */
-.row:after {
-  content: "";
-  display: table;
-  clear: both;
-}
-.tess { font-size:26px; line-height:-20px;}
-.noborders td {
-        border:0;
-
-    }
-
-.no td {
-        border:0;
-        border-top: 0;
-
-    }
-
-    .tp td {
-
-      border:0;
-         border-top: 1px solid black;}
-
- .ts th {
-  font-family: Bookman Old Style;
-  letter-spacing: 1px;
-
- }
-</style>
-
 <body>
+    <div class="toolbar-wrap no-print">
+        <div class="toolbar-inner">
+            <div class="toolbar-brand">
+                <img src="{{ asset('images/LogoTKB.png') }}" alt="Logo TKB">
+                <div>
+                    <span class="toolbar-brand-title">TOKABE.ID &bull; Cetak SPB</span>
+                    <span class="toolbar-brand-sub" id="format-indicator">Format: A4 &bull; Portrait</span>
+                </div>
+            </div>
+            <div class="toolbar-controls">
+                <div class="control-group">
+                    <span class="control-label">Kertas</span>
+                    <button type="button" class="seg-btn active" data-paper="a4">A4</button>
+                    <button type="button" class="seg-btn" data-paper="a5">A5</button>
+                    <button type="button" class="seg-btn" data-paper="a6">A6</button>
+                </div>
+                <div class="control-group">
+                    <span class="control-label">Orientasi</span>
+                    <button type="button" class="seg-btn active" data-orient="portrait">Portrait</button>
+                    <button type="button" class="seg-btn" data-orient="landscape">Landscape</button>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <button type="button" id="btn-print" class="action-btn btn-print">Cetak (Print)</button>
+            </div>
+        </div>
+    </div>
 
+    <div class="preview-stage" id="preview-stage">
+        <div class="preview-scaler" id="preview-scaler">
+            <div class="spb-sheet paper-a4 orient-portrait" id="spb-sheet">
+                <div class="sheet-content">
+                    {{-- HEADER BANNER (SERAGAM) --}}
+                    <div class="inv-header">
+                        <div class="hdr-left">
+                            <div class="hdr-brand">
+                                <img src="{{ asset('images/LogoTKB.png') }}" alt="TKB Logo" class="hdr-logo">
+                                <span class="hdr-brand-name">TOKABE.ID</span>
+                            </div>
+                            <div class="hdr-company">PT. TOTAL KARYA BERKAH</div>
+                            <div class="hdr-tagline">
+                                Advertising Agency Solutions &bull; Videotron (DOOH) &bull; Billboard (OOH) &bull; Event &amp; Brand Activation
+                            </div>
+                            <div class="hdr-tagline">
+                                +62 811-5239-999<br>
+                                Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132<br>
+                                totalkaryaberkah@gmail.com | info@tokabe.id
+                            </div>
+                        </div>
 
-<div class="row">
-  <div class="column">
-<b style="font-size: 18px;font-family: Bookman Old Style, sans-serif;
-  letter-spacing: 1px;
-  font-style: normal;
-  font-weight: 900;
-  color: #000000;">
-    Total Karya Berkah (Tokabe.id)
-    </b><br>
-  <!--color: #000000;">Total Karya Berkah</b><br>-->
-   <div style="text-align:left; font-size: 12px;">
-    JL SETIA BUDI KOMPLEK SETIA BUDI POINT NO D-10 <br> MEDAN 20132<br>
-   Wa:0817-0769-999</div><br><br>
-<b>Tanda Terima Barang</b>
-  </div>
-  <div class="column" style="text-align:right; font-size: 12px;">
-    <div style="position: absolute; left: 450px; top: 10px;">
-  Kepada :<br>
-  Alamat :<br><br><br>
-  No. Telp :
-</div>
+                        <div class="hdr-right">
+                            <h1 class="hdr-title">SPB</h1>
+                            <div class="hdr-sub-title">Tanda Terima Barang</div>
+                            @if(!empty($spb->nomor_spb))
+                                <div class="hdr-no-box">NO. {{ $spb->nomor_spb }}</div>
+                            @endif
+                        </div>
+                    </div>
 
-<div class="column" style="text-align: left; position: absolute; left: 560px; top: 10px;">
-  <b style="font-size: 12px">{{$spb->customer}}</b><br>
-  <b>{{$spb->perusahaan}}</b><br>
-  <b>{{$spb->nomor_telepon}}</b>
-</div>
+                    <div class="sheet-body">
+                        {{-- PENERIMA --}}
+                        <div class="info-card">
+                            <div class="card-kicker">KEPADA YTH.</div>
+                            <table class="meta-table">
+                                <tr>
+                                    <td class="m-lbl">Kepada</td>
+                                    <td class="m-sep">:</td>
+                                    <td class="m-val">
+                                        {{ $spb->customer }}
+                                        @if(!empty($spb->perusahaan) && $spb->perusahaan !== '-')
+                                            &mdash; {{ $spb->perusahaan }}
+                                        @endif
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="m-lbl">Alamat</td>
+                                    <td class="m-sep">:</td>
+                                    <td class="m-val">{!! nl2br(e($spb->alamat ?: '-')) !!}</td>
+                                </tr>
+                                <tr>
+                                    <td class="m-lbl">No. Telp</td>
+                                    <td class="m-sep">:</td>
+                                    <td class="m-val">{{ $spb->nomor_telepon ?: '-' }}</td>
+                                </tr>
+                            </table>
+                        </div>
 
-<div style="position: absolute; left: 560px; top: 40px; display: block;">
-  <b>{{$spb->alamat}}</b>
-</div>
-</div>
+                        {{-- TABEL BARANG --}}
+                        <div class="items-box">
+                            <table class="items-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 7%;" class="t-center">NO</th>
+                                        <th style="width: 48%;">DESKRIPSI</th>
+                                        <th style="width: 17%;" class="t-center">QTY</th>
+                                        <th style="width: 28%;" class="t-center">KETERANGAN</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($brg_spb as $index => $brg)
+                                        @foreach ($barangs[$index] as $item)
+                                            @php $nomor = $index + 1; @endphp
+                                            <tr>
+                                                <td class="t-center">{{ $nomor }}</td>
+                                                <td>{{ $item->nama_kategori }} {{ $brg->deskripsi }}</td>
+                                                <td class="t-center">{{ $brg->qty }} {{ $brg->satuan }}</td>
+                                                <td class="t-center">{{ $brg->keterangan }}</td>
+                                            </tr>
+                                        @endforeach
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
 
-    <table width="100%" style=" border-collapse:collapse; font-size: 12px; border-bottom: 1px solid black;">
-        <tr class="ts" style="border-bottom: 1px solid black;">
-            <th rowspan="1">No</th>
-            <th>Deskripsi</th>
-            <th>Qty</th>
-            <th>Keterangan</th>
+                        <div class="spb-note">
+                            Dokumen-dokumen / barang-barang tersebut telah diterima dengan baik.
+                        </div>
 
-        </tr>
-        @foreach ($brg_spb as $index => $brg)
-          @foreach ($barangs[$index] as $item)
-          @php
-              $nomor = $index + 1;
-          @endphp
-        <tr id="rowHover" class="noborders">
-            <td width="1%" align="center">{{$nomor}}</td>
-            <td width="25%" style="padding-left: 10px;">{{$item->nama_kategori}} {{$brg->deskripsi}}</td>
-            <td width="5%" id="column_padding" align="center">{{$brg->qty}} {{$brg->satuan}}</td>
-            <td width="10%" id="column_padding" align="center">{{$brg->keterangan}}</td>
-        </tr>
-        @endforeach
-        @endforeach
+                        {{-- TANDA TANGAN --}}
+                        <div class="sig-section">
+                            <div class="sig-box">
+                                <div class="sig-date">&nbsp;</div>
+                                <div class="sig-role">Diterima Oleh</div>
+                                <div class="sig-space"></div>
+                                <div class="sig-name">( ...................................... )</div>
+                                <div class="sig-company">Tanda Tangan &amp; Nama Lengkap</div>
+                            </div>
 
-             </table><br>
-             <div style="position: absolute; font-size: 10px">
-Dokumen-dokumen / barang-barang tersebut telah diterima dengan baik.</div>
+                            <div class="sig-box">
+                                <div class="sig-date">Medan, {{ $formatTanggal }}</div>
+                                <div class="sig-role">Hormat Kami</div>
+                                <div class="sig-space"></div>
+                                @if(!empty($spb->nama_penandatangan))
+                                    <div class="sig-name">{{ $spb->nama_penandatangan }}</div>
+                                @elseif($spb->nama_spb == 1)
+                                    <div class="sig-name">{{ auth()->user()->nama ?? 'Admin' }}</div>
+                                @else
+                                    <div class="sig-name">Oky Irawan</div>
+                                @endif
+                                <div class="sig-company">PT. Total Karya Berkah</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-@if($spb->nama_spb == 1)
-<div style="position: absolute; width: width: 240mm; left: 0; right: 0; margin-left: auto; margin-right: auto; bottom:5px; font-size: 10px"><center>kunjungi website Kami, ikhtiarberkah.com | Ikhtiar Berkah, member of KADIN SUMUT</center></div>
-@else
-<div style="position: absolute; width: width: 240mm; left: 0; right: 0; margin-left: auto; margin-right: auto; bottom:5px; font-size: 10px"><center>kunjungi website Kami, tokabe.id | Total Karya Berkah, member of KADIN INDONESIA </center></div>
-@endif
-
-<div class="row">
-    <div class="column" style="text-align: center; font-size: 12px">
-        <div style="position: absolute; left: 100px;bottom: 10px;">
-    <h4>diterima oleh</h4>
-    <p><br><br></p>
-   <h4>( .......................... )</h4>
-
-  </div></div>
-  <div style="position: absolute; left: 85px;bottom: 5px;">
-  <h5 style="font-size: 8px"> Tanda Tangan & Nama Lengkap</h5>
-</div>
-
-  <div class="column" style="text-align: center; font-size: 12px">
-         <div style="position: absolute; right:100px;bottom: 10px;">
-
-    <h4>Medan, {{$formatTanggal}}</h4>
-    <p><br><br></p>
-    @if(!empty($spb->nama_penandatangan))
-    <h4 style="text-decoration: underline; text-decoration-style: dashed">( {{$spb->nama_penandatangan}} )</h4>
-    @elseif($spb->nama_spb == 1)
-   <h4 style="text-decoration: underline; text-decoration-style: dashed">( {{auth()->user()->nama ?? 'Admin'}} )</h4>
-   @else
-   <h4 style="text-decoration: underline; text-decoration-style: dashed">( Oky Irawan )</h4>
-   @endif
-
-  </div>
-</div></div>
-
-
+                {{-- FOOTER BAR (TENGAH) --}}
+                <div class="inv-footer">
+                    <div>PT. Total Karya Berkah &mdash; Member of KADIN INDONESIA</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
-        window.load = print_d();
-        function print_d(){
-            window.print();
-        }
+        (function () {
+            const sheet = document.getElementById('spb-sheet');
+            const scaler = document.getElementById('preview-scaler');
+            const stage = document.getElementById('preview-stage');
+            const pageStyle = document.getElementById('dynamic-page-style');
+            const indicator = document.getElementById('format-indicator');
+            const btnPrint = document.getElementById('btn-print');
+
+            let currentPaper = 'a4';
+            let currentOrient = 'portrait';
+
+            const paperDims = {
+                a4: { w: '210mm', h: '297mm', nextTop: '8mm' },
+                a5: { w: '148mm', h: '210mm', nextTop: '6mm' },
+                a6: { w: '105mm', h: '148mm', nextTop: '4mm' },
+            };
+
+            function updateFormat() {
+                sheet.className = `spb-sheet paper-${currentPaper} orient-${currentOrient}`;
+                const dim = paperDims[currentPaper] || paperDims.a4;
+                const printW = currentOrient === 'landscape' ? dim.h : dim.w;
+                const printH = currentOrient === 'landscape' ? dim.w : dim.h;
+                document.documentElement.style.setProperty('--print-w', printW);
+                document.documentElement.style.setProperty('--print-h', printH);
+                pageStyle.textContent = `@page { size: ${printW} ${printH}; margin: ${dim.nextTop} 0 0 0; } @page :first { margin: 0; }`;
+                indicator.textContent = `Format: ${currentPaper.toUpperCase()} • ${currentOrient.charAt(0).toUpperCase() + currentOrient.slice(1)}`;
+                requestAnimationFrame(fitPreview);
+            }
+
+            function fitPreview() {
+                scaler.style.transform = 'none';
+                stage.style.height = 'auto';
+                const availW = Math.max(260, window.innerWidth - 20);
+                const rect = sheet.getBoundingClientRect();
+                if (rect.width > availW) {
+                    const scale = availW / rect.width;
+                    scaler.style.transform = `scale(${scale})`;
+                    stage.style.height = `${Math.ceil(rect.height * scale) + 40}px`;
+                }
+            }
+
+            document.querySelectorAll('[data-paper]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    currentPaper = b.dataset.paper;
+                    document.querySelectorAll('[data-paper]').forEach((x) => x.classList.toggle('active', x === b));
+                    updateFormat();
+                });
+            });
+            document.querySelectorAll('[data-orient]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    currentOrient = b.dataset.orient;
+                    document.querySelectorAll('[data-orient]').forEach((x) => x.classList.toggle('active', x === b));
+                    updateFormat();
+                });
+            });
+
+            function resetScale() { scaler.style.transform = 'none'; stage.style.height = 'auto'; }
+            btnPrint.addEventListener('click', () => {
+                resetScale();
+                requestAnimationFrame(() => setTimeout(() => window.print(), 60));
+            });
+            window.addEventListener('beforeprint', resetScale);
+            window.addEventListener('afterprint', () => requestAnimationFrame(fitPreview));
+            window.addEventListener('resize', fitPreview);
+            window.addEventListener('load', updateFormat);
+            updateFormat();
+        })();
     </script>
 </body>
 </html>

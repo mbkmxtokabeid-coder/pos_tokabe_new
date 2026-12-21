@@ -7,9 +7,38 @@
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/LogoTKB.png') }}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-Regular.ttf') }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-Medium.ttf') }}') format('truetype');
+            font-weight: 500;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-SemiBold.ttf') }}') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-Bold.ttf') }}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ asset('fonts/PlusJakartaSans-ExtraBold.ttf') }}') format('truetype');
+            font-weight: 800;
+            font-style: normal;
+        }
+    </style>
 
     @php
         $watermarkType = strtolower($type ?? 'asli');
@@ -342,8 +371,9 @@
             padding-left: var(--pad-x, 12mm);
             padding-right: var(--pad-x, 12mm);
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
+            text-align: center;
             gap: 10px;
             font-size: var(--fs-footer, 9.2px);
             color: #5C4D43;
@@ -535,8 +565,11 @@
                             </div>
                             <div class="hdr-tagline">
                                 +62 811-5239-999<br>
-                                Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132
+                                Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132<br>
+                                <span class="comp-email">totalkaryaberkah@gmail.com | info@tokabe.id</span><br>
+                                {{ $penjualan->npwp ?: '40.705.203.4-124.000' }}
                             </div>
+                            
                         </div>
 
                         <div class="hdr-right">
@@ -547,13 +580,7 @@
 
                     <div class="sheet-body">
                         {{-- COMPANY INFO CENTERED (FORMAT TELKOMSEL) --}}
-                        <div class="telk-company-center">
-                            <div class="comp-title">PT. TOTAL KARYA BERKAH</div>
-                            <div>Jl Setia Budi Komplek Setia Budi Point No D-10, Kelurahan Tanjungsari, Kec. Medan Selayang 20132</div>
-                            <div>+628115239999</div>
-                            <div><span class="comp-email">totalkaryaberkah@gmail.com</span></div>
-                            <div>{{ $penjualan->npwp ?: '40.705.203.4-124.000' }}</div>
-                        </div>
+                        
 
                         {{-- INVOICE DATE --}}
                         <div class="telk-date-row">
@@ -573,11 +600,12 @@
                             </div>
                             <div>
                                 <div class="party-heading">Pay To</div>
-                                <div class="party-name">PT. Total Karya Berkah</div>
+                                <div class="party-name">{{ $payToName ?? 'PT. Total Karya Berkah' }}</div>
                                 <div class="party-text">
-                                    Jl Setia Budi Komplek Setia Budi Point No D-10 Kelurahan Tanjungsari, Kec. Medan Selayang<br>
-                                    20132<br>
-                                    totalkaryaberkah@gmail.com
+                                    {!! nl2br(e($payToAddress ?? "Jl Setia Budi Komplek Setia Budi Point No D-10 Kelurahan Tanjungsari, Kec. Medan Selayang\n20132")) !!}
+                                    @if(!empty($payToEmail))
+                                        <br>{{ $payToEmail }}
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -696,7 +724,6 @@
 
                 {{-- FOOTER BAR (INVOICE UMUM) --}}
                 <div class="inv-footer">
-                    <div>info@tokabe.id</div>
                     <div>PT. Total Karya Berkah &mdash; Member of KADIN INDONESIA</div>
                 </div>
             </div>

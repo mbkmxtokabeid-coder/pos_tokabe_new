@@ -51,6 +51,9 @@ class PenjualanTokabe extends Model
         'no_bast',
         'reference_buyer',
         'bill_to_address',
+        'pay_to_name',
+        'pay_to_address',
+        'pay_to_email',
         'faktur_pajak_status',
     ];
 

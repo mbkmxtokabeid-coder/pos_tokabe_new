@@ -246,6 +246,24 @@
                         </div>
                     </div>
 
+                    <div class="ts-section-title">
+                        <i class="ri-bank-card-line text-success"></i> Pay To (Kustomisasi)
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="ts-label" for="pay_to_name">Nama Pay To</label>
+                            <input type="text" class="form-control" id="pay_to_name" name="pay_to_name" value="{{ old('pay_to_name', $inv->pay_to_name ?: $defaultPayToName) }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ts-label" for="pay_to_email">Email Pay To</label>
+                            <input type="text" class="form-control" id="pay_to_email" name="pay_to_email" value="{{ old('pay_to_email', $inv->pay_to_email !== null ? $inv->pay_to_email : $defaultPayToEmail) }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ts-label" for="pay_to_address">Alamat Pay To</label>
+                            <textarea class="form-control" id="pay_to_address" name="pay_to_address" rows="3">{{ old('pay_to_address', $inv->pay_to_address ?: $defaultPayToAddress) }}</textarea>
+                        </div>
+                    </div>
+
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <div class="ts-section-title mb-0 border-0 pb-0">
                             <i class="ri-list-check-2 text-success"></i> Rincian Pekerjaan / Layanan

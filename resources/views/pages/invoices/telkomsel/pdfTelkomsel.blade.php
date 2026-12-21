@@ -9,63 +9,63 @@
         $presets = [
             'a4-portrait' => [
                 'pagePadX' => '12mm', 'pagePadTop' => '8mm', 'pagePadBot' => '14mm', 'footerH' => '9.5mm',
-                'headerPad' => '18px 22px', 'logoSize' => '38px', 'brandFont' => '18px',
-                'companyFont' => '10.5px', 'taglineFont' => '9px', 'titleFont' => '24px',
+                'headerPad' => '18px 22px', 'logoSize' => '36px', 'brandFont' => '18px',
+                'companyFont' => '10.5px', 'taglineFont' => '9.2px', 'titleFont' => '23px',
                 'invNoFont' => '10.5px',
-                'secGap' => '16px', 'secGapLg' => '20px', 'secGapXl' => '24px', 'itemsMt' => '12px',
-                'partyMb' => '9px', 'compCenterFont' => '11.5px',
-                'bodyFont' => '10.5px', 'tableFont' => '10px', 'tdPad' => '5px 7px', 'blankH' => '18px',
-                'footerFont' => '9px', 'wmSize' => '98px',
+                'secGap' => '16px', 'secGapLg' => '22px', 'secGapXl' => '28px', 'itemsMt' => '14px',
+                'partyMb' => '10px', 'compCenterFont' => '12px',
+                'bodyFont' => '11px', 'tableFont' => '10.5px', 'tdPad' => '5.5px 8px', 'blankH' => '20px',
+                'footerFont' => '9.2px', 'wmSize' => '108px',
             ],
             'a4-landscape' => [
                 'pagePadX' => '12mm', 'pagePadTop' => '7mm', 'pagePadBot' => '12mm', 'footerH' => '8mm',
-                'headerPad' => '13px 20px', 'logoSize' => '32px', 'brandFont' => '16px',
-                'companyFont' => '9.5px', 'taglineFont' => '8.5px', 'titleFont' => '20px',
-                'invNoFont' => '9.5px',
-                'secGap' => '10px', 'secGapLg' => '12px', 'secGapXl' => '14px', 'itemsMt' => '9px',
-                'partyMb' => '6px', 'compCenterFont' => '10.5px',
-                'bodyFont' => '9.8px', 'tableFont' => '9.4px', 'tdPad' => '4px 6.5px', 'blankH' => '14px',
-                'footerFont' => '8.5px', 'wmSize' => '88px',
+                'headerPad' => '13px 20px', 'logoSize' => '32px', 'brandFont' => '17px',
+                'companyFont' => '9.8px', 'taglineFont' => '8.8px', 'titleFont' => '21px',
+                'invNoFont' => '10px',
+                'secGap' => '10px', 'secGapLg' => '12px', 'secGapXl' => '14px', 'itemsMt' => '10px',
+                'partyMb' => '6px', 'compCenterFont' => '11px',
+                'bodyFont' => '10px', 'tableFont' => '9.8px', 'tdPad' => '4.5px 7px', 'blankH' => '15px',
+                'footerFont' => '8.8px', 'wmSize' => '94px',
             ],
             'a5-portrait' => [
                 'pagePadX' => '8mm', 'pagePadTop' => '6mm', 'pagePadBot' => '10mm', 'footerH' => '7mm',
-                'headerPad' => '12px 15px', 'logoSize' => '26px', 'brandFont' => '13.5px',
-                'companyFont' => '8px', 'taglineFont' => '7px', 'titleFont' => '16.5px',
-                'invNoFont' => '8px',
-                'secGap' => '10px', 'secGapLg' => '12px', 'secGapXl' => '15px', 'itemsMt' => '8px',
-                'partyMb' => '6px', 'compCenterFont' => '9px',
-                'bodyFont' => '8.2px', 'tableFont' => '7.8px', 'tdPad' => '3.5px 5.5px', 'blankH' => '13px',
-                'footerFont' => '7px', 'wmSize' => '66px',
+                'headerPad' => '12px 15px', 'logoSize' => '26px', 'brandFont' => '14px',
+                'companyFont' => '8.2px', 'taglineFont' => '7.2px', 'titleFont' => '16.5px',
+                'invNoFont' => '8.5px',
+                'secGap' => '10px', 'secGapLg' => '13px', 'secGapXl' => '16px', 'itemsMt' => '9px',
+                'partyMb' => '6px', 'compCenterFont' => '9.5px',
+                'bodyFont' => '8.6px', 'tableFont' => '8.2px', 'tdPad' => '4px 6px', 'blankH' => '14px',
+                'footerFont' => '7.3px', 'wmSize' => '72px',
             ],
             'a5-landscape' => [
                 'pagePadX' => '8mm', 'pagePadTop' => '5mm', 'pagePadBot' => '9mm', 'footerH' => '6.5mm',
-                'headerPad' => '9px 14px', 'logoSize' => '23px', 'brandFont' => '12.5px',
-                'companyFont' => '7.5px', 'taglineFont' => '6.6px', 'titleFont' => '15px',
-                'invNoFont' => '7.8px',
-                'secGap' => '7px', 'secGapLg' => '8px', 'secGapXl' => '10px', 'itemsMt' => '6.5px',
-                'partyMb' => '4px', 'compCenterFont' => '8.5px',
-                'bodyFont' => '7.6px', 'tableFont' => '7.2px', 'tdPad' => '3px 5px', 'blankH' => '10px',
-                'footerFont' => '6.8px', 'wmSize' => '58px',
+                'headerPad' => '9px 14px', 'logoSize' => '24px', 'brandFont' => '13px',
+                'companyFont' => '7.8px', 'taglineFont' => '6.8px', 'titleFont' => '15px',
+                'invNoFont' => '8px',
+                'secGap' => '7px', 'secGapLg' => '8px', 'secGapXl' => '10px', 'itemsMt' => '7px',
+                'partyMb' => '4px', 'compCenterFont' => '8.8px',
+                'bodyFont' => '8px', 'tableFont' => '7.6px', 'tdPad' => '3px 5.5px', 'blankH' => '11px',
+                'footerFont' => '7px', 'wmSize' => '64px',
             ],
             'a6-portrait' => [
                 'pagePadX' => '5mm', 'pagePadTop' => '4mm', 'pagePadBot' => '7.5mm', 'footerH' => '5.5mm',
-                'headerPad' => '8px 10px', 'logoSize' => '18px', 'brandFont' => '9.8px',
-                'companyFont' => '6px', 'taglineFont' => '5.4px', 'titleFont' => '11.5px',
-                'invNoFont' => '6.2px',
-                'secGap' => '6px', 'secGapLg' => '8px', 'secGapXl' => '10px', 'itemsMt' => '5.5px',
-                'partyMb' => '3.5px', 'compCenterFont' => '6.8px',
-                'bodyFont' => '6.2px', 'tableFont' => '5.8px', 'tdPad' => '2.5px 3.5px', 'blankH' => '9px',
-                'footerFont' => '5.3px', 'wmSize' => '44px',
+                'headerPad' => '8px 10px', 'logoSize' => '18px', 'brandFont' => '10px',
+                'companyFont' => '6px', 'taglineFont' => '5.5px', 'titleFont' => '12px',
+                'invNoFont' => '6.5px',
+                'secGap' => '6px', 'secGapLg' => '8px', 'secGapXl' => '10px', 'itemsMt' => '6px',
+                'partyMb' => '4px', 'compCenterFont' => '7px',
+                'bodyFont' => '6.4px', 'tableFont' => '6px', 'tdPad' => '2.5px 4px', 'blankH' => '10px',
+                'footerFont' => '5.4px', 'wmSize' => '46px',
             ],
             'a6-landscape' => [
-                'pagePadX' => '4.5mm', 'pagePadTop' => '3.5mm', 'pagePadBot' => '6.5mm', 'footerH' => '4.8mm',
-                'headerPad' => '5px 8px', 'logoSize' => '15px', 'brandFont' => '8.5px',
-                'companyFont' => '5.2px', 'taglineFont' => '4.8px', 'titleFont' => '10px',
-                'invNoFont' => '5.8px',
-                'secGap' => '4px', 'secGapLg' => '5px', 'secGapXl' => '6px', 'itemsMt' => '4px',
-                'partyMb' => '2.5px', 'compCenterFont' => '6px',
-                'bodyFont' => '5.4px', 'tableFont' => '5.2px', 'tdPad' => '2px 3px', 'blankH' => '7px',
-                'footerFont' => '4.8px', 'wmSize' => '36px',
+                'pagePadX' => '5mm', 'pagePadTop' => '3.5mm', 'pagePadBot' => '6.5mm', 'footerH' => '4.8mm',
+                'headerPad' => '6px 10px', 'logoSize' => '16px', 'brandFont' => '9.2px',
+                'companyFont' => '5.6px', 'taglineFont' => '5px', 'titleFont' => '10.5px',
+                'invNoFont' => '6px',
+                'secGap' => '4px', 'secGapLg' => '5px', 'secGapXl' => '6px', 'itemsMt' => '4.5px',
+                'partyMb' => '2.5px', 'compCenterFont' => '6.5px',
+                'bodyFont' => '5.8px', 'tableFont' => '5.5px', 'tdPad' => '2px 3.5px', 'blankH' => '8px',
+                'footerFont' => '5px', 'wmSize' => '38px',
             ],
         ];
         $c = $presets[$paperKey] ?? $presets['a4-portrait'];
@@ -88,7 +88,40 @@
             'footerBg' => '#FBF7F0', 'wmColor' => 'rgba(44, 24, 16, 0.055)',
         ];
     @endphp
+    @php
+        $fontDirUrl = str_replace('\\', '/', public_path('fonts'));
+    @endphp
     <style>
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ $fontDirUrl }}/PlusJakartaSans-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ $fontDirUrl }}/PlusJakartaSans-Medium.ttf') format('truetype');
+            font-weight: 500;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ $fontDirUrl }}/PlusJakartaSans-SemiBold.ttf') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ $fontDirUrl }}/PlusJakartaSans-Bold.ttf') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('{{ $fontDirUrl }}/PlusJakartaSans-ExtraBold.ttf') format('truetype');
+            font-weight: 800;
+            font-style: normal;
+        }
         @page {
             margin: {{ $c['pagePadTop'] }} 0 {{ $c['pagePadBot'] }} 0;
         }
@@ -96,7 +129,7 @@
         body {
             margin: 0;
             padding: 0;
-            font-family: 'DejaVu Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'DejaVu Sans', sans-serif;
             color: {{ $clr['text'] }};
             background: #FFFFFF;
             font-size: {{ $c['bodyFont'] }};
@@ -333,7 +366,9 @@
                         </div>
                         <div class="company-tagline">
                             +62 811-5239-999<br>
-                            Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132
+                            Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132<br>
+                            <span>totalkaryaberkah@gmail.com | info@tokabe.id</span><br>
+                            {{ $penjualan->npwp ?: '40.705.203.4-124.000' }}
                         </div>
                     </td>
                     <td style="width: 40%; text-align: right;">
@@ -345,14 +380,7 @@
         </div>
 
         <div class="content-body">
-            {{-- COMPANY INFO CENTERED --}}
-            <div class="telk-company-center">
-                <div class="comp-title">PT. TOTAL KARYA BERKAH</div>
-                <div>Jl Setia Budi Komplek Setia Budi Point No D-10, Kelurahan Tanjungsari, Kec. Medan Selayang 20132</div>
-                <div>+628115239999</div>
-                <div><span class="comp-email">totalkaryaberkah@gmail.com</span></div>
-                <div>{{ $penjualan->npwp ?: '40.705.203.4-124.000' }}</div>
-            </div>
+           
 
             {{-- INVOICE DATE --}}
             <div class="telk-date-row">
@@ -373,11 +401,12 @@
                     </td>
                     <td style="width: 50%; padding-left: 14px;">
                         <div class="party-heading">Pay To</div>
-                        <div class="party-name">PT. Total Karya Berkah</div>
+                        <div class="party-name">{{ $payToName ?? 'PT. Total Karya Berkah' }}</div>
                         <div>
-                            Jl Setia Budi Komplek Setia Budi Point No D-10 Kelurahan Tanjungsari, Kec. Medan Selayang<br>
-                            20132<br>
-                            totalkaryaberkah@gmail.com
+                            {!! nl2br(e($payToAddress ?? "Jl Setia Budi Komplek Setia Budi Point No D-10 Kelurahan Tanjungsari, Kec. Medan Selayang\n20132")) !!}
+                            @if(!empty($payToEmail))
+                                <br>{{ $payToEmail }}
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -507,8 +536,7 @@
     <div class="footer-bar">
         <table class="footer-table">
             <tr>
-                <td style="text-align: left;">info@tokabe.id</td>
-                <td style="text-align: right;">PT. Total Karya Berkah &mdash; Member of KADIN INDONESIA</td>
+                <td style="text-align: center;">PT. Total Karya Berkah &mdash; Member of KADIN INDONESIA</td>
             </tr>
         </table>
     </div>

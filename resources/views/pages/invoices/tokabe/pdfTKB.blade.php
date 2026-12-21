@@ -650,7 +650,8 @@
                         </div>
                         <div class="company-tagline">
                             +62 811-5239-999<br>
-                            Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132
+                            Komplek Setiabudi Point No. D-10, Kel. Tanjung Sari, Medan 20132<br>
+                            totalkaryaberkah@gmail.com | info@tokabe.id
                         </div>
                     </td>
                     <td style="width: 40%; text-align: right;">
@@ -856,10 +857,7 @@
     <div class="footer-bar">
         <table class="footer-table">
             <tr>
-                <td style="text-align: left; padding-top: 5px">
-                    info@tokabe.id
-                </td>
-                <td style="text-align: right; padding-top: 5px">
+                <td style="text-align: center; padding-top: 5px;">
                     PT. Total Karya Berkah &mdash; Member of KADIN INDONESIA
                 </td>
             </tr>

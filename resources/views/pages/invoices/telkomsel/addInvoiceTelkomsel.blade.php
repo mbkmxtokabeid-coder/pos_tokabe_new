@@ -127,10 +127,16 @@
                                 </div>
                             </div>
 
-                            {{-- FORM BILL TO & DOKUMEN TELKOMSEL (POSISI & PROPORSI PERSIS SEPERTI HALAMAN UMUM) --}}
-                            <div class="row mt-2">
-                                <div class="col-lg-5"></div>
-                                <div class="col-lg-7">
+                            {{-- FORM BILL TO (KIRI) & PAY TO KUSTOMISASI (KANAN) --}}
+                            <div class="row mt-4 g-4">
+                                {{-- KOLOM KIRI: BILL TO & DOKUMEN TELKOMSEL --}}
+                                <div class="col-lg-6">
+                                    <div class="mb-3 pb-2 border-bottom border-bottom-dashed">
+                                        <span class="fw-semibold text-white fs-13 d-inline-flex align-items-center gap-1.5">
+                                            <i class="ri-building-2-line text-primary"></i> Bill To &amp; Informasi Dokumen
+                                        </span>
+                                    </div>
+
                                     <div class="row mb-3 align-items-center">
                                         <label for="pelanggan" class="col-md-5 col-form-label col-form-label-md">Bill To (Nama Instansi / Tujuan) <span class="text-danger">*</span></label>
                                         <div class="col-md-7">
@@ -214,6 +220,48 @@
                                                 @endforeach
                                             </select>
                                             @error('adm')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- KOLOM KANAN: PAY TO (KUSTOMISASI) --}}
+                                <div class="col-lg-6">
+                                    <div class="mb-3 pb-2 border-bottom border-bottom-dashed">
+                                        <span class="fw-semibold text-white fs-13 d-inline-flex align-items-center gap-1.5">
+                                            <i class="ri-bank-card-line text-success"></i> Pay To (Kustomisasi)
+                                        </span>
+                                    </div>
+
+                                    <div class="row mb-3 align-items-center">
+                                        <label for="pay_to_name" class="col-md-4 col-form-label col-form-label-md">Nama Pay To</label>
+                                        <div class="col-md-8">
+                                            <input type="text" class="form-control form-control-md @error('pay_to_name') is-invalid @enderror" id="pay_to_name" name="pay_to_name" placeholder="PT. Total Karya Berkah" value="{{ old('pay_to_name', $defaultPayToName) }}">
+                                            @error('pay_to_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3 align-items-start">
+                                        <div class="col-md-4 pt-md-1">
+                                            <label for="pay_to_address" class="form-label col-form-label col-form-label-md mb-0">Alamat Pay To</label>
+                                            <small class="d-block text-muted" style="font-size: 11px;">(Ditampilkan di bawah Pay To)</small>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <textarea class="form-control @error('pay_to_address') is-invalid @enderror" id="pay_to_address" name="pay_to_address" rows="4" placeholder="Alamat perusahaan penerima pembayaran">{{ old('pay_to_address', $defaultPayToAddress) }}</textarea>
+                                            @error('pay_to_address')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3 align-items-center">
+                                        <label for="pay_to_email" class="col-md-4 col-form-label col-form-label-md">Email Pay To</label>
+                                        <div class="col-md-8">
+                                            <input type="text" class="form-control @error('pay_to_email') is-invalid @enderror" id="pay_to_email" name="pay_to_email" placeholder="totalkaryaberkah@gmail.com" value="{{ old('pay_to_email', $defaultPayToEmail) }}">
+                                            @error('pay_to_email')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
