@@ -242,13 +242,19 @@
               </div>
 
               <div class="row g-3 mb-3">
-                <div class="col-md-6">
+                <div class="col-md-4">
                   <div class="form-group-report">
-                    <label class="form-label-report">Rentang Tanggal</label>
-                    <input type="text" class="form-control" data-provider="flatpickr" data-date-format="d M, Y" data-range-date="true" placeholder="Pilih Tanggal Mulai s/d Akhir" name="tgl_custom" required>
+                    <label class="form-label-report">Tanggal Mulai</label>
+                    <input type="date" class="form-control" name="tgl_mulai" id="umum_tgl_mulai" value="{{ date('Y-m-01') }}" style="color-scheme: dark; cursor: pointer;" onclick="this.showPicker && this.showPicker()" onchange="var el=document.getElementById('umum_tgl_akhir'); if(el){ el.min=this.value; if(el.value && el.value < this.value) el.value=this.value; }" required>
                   </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
+                  <div class="form-group-report">
+                    <label class="form-label-report">Tanggal Akhir</label>
+                    <input type="date" class="form-control" name="tgl_akhir" id="umum_tgl_akhir" value="{{ date('Y-m-d') }}" min="{{ date('Y-m-01') }}" style="color-scheme: dark; cursor: pointer;" onclick="this.showPicker && this.showPicker()" required>
+                  </div>
+                </div>
+                <div class="col-md-4">
                   <div class="form-group-report">
                     <label class="form-label-report">Kategori Invoice</label>
                     <select class="form-select invoice" id="invoiceTerpilihCstm" name="invoice" required>

@@ -314,22 +314,22 @@
                                  </div>
                                  <!-- END TEMPLATE -->
 
-                               <table class="invoice-table  dt-responsive table table-borderless table-nowrap mb-0">
-                              <div class="table-responsive">
+                               <div class="table-responsive invoice-table-wrap">
+                               <table class="invoice-table dt-responsive table table-borderless table-nowrap mb-0">
                                 <thead class="align-middle">
                                  <tr class="table-active">
-                                  <th scope="col" style="width: 50px;">#</th>
-                                  <th scope="col" style="min-width: 500px;">Item</th>
-                                   <th scope="col" style="min-width: 110px; width: 110px;">Satuan</th>
-                                  <th scope="col" style="width: 120px;">
+                                  <th scope="col" style="width: 42px;">#</th>
+                                  <th scope="col" style="min-width: 240px;">Item</th>
+                                  <th scope="col" style="width: 100px; min-width: 92px;">Satuan</th>
+                                  <th scope="col" style="width: 130px; min-width: 115px;">
                                    <div class="d-flex currency-select input-light align-items-center">Harga
-                                    <select class="form-selectborder-0 bg-light" data-choices data-choices-search-false id="choices-payment-currency" onchange="otherPayment()">
+                                    <select class="form-select border-0 bg-light" data-choices data-choices-search-false id="choices-payment-currency" onchange="otherPayment()">
                                     <option value="Rp">(Rp)</option>
                                     </select>
                                    </div></th>
-                                  <th scope="col" style="width: 120px;">Quantity</th>
-                                  <th scope="col" class="text-center" style="width: 150px;">Jumlah Harga</th>
-                                  <th scope="col" class="text-end" style="width: 105px;"></th>
+                                  <th scope="col" style="width: 90px; min-width: 80px;">Quantity</th>
+                                  <th scope="col" class="text-center" style="width: 135px; min-width: 120px;">Jumlah Harga</th>
+                                  <th scope="col" class="text-end" style="width: 88px; min-width: 84px;"></th>
                                  </tr>
                                 </thead>
                                 <tbody id="newlink">
@@ -422,6 +422,7 @@
                                    </tr>
                                   </tbody>
                                  </table>
+                                 </div>
                                  <!--end table-->
                                  {{-- Start detail Payment --}}
                                 <div class="col-lg-4">
@@ -447,32 +448,41 @@
                                           @enderror
                                       </div>
                                     </div>
-                                    <div class="row mb-2 col-lg-12">
-                                      <div class="col lg-12" style="{{ ($inv->no_rek !== null) ? 'display: block' : 'display: none' }};">
-                                        <!--<div class="form-check mb-2 col-lg-12" id="alamatPembayaran" >-->
-                                        <!--  <input class="form-check-input " type="radio" name="norek" id="flexRadioDefault1" value="BNI" {{ ($inv->no_rek ==='BNI') ? 'checked' : '' }}>-->
-                                        <!--  <label class="form-check-label" for="flexRadioDefault1">-->
-                                        <!--    BNI | A/N : Yusni Kurniasih | No. Rek : 8331119999-->
-                                        <!--  </label>-->
-                                        <!--  </div>-->
-                                          @if(isset($rekenings) && $rekenings->count() > 0)
-                                           @foreach($rekenings as $rek)
-                                           <div class="form-check mb-2 col-lg-12">
-                                             <input class="form-check-input" type="radio" name="norek" id="flexRadioRek{{ $rek->id }}" value="{{ $rek->id }}" {{ ($inv->no_rek == $rek->id || ($inv->no_rek === 'TKB' && $loop->first)) ? 'checked' : '' }}>
-                                             <label class="form-check-label" for="flexRadioRek{{ $rek->id }}">
-                                               {{ $rek->formatted }}
-                                             </label>
-                                           </div>
-                                           @endforeach
-                                         @else
-                                           <div class="form-check mb-2 col-lg-12" id="alamatPembayaran2" >
-                                           <input class="form-check-input " type="radio" name="norek" id="flexRadioDefault2" value="TKB" {{ ($inv->no_rek ==='TKB') ? 'checked' : '' }}>
-                                           <label class="form-check-label" for="flexRadioDefault2">
-                                             BSI | A/N : PT. Total Karya Berkah | No. Rek :  3557999999
-                                           </label>
-                                           </div>
-                                         @endif
-                                          
+                                    <div class="row mb-2 mt-2">
+                                      <div class="col-lg-4">
+                                        <label for="select-norek" class="form-label col-form-label col-form-label-md">Rekening Tujuan <span class="text-danger">*</span></label>
+                                      </div>
+                                      <div class="col-lg-6">
+                                        @php
+                                          $currentNorek = old('norek', $inv->no_rek);
+                                          $matchedAnyRek = false;
+                                        @endphp
+                                        <select class="form-select bg-light @error('norek') is-invalid @enderror" id="select-norek" name="norek" required>
+                                          @forelse($rekenings as $rek)
+                                            @php
+                                              $isSelectedRek = ((string) $currentNorek === (string) $rek->id)
+                                                || (strtoupper((string) $currentNorek) === 'TKB' && stripos((string) $rek->nama_bank, 'bsi') !== false)
+                                                || (mb_strtolower(trim((string) $currentNorek)) === mb_strtolower(trim((string) $rek->nama_bank)));
+                                              if ($isSelectedRek) { $matchedAnyRek = true; }
+                                            @endphp
+                                            <option value="{{ $rek->id }}" {{ $isSelectedRek ? 'selected' : '' }}>
+                                              {{ $rek->nama_bank }} - {{ $rek->nomor_rekening }} ({{ $rek->atas_nama }})
+                                            </option>
+                                          @empty
+                                            <option value="TKB" selected>BSI - 3557999999 (PT. Total Karya Berkah)</option>
+                                            @php $matchedAnyRek = true; @endphp
+                                          @endforelse
+                                          @if(!$matchedAnyRek && !empty($currentNorek))
+                                            @if($currentNorek === 'BNI')
+                                              <option value="BNI" selected>BNI - 8331119999 (Yusni Kurniasih)</option>
+                                            @elseif($currentNorek === 'TKBBNI')
+                                              <option value="TKBBNI" selected>BNI - 3528289999 (PT. Total Karya Berkah)</option>
+                                            @endif
+                                          @endif
+                                        </select>
+                                        @error('norek')
+                                          <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                       </div>
                                     </div>
                                   <div class="row mb-1">

@@ -892,16 +892,20 @@ class PenjualanTokabeController extends Controller
 
         $kontak = PenjualanTokabe::select('customer', 'no_telepon', 'perusahaan', 'npwp')->whereNotNull('customer')->get();
         try {
-            $rekenings = Rekening::where('status', 'Aktif')->get();
+            $rekenings = Rekening::orderBy('id')->get();
         } catch (\Throwable $e) {
             $rekenings = collect();
         }
+        $defaultRekening = $rekenings->first(function ($r) {
+            return stripos((string) $r->nama_bank, 'bsi') !== false;
+        }) ?? $rekenings->firstWhere('status', 'Aktif') ?? $rekenings->first();
+        $defaultRekeningId = $defaultRekening ? $defaultRekening->id : null;
         try {
             $kategoriInvoices = KategoriInvoice::where('is_active', true)->orderBy('nama_kategori')->get();
         } catch (\Throwable $e) {
             $kategoriInvoices = collect();
         }
-        return view('pages.invoices.tokabe.addInvoice', compact('invoice', 'admin', 'order', 'no_invoice', 'hariIni', 'formatJam', 'kontak', 'jenisBarang', 'rekenings', 'kategoriInvoices'));
+        return view('pages.invoices.tokabe.addInvoice', compact('invoice', 'admin', 'order', 'no_invoice', 'hariIni', 'formatJam', 'kontak', 'jenisBarang', 'rekenings', 'defaultRekeningId', 'kategoriInvoices'));
     }
 
     public function addInvoiceCustom()
@@ -940,16 +944,20 @@ class PenjualanTokabeController extends Controller
 
         $kontak = PenjualanTokabe::select('customer', 'no_telepon', 'perusahaan', 'npwp')->whereNotNull('customer')->get();
         try {
-            $rekenings = Rekening::where('status', 'Aktif')->get();
+            $rekenings = Rekening::orderBy('id')->get();
         } catch (\Throwable $e) {
             $rekenings = collect();
         }
+        $defaultRekening = $rekenings->first(function ($r) {
+            return stripos((string) $r->nama_bank, 'bsi') !== false;
+        }) ?? $rekenings->firstWhere('status', 'Aktif') ?? $rekenings->first();
+        $defaultRekeningId = $defaultRekening ? $defaultRekening->id : null;
         try {
             $kategoriInvoices = KategoriInvoice::where('is_active', true)->orderBy('nama_kategori')->get();
         } catch (\Throwable $e) {
             $kategoriInvoices = collect();
         }
-        return view('pages.invoices.tokabe.addInvoiceCustom', compact('invoice', 'admin', 'order', 'no_invoice', 'hariIni', 'formatJam', 'kontak', 'jenisBarang', 'rekenings', 'kategoriInvoices'));
+        return view('pages.invoices.tokabe.addInvoiceCustom', compact('invoice', 'admin', 'order', 'no_invoice', 'hariIni', 'formatJam', 'kontak', 'jenisBarang', 'rekenings', 'defaultRekeningId', 'kategoriInvoices'));
     }
 
     public function generateNoInvoice($tanggal = null)
@@ -1594,7 +1602,7 @@ class PenjualanTokabeController extends Controller
         }
 
         try {
-            $rekenings = Rekening::all();
+            $rekenings = Rekening::orderBy('id')->get();
         } catch (\Throwable $e) {
             $rekenings = collect();
         }

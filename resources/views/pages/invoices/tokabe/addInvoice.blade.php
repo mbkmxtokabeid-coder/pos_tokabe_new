@@ -515,23 +515,22 @@ $(document).ready(function () {
                                  </div>
                                  <!-- END TEMPLATE -->
 
-                                 <table class="invoice-table  dt-responsive table table-borderless table-nowrap mb-0">
-                                <div class="table-responsive">
+                                 <div class="table-responsive invoice-table-wrap">
+                                 <table class="invoice-table dt-responsive table table-borderless table-nowrap mb-0">
                                   <thead class="align-middle">
                                    <tr class="table-active">
-                                    <th scope="col" style="width: 50px;">#</th>
-                                    <!-- Menambahkan min-width: 500px pada TH agar kolom tidak dipress pada layar laptop -->
-                                    <th scope="col" style="min-width: 500px;">Item <span class="text-danger">*</span></th>
-                                     <th scope="col" style="min-width: 110px; width: 110px;">Satuan <span class="text-danger">*</span></th>
-                                    <th scope="col" style="width: 120px;">
+                                    <th scope="col" style="width: 42px;">#</th>
+                                    <th scope="col" style="min-width: 240px;">Item <span class="text-danger">*</span></th>
+                                    <th scope="col" style="width: 100px; min-width: 92px;">Satuan <span class="text-danger">*</span></th>
+                                    <th scope="col" style="width: 130px; min-width: 115px;">
                                      <div class="d-flex currency-select input-light align-items-center">Harga <span class="text-danger me-1">*</span>
                                       <select class="form-select border-0 bg-light" data-choices data-choices-search-false id="choices-payment-currency" onchange="otherPayment()">
                                       <option value="Rp">(Rp)</option>
                                       </select>
                                      </div></th>
-                                    <th scope="col" style="width: 120px;">Quantity <span class="text-danger">*</span></th>
-                                    <th scope="col" class="text-center" style="width: 150px;">Jumlah Harga</th>
-                                    <th scope="col" class="text-end" style="width: 105px;"></th>
+                                    <th scope="col" style="width: 90px; min-width: 80px;">Quantity <span class="text-danger">*</span></th>
+                                    <th scope="col" class="text-center" style="width: 135px; min-width: 120px;">Jumlah Harga</th>
+                                    <th scope="col" class="text-end" style="width: 88px; min-width: 84px;"></th>
                                    </tr>
                                   </thead>
                                   <tbody id="newlink">
@@ -616,6 +615,7 @@ $(document).ready(function () {
                                     </tr>
                                    </tbody>
                                   </table>
+                                  </div>
                                   <!--end table-->
                                   {{-- Start detail Payment --}}
                                  <div class="col-lg-4">
@@ -639,25 +639,23 @@ $(document).ready(function () {
                                            @enderror
                                        </div>
                                    </div>
-                                   <div class="row mb-1 col-lg-12">
-                                     <div class="col lg-12">
-                                         @if(isset($rekenings) && $rekenings->count() > 0)
-                                          @foreach($rekenings as $rek)
-                                          <div class="form-check mb-1 col-lg-12">
-                                            <input class="form-check-input" type="radio" name="norek" id="flexRadioRek{{ $rek->id }}" value="{{ $rek->id }}" {{ $loop->first ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="flexRadioRek{{ $rek->id }}">
-                                              {{ $rek->formatted }}
-                                            </label>
-                                          </div>
-                                          @endforeach
-                                        @else
-                                          <div class="form-check mb-1 col-lg-12" id="alamatPembayaran2">
-                                          <input class="form-check-input" type="radio" name="norek" id="flexRadioDefault2" value="TKB" checked>
-                                          <label class="form-check-label" for="flexRadioDefault2">
-                                            BSI | A/N : PT. Total Karya Berkah | No. Rek :  3557999999
-                                          </label>
-                                          </div>
-                                        @endif
+                                   <div class="row mb-2 mt-2">
+                                     <div class="col-lg-4">
+                                       <label for="select-norek" class="form-label col-form-label col-form-label-md">Rekening Tujuan <span class="text-danger">*</span></label>
+                                     </div>
+                                     <div class="col-lg-6">
+                                       <select class="form-select bg-light @error('norek') is-invalid @enderror" id="select-norek" name="norek" required>
+                                         @forelse($rekenings as $rek)
+                                           <option value="{{ $rek->id }}" {{ old('norek', $defaultRekeningId ?? '') == $rek->id ? 'selected' : '' }}>
+                                             {{ $rek->nama_bank }} - {{ $rek->nomor_rekening }} ({{ $rek->atas_nama }})
+                                           </option>
+                                         @empty
+                                           <option value="TKB" selected>BSI - 3557999999 (PT. Total Karya Berkah)</option>
+                                         @endforelse
+                                       </select>
+                                       @error('norek')
+                                         <div class="invalid-feedback">{{ $message }}</div>
+                                       @enderror
                                      </div>
                                    </div>
                                  <div class="row">

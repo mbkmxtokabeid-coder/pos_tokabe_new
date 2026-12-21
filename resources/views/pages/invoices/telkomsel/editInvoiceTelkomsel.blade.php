@@ -229,9 +229,14 @@
                         </div>
                         <div class="col-md-3">
                             <label class="ts-label" for="no_rek">Rekening Pembayaran</label>
-                            <select class="form-select" id="no_rek" name="no_rek">
+                            @php $curTelkomselRek = old('no_rek', $inv->no_rek); @endphp
+                            <select class="form-select" id="no_rek" name="no_rek" required>
                                 @forelse($rekenings as $rek)
-                                    <option value="{{ $rek->id }}" {{ old('no_rek', $inv->no_rek) == $rek->id ? 'selected' : '' }}>
+                                    @php
+                                        $selTelRek = ((string) $curTelkomselRek === (string) $rek->id)
+                                            || (mb_strtolower(trim((string) $curTelkomselRek)) === mb_strtolower(trim((string) $rek->nama_bank)));
+                                    @endphp
+                                    <option value="{{ $rek->id }}" {{ $selTelRek ? 'selected' : '' }}>
                                         {{ $rek->nama_bank }} - {{ $rek->nomor_rekening }} ({{ $rek->atas_nama }})
                                     </option>
                                 @empty
@@ -249,16 +254,16 @@
                             <i class="ri-add-line"></i> Tambah Baris
                         </button>
                     </div>
-                    <div class="table-responsive mb-4">
-                        <table class="table table-bordered ts-items-table mb-0">
+                    <div class="table-responsive mb-4" style="max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                        <table class="table table-bordered ts-items-table mb-0" style="min-width: 720px; width: 100%;">
                             <thead>
                                 <tr>
-                                    <th style="width: 90px;" class="text-center">Quantity</th>
-                                    <th>Description</th>
-                                    <th style="width: 110px;">Unit</th>
-                                    <th style="width: 180px;">Unit Price (IDR)</th>
-                                    <th style="width: 180px;" class="text-end">Amount IDR</th>
-                                    <th style="width: 50px;" class="text-center"></th>
+                                    <th style="width: 80px; min-width: 75px;" class="text-center">Quantity</th>
+                                    <th style="min-width: 240px;">Description</th>
+                                    <th style="width: 96px; min-width: 88px;">Unit</th>
+                                    <th style="width: 145px; min-width: 125px;">Unit Price (IDR)</th>
+                                    <th style="width: 145px; min-width: 125px;" class="text-end">Amount IDR</th>
+                                    <th style="width: 48px; min-width: 44px;" class="text-center"></th>
                                 </tr>
                             </thead>
                             <tbody id="itemsBody">

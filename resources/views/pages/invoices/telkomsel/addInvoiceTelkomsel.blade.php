@@ -117,10 +117,10 @@
                                 <div class="col-lg-5 ms-auto">
                                     <div class="profile-user mx-auto mb-3">
                                         <div class="d-block">
-                                            <span class="overflow-hidden border border-dashed d-flex align-items-center justify-content-center gap-4 rounded mx-auto" style="width: fit-content; min-width: 280px; padding: 18px 28px !important;">
-                                                <img src="{{ asset('images/LogoTKB.png') }}" class="user-profile-image img-fluid" alt="Logo TKB" style="height: 112px; width: 112px; object-fit: contain;">
-                                                <span style="display: inline-block; width: 1px; height: 78px; background: rgba(255, 255, 255, 0.14);"></span>
-                                                <img src="{{ asset('images/logo-telkomsel.svg') }}" class="user-profile-image img-fluid" alt="Logo Telkomsel" style="height: 112px; width: auto; object-fit: contain;">
+                                            <span class="overflow-hidden border border-dashed d-flex align-items-center justify-content-center gap-3 gap-sm-4 rounded mx-auto" style="width: fit-content; max-width: 100%; padding: 16px 24px !important;">
+                                                <img src="{{ asset('images/LogoTKB.png') }}" class="user-profile-image img-fluid" alt="Logo TKB" style="height: clamp(72px, 9vw, 112px); width: auto; object-fit: contain;">
+                                                <span style="display: inline-block; width: 1px; height: 64px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0;"></span>
+                                                <img src="{{ asset('images/logo-telkomsel.svg') }}" class="user-profile-image img-fluid" alt="Logo Telkomsel" style="height: clamp(72px, 9vw, 112px); width: auto; object-fit: contain;">
                                             </span>
                                         </div>
                                     </div>
@@ -224,17 +224,17 @@
 
                         {{-- BAGIAN TENGAH & BAWAH: TABEL ITEM, PEMBAYARAN, TOTAL, & TOMBOL AKSI --}}
                         <div class="card-body p-4">
-                            <div class="table-responsive">
+                            <div class="table-responsive invoice-table-wrap">
                                 <table class="invoice-table dt-responsive table table-borderless table-nowrap mb-0" id="itemsTable">
                                     <thead class="align-middle">
                                         <tr class="table-active">
-                                            <th scope="col" style="width: 50px;">#</th>
-                                            <th scope="col" style="min-width: 460px;">Description <span class="text-danger">*</span></th>
-                                            <th scope="col" style="min-width: 110px; width: 120px;">Unit</th>
-                                            <th scope="col" style="width: 160px;">Unit Price (IDR)</th>
-                                            <th scope="col" style="width: 110px;">Quantity <span class="text-danger">*</span></th>
-                                            <th scope="col" class="text-center" style="width: 160px;">Amount IDR <span class="text-danger">*</span></th>
-                                            <th scope="col" class="text-end" style="width: 105px;"></th>
+                                            <th scope="col" style="width: 42px;">#</th>
+                                            <th scope="col" style="min-width: 240px;">Description <span class="text-danger">*</span></th>
+                                            <th scope="col" style="width: 96px; min-width: 88px;">Unit</th>
+                                            <th scope="col" style="width: 135px; min-width: 120px;">Unit Price (IDR)</th>
+                                            <th scope="col" style="width: 88px; min-width: 78px;">Quantity <span class="text-danger">*</span></th>
+                                            <th scope="col" class="text-center" style="width: 140px; min-width: 125px;">Amount IDR <span class="text-danger">*</span></th>
+                                            <th scope="col" class="text-end" style="width: 88px; min-width: 84px;"></th>
                                         </tr>
                                     </thead>
                                     <tbody id="itemsBody">

@@ -194,15 +194,26 @@ class LaporanCustomController extends Controller
         $tglAkhirFormat = null;
         $namaPerusahaan = 'Total Karya Berkah';
 
-        if (strpos($tgl_custom, ' to ') !== false) {
+        if ($request->filled('tgl_mulai')) {
+            $tglMulai = Carbon::parse($request->tgl_mulai)->toDateString();
+            if ($request->filled('tgl_akhir')) {
+                $tglAkhir = Carbon::parse($request->tgl_akhir)->toDateString();
+                if ($tglAkhir < $tglMulai) {
+                    [$tglMulai, $tglAkhir] = [$tglAkhir, $tglMulai];
+                }
+                if ($tglAkhir === $tglMulai) {
+                    $tglAkhir = null;
+                }
+            }
+        } elseif (strpos((string) $tgl_custom, ' to ') !== false) {
             $tglArray = explode(' to ', $tgl_custom);
             $tglMulai = Carbon::createFromFormat('d M, Y', trim($tglArray[0]))->toDateString();
             $tglAkhir = Carbon::createFromFormat('d M, Y', trim($tglArray[1]))->toDateString();
         } else {
             try {
-                $tglMulai = Carbon::createFromFormat('d M, Y', trim($tgl_custom))->toDateString();
+                $tglMulai = Carbon::createFromFormat('d M, Y', trim((string) $tgl_custom))->toDateString();
             } catch (\Exception $e) {
-                $tglMulai = date('Y-m-d', strtotime(str_replace(',', '', trim($tgl_custom))));
+                $tglMulai = date('Y-m-d', strtotime(str_replace(',', '', trim((string) $tgl_custom))));
             }
         }
 

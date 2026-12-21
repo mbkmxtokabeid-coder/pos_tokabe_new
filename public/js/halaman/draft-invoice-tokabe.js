@@ -59,7 +59,7 @@
                 tgl_selesai: $('[name="tgl_selesai"]').val() || '',
                 is_padi_umkm: $('[name="is_padi_umkm"]:checked').val() || '0',
                 jns_pem: $('[name="jns_pem"]').val() || '',
-                norek: $('[name="norek"]:checked').val() || '',
+                norek: $('select[name="norek"]').length ? ($('select[name="norek"]').val() || '') : ($('[name="norek"]:checked').val() || ''),
                 ppn: $('#input-ppn').val() || '',
                 kode_ppn: $('#select-kode-ppn').val() || '01',
                 pph: $('#input-pph').val() || '',
@@ -179,7 +179,13 @@
         if (header.tgl_selesai) $('[name="tgl_selesai"]').val(header.tgl_selesai);
         if (header.is_padi_umkm !== undefined && header.is_padi_umkm !== '') $('[name="is_padi_umkm"][value="' + header.is_padi_umkm + '"]').prop('checked', true);
         if (header.jns_pem) $('[name="jns_pem"]').val(header.jns_pem).trigger('change');
-        if (header.norek) $('[name="norek"][value="' + header.norek + '"]').prop('checked', true);
+        if (header.norek) {
+            if ($('select[name="norek"]').length) {
+                $('select[name="norek"]').val(header.norek).trigger('change');
+            } else {
+                $('[name="norek"][value="' + header.norek + '"]').prop('checked', true);
+            }
+        }
 
         if (header.ppn !== undefined && header.ppn !== null && header.ppn !== '') {
             $('#input-ppn').val(header.ppn).trigger('input');
