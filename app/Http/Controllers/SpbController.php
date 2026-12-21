@@ -10,6 +10,7 @@ use App\Models\PenjualanTokabe;
 
 use App\Models\Spb;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class SpbController extends Controller
@@ -76,6 +77,9 @@ class SpbController extends Controller
             'perusahaan' => 'required',
             'no_telp' => 'required',
             'nama_penandatangan' => 'nullable|string',
+            'catatan_penerimaan' => 'nullable|string|max:1000',
+            'nama_penerima' => 'nullable|string|max:255',
+            'label_penerima' => 'nullable|string|max:255',
             'barang_id' => 'required|array',
             'barang_id.*' => 'required',
             'deskripsi_item' => 'required|array',
@@ -87,7 +91,7 @@ class SpbController extends Controller
         ]);
 
         $item = (!empty($request->barang_id)) ? count($request->barang_id) : 0;
-        $spb = Spb::create([
+        $spbData = [
             'nama_spb' => $request->namaSpb,
             'customer' => $request->customer,
             'perusahaan' => $request->perusahaan,
@@ -95,7 +99,17 @@ class SpbController extends Controller
             'nama_penandatangan' => $request->nama_penandatangan,
             'jumlah_item' => $item,
             'status' => 'Belum diantar',
-        ]);
+        ];
+        if (Schema::hasColumn('spb', 'catatan_penerimaan')) {
+            $spbData['catatan_penerimaan'] = $request->filled('catatan_penerimaan') ? trim($request->catatan_penerimaan) : null;
+        }
+        if (Schema::hasColumn('spb', 'nama_penerima')) {
+            $spbData['nama_penerima'] = $request->filled('nama_penerima') ? trim($request->nama_penerima) : null;
+        }
+        if (Schema::hasColumn('spb', 'label_penerima')) {
+            $spbData['label_penerima'] = $request->filled('label_penerima') ? trim($request->label_penerima) : null;
+        }
+        $spb = Spb::create($spbData);
 
         if (empty($request->barang_id)) {
             Alert::error('error', 'SPB gagal ditambahkan');
@@ -181,6 +195,9 @@ class SpbController extends Controller
             'perusahaan' => 'required',
             'no_telp' => 'required',
             'nama_penandatangan' => 'nullable|string',
+            'catatan_penerimaan' => 'nullable|string|max:1000',
+            'nama_penerima' => 'nullable|string|max:255',
+            'label_penerima' => 'nullable|string|max:255',
             'barang_id' => 'required|array',
             'barang_id.*' => 'required',
             'deskripsi_item' => 'required|array',
@@ -204,6 +221,15 @@ class SpbController extends Controller
         $spb->perusahaan = $request->perusahaan;
         $spb->nomor_telepon = $request->no_telp;
         $spb->nama_penandatangan = $request->nama_penandatangan;
+        if (Schema::hasColumn('spb', 'catatan_penerimaan')) {
+            $spb->catatan_penerimaan = $request->filled('catatan_penerimaan') ? trim($request->catatan_penerimaan) : null;
+        }
+        if (Schema::hasColumn('spb', 'nama_penerima')) {
+            $spb->nama_penerima = $request->filled('nama_penerima') ? trim($request->nama_penerima) : null;
+        }
+        if (Schema::hasColumn('spb', 'label_penerima')) {
+            $spb->label_penerima = $request->filled('label_penerima') ? trim($request->label_penerima) : null;
+        }
         $spb->jumlah_item = $item;
         $spb->save();
         BarangSpb::where('spb', $id)->delete();
@@ -255,5 +281,31 @@ class SpbController extends Controller
             return redirect()->back();
         }
     }
-    
+
+    public function updateCustomText(Request $request, $id)
+    {
+        $request->validate([
+            'catatan_penerimaan' => 'nullable|string|max:1000',
+            'nama_penerima' => 'nullable|string|max:255',
+            'label_penerima' => 'nullable|string|max:255',
+        ]);
+
+        $spb = Spb::findOrFail($id);
+
+        if (Schema::hasColumn('spb', 'catatan_penerimaan')) {
+            $spb->catatan_penerimaan = $request->filled('catatan_penerimaan') ? trim($request->catatan_penerimaan) : null;
+        }
+        if (Schema::hasColumn('spb', 'nama_penerima')) {
+            $spb->nama_penerima = $request->filled('nama_penerima') ? trim($request->nama_penerima) : null;
+        }
+        if (Schema::hasColumn('spb', 'label_penerima')) {
+            $spb->label_penerima = $request->filled('label_penerima') ? trim($request->label_penerima) : null;
+        }
+        $spb->save();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Teks kustom SPB berhasil disimpan.',
+        ]);
+    }
 }

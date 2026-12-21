@@ -347,10 +347,28 @@
 
                                         {{-- Nama Penandatangan --}}
                                         <div class="col-12">
-                                            <div class="row align-items-center">
+                                            <div class="row mb-3 align-items-center">
                                                 <label class="col-lg-4 col-form-label">Nama Penandatangan</label>
                                                 <div class="col-lg-8">
                                                     <input type="text" name="nama_penandatangan" class="form-control" value="{{ old('nama_penandatangan') ?? $spb->nama_penandatangan }}" placeholder="Nama di bawah tanggal (Contoh: Oky Irawan)">
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-lg-4 col-form-label">Nama Penerima</label>
+                                                <div class="col-lg-8">
+                                                    <input type="text" name="nama_penerima" class="form-control" value="{{ old('nama_penerima', $spb->nama_penerima ?? '') }}" placeholder="Opsional (kosongkan untuk garis titik-titik)">
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-lg-4 col-form-label">Label Tanda Tangan</label>
+                                                <div class="col-lg-8">
+                                                    <input type="text" name="label_penerima" class="form-control" value="{{ old('label_penerima', $spb->label_penerima ?? '') }}" placeholder="Default: Tanda Tangan & Nama Lengkap">
+                                                </div>
+                                            </div>
+                                            <div class="row align-items-start">
+                                                <label class="col-lg-4 col-form-label">Catatan Penerimaan</label>
+                                                <div class="col-lg-8">
+                                                    <textarea name="catatan_penerimaan" class="form-control" rows="2" placeholder="Default: Dokumen-dokumen / barang-barang tersebut telah diterima dengan baik.">{{ old('catatan_penerimaan', $spb->catatan_penerimaan ?? '') }}</textarea>
                                                 </div>
                                             </div>
                                         </div>

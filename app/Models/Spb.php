@@ -15,6 +15,9 @@ class Spb extends Model
         'perusahaan',
         'nomor_telepon',
         'nama_penandatangan',
+        'catatan_penerimaan',
+        'nama_penerima',
+        'label_penerima',
         'jumlah_item',
         'status',
     ];
