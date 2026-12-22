@@ -13,6 +13,7 @@ use App\Models\PenjualanJasaTokabe;
 use App\Models\Rekening;
 use App\Models\Material;
 use App\Models\InvoiceApprovalRequest;
+use App\Models\InvoiceBulkRequest;
 use App\Models\KategoriInvoice;
 use Carbon\Carbon;
 use DateTimezone;
@@ -20,6 +21,7 @@ use DateTimezone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
 use RealRashid\SweetAlert\Facades\Alert;
 
@@ -2560,5 +2562,294 @@ class PenjualanTokabeController extends Controller
         }
 
         return "BSI | A/N : PT. Total Karya Berkah | No. Rek : 3557999999";
+    }
+
+    /**
+     * Buat 1 permintaan bulk (multiple invoice) dengan 1 perintah saja (edit, pelunasan, batal, atau hapus)
+     * dan kembalikan 1 link WhatsApp ke Owner.
+     */
+    public function submitBulkRequest(Request $request)
+    {
+        $validated = $request->validate([
+            'action_type' => 'required|in:edit,pelunasan,batal,hapus',
+            'invoice_ids' => 'required|array|min:1',
+            'invoice_ids.*' => 'integer|exists:penjualan_tokabe,id',
+            'reason' => 'required_if:action_type,batal|nullable|string|max:1000',
+        ], [
+            'action_type.required' => 'Pilih 1 jenis permintaan terlebih dahulu.',
+            'action_type.in' => 'Jenis permintaan tidak valid.',
+            'invoice_ids.required' => 'Pilih minimal 1 invoice.',
+            'reason.required_if' => 'Alasan pembatalan wajib diisi untuk request Batal.',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['invoice_ids'])));
+        $invoices = PenjualanTokabe::whereIn('id', $ids)->orderByDesc('tgl_penjualan')->get();
+
+        if ($invoices->isEmpty()) {
+            return response()->json(['status' => 'error', 'message' => 'Invoice yang dipilih tidak ditemukan.'], 422);
+        }
+
+        $actionType = $validated['action_type'];
+        $reason = trim((string) ($validated['reason'] ?? ''));
+
+        if ($actionType === 'batal' && mb_strlen($reason) < 3) {
+            return response()->json(['status' => 'error', 'message' => 'Alasan pembatalan minimal 3 karakter.'], 422);
+        }
+
+        $token = Str::random(32);
+        $bulk = InvoiceBulkRequest::create([
+            'token' => $token,
+            'action_type' => $actionType,
+            'invoice_ids' => $invoices->pluck('id')->all(),
+            'reason' => $reason !== '' ? $reason : null,
+            'status' => 'pending',
+            'requested_by' => Auth::id(),
+        ]);
+
+        $labelMap = [
+            'edit' => 'EDIT / UNLOCK INVOICE',
+            'pelunasan' => 'PELUNASAN INVOICE',
+            'batal' => 'PEMBATALAN INVOICE',
+            'hapus' => 'HAPUS INVOICE',
+        ];
+        $aksiLabel = $labelMap[$actionType] ?? strtoupper($actionType);
+        $pengaju = Auth::user()->nama ?? 'Admin';
+        $approvalLink = route('tokabe.bulk.approval.page', $bulk->token);
+
+        $lines = [];
+        foreach ($invoices as $idx => $inv) {
+            $num = $idx + 1;
+            $tot = number_format((float) $inv->total_pembayaran, 0, ',', '.');
+            $lines[] = "{$num}. *{$inv->nomor_invoice}* - {$inv->customer} (Rp {$tot})";
+        }
+
+        $waMessage = "Halo Owner, saya *{$pengaju}* mengajukan permintaan massal *{$aksiLabel}* untuk *{$invoices->count()} invoice*:\n\n"
+            . implode("\n", $lines) . "\n";
+
+        if ($reason !== '') {
+            $waMessage .= "\n*Alasan:* {$reason}\n";
+        }
+
+        $waMessage .= "\nSilakan klik 1 link berikut untuk menyetujui atau menolak seluruh permintaan:\n"
+            . $approvalLink;
+
+        $waUrl = 'https://wa.me/628116029999?text=' . urlencode($waMessage);
+
+        return response()->json([
+            'status' => 'success',
+            'wa_url' => $waUrl,
+            'approval_url' => $approvalLink,
+            'count' => $invoices->count(),
+            'message' => 'Permintaan berhasil dicatat. Mengarahkan ke WhatsApp Owner...',
+        ]);
+    }
+
+    /**
+     * Halaman persetujuan 1 link khusus Pemilik (Owner) untuk multiple invoice dengan 1 perintah.
+     */
+    public function bulkApprovalPage(string $token)
+    {
+        $bulk = InvoiceBulkRequest::with(['requester', 'reviewer'])
+            ->where('token', $token)
+            ->firstOrFail();
+
+        $ids = is_array($bulk->invoice_ids) ? $bulk->invoice_ids : [];
+        $invoices = PenjualanTokabe::withTrashed()
+            ->whereIn('id', $ids)
+            ->orderByDesc('tgl_penjualan')
+            ->get();
+
+        return view('pages.invoices.tokabe.bulk-approval-tokabe', compact('bulk', 'invoices'));
+    }
+
+    /**
+     * Eksekusi persetujuan 1 perintah (edit / pelunasan / batal / hapus) oleh Pemilik.
+     */
+    public function approveBulkRequest(Request $request, string $token)
+    {
+        $bulk = InvoiceBulkRequest::where('token', $token)->firstOrFail();
+
+        if ($bulk->status !== 'pending') {
+            Alert::info('Sudah Diproses', 'Permintaan massal ini sudah diproses sebelumnya.');
+            return redirect()->route('tokabe.bulk.approval.page', $token);
+        }
+
+        $selectedIds = $request->input('selected_ids', $bulk->invoice_ids ?? []);
+        $selectedIds = array_values(array_intersect(
+            array_map('intval', is_array($selectedIds) ? $selectedIds : []),
+            array_map('intval', is_array($bulk->invoice_ids) ? $bulk->invoice_ids : [])
+        ));
+
+        if (empty($selectedIds)) {
+            Alert::warning('Pilih Invoice', 'Pilih minimal 1 invoice untuk disetujui.');
+            return redirect()->back();
+        }
+
+        $alasanBatal = trim((string) ($request->input('alasan_batal') ?: $bulk->reason ?: 'Dibatalkan berdasarkan persetujuan Owner'));
+
+        DB::beginTransaction();
+        try {
+            $invoices = PenjualanTokabe::whereIn('id', $selectedIds)->get();
+            $processed = 0;
+
+            foreach ($invoices as $inv) {
+                if ($bulk->action_type === 'edit') {
+                    $inv->update([
+                        'approval' => 'Unlock',
+                        'approved_at' => now(),
+                        'approved_by' => Auth::id(),
+                    ]);
+                    $processed++;
+                } elseif ($bulk->action_type === 'pelunasan') {
+                    if ($inv->status !== 'Lunas' && $inv->status !== 'Batal') {
+                        $jns = (stripos((string) $inv->jenis_pembayaran, 'Cash') !== false)
+                            ? 'Cash Lunas'
+                            : 'Transfer Lunas';
+                        $inv->update([
+                            'status' => 'Lunas',
+                            'sisa_pembayaran' => 0,
+                            'dp' => null,
+                            'jenis_pembayaran' => $jns,
+                        ]);
+                        $processed++;
+                    }
+                } elseif ($bulk->action_type === 'batal') {
+                    if ($inv->status !== 'Batal') {
+                        $inv->update([
+                            'status' => 'Batal',
+                            'alasan_batal' => $alasanBatal,
+                            'sisa_pembayaran' => 0,
+                        ]);
+                        $processed++;
+                    }
+                } elseif ($bulk->action_type === 'hapus') {
+                    $inv->delete();
+                    $processed++;
+                }
+            }
+
+            $bulk->update([
+                'status' => 'approved',
+                'reason' => $bulk->action_type === 'batal' ? $alasanBatal : $bulk->reason,
+                'reviewed_by' => Auth::id(),
+                'reviewed_at' => now(),
+            ]);
+
+            DB::commit();
+            Cache::flush();
+
+            Alert::success('Berhasil Disetujui', "Permintaan massal ({$bulk->action_type}) berhasil diproses untuk {$processed} invoice.");
+            return redirect()->route('list_invoice_tokabe');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Alert::error('Gagal Memproses', $e->getMessage());
+            return redirect()->back();
+        }
+    }
+
+    /**
+     * Eksekusi aksi massal langsung khusus Pemilik (Owner) tanpa request WA.
+     */
+    public function executeBulkOwnerAction(Request $request)
+    {
+        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+            return response()->json(['status' => 'error', 'message' => 'Hanya Pemilik (Owner) yang dapat menjalankan aksi langsung ini.'], 403);
+        }
+
+        $validated = $request->validate([
+            'action_type' => 'required|in:unlock,lock,pelunasan,batal,hapus',
+            'invoice_ids' => 'required|array|min:1',
+            'invoice_ids.*' => 'integer|exists:penjualan_tokabe,id',
+            'reason' => 'required_if:action_type,batal|nullable|string|max:1000',
+        ], [
+            'action_type.required' => 'Pilih 1 perintah terlebih dahulu.',
+            'invoice_ids.required' => 'Pilih minimal 1 invoice.',
+            'reason.required_if' => 'Alasan pembatalan wajib diisi.',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['invoice_ids'])));
+        $actionType = $validated['action_type'];
+        $reason = trim((string) ($validated['reason'] ?? ''));
+
+        if ($actionType === 'batal' && mb_strlen($reason) < 3) {
+            return response()->json(['status' => 'error', 'message' => 'Alasan pembatalan minimal 3 karakter.'], 422);
+        }
+
+        DB::beginTransaction();
+        try {
+            $invoices = PenjualanTokabe::whereIn('id', $ids)->get();
+            $processed = 0;
+
+            foreach ($invoices as $inv) {
+                if ($actionType === 'unlock') {
+                    $inv->update([
+                        'approval' => 'Unlock',
+                        'approved_at' => now(),
+                        'approved_by' => Auth::id(),
+                    ]);
+                    $processed++;
+                } elseif ($actionType === 'lock') {
+                    $inv->update([
+                        'approval' => 'Lock',
+                        'approved_at' => null,
+                    ]);
+                    $processed++;
+                } elseif ($actionType === 'pelunasan') {
+                    if ($inv->status !== 'Lunas' && $inv->status !== 'Batal') {
+                        $jns = (stripos((string) $inv->jenis_pembayaran, 'Cash') !== false)
+                            ? 'Cash Lunas'
+                            : 'Transfer Lunas';
+                        $inv->update([
+                            'status' => 'Lunas',
+                            'sisa_pembayaran' => 0,
+                            'dp' => null,
+                            'jenis_pembayaran' => $jns,
+                        ]);
+                        $processed++;
+                    }
+                } elseif ($actionType === 'batal') {
+                    if ($inv->status !== 'Batal') {
+                        $inv->update([
+                            'status' => 'Batal',
+                            'alasan_batal' => $reason,
+                            'sisa_pembayaran' => 0,
+                        ]);
+                        $processed++;
+                    }
+                } elseif ($actionType === 'hapus') {
+                    $inv->delete();
+                    $processed++;
+                }
+            }
+
+            DB::commit();
+            Cache::flush();
+
+            return response()->json([
+                'status' => 'success',
+                'processed' => $processed,
+                'message' => "Aksi massal ({$actionType}) berhasil diterapkan pada {$processed} invoice.",
+            ]);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Tolak permintaan massal oleh Pemilik.
+     */
+    public function rejectBulkRequest(string $token)
+    {
+        $bulk = InvoiceBulkRequest::where('token', $token)->firstOrFail();
+
+        $bulk->update([
+            'status' => 'rejected',
+            'reviewed_by' => Auth::id(),
+            'reviewed_at' => now(),
+        ]);
+
+        Alert::info('Ditolak', 'Permintaan massal invoice telah ditolak.');
+        return redirect()->route('list_invoice_tokabe');
     }
 }

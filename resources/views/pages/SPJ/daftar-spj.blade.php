@@ -307,7 +307,7 @@
         border: 1px solid #383E45 !important;
         color: #F8F9FA !important;
         border-radius: 6px !important;
-        padding: 4px 10px !important;
+        padding: 4px 28px 4px 10px !important;
         font-size: 13px !important;
     }
     .dataTables_wrapper .dataTables_filter input {

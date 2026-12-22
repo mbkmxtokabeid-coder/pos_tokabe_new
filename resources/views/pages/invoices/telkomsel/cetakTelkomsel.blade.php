@@ -520,27 +520,33 @@
         <div class="toolbar-inner">
             <div class="toolbar-brand">
                 <img src="{{ asset('images/LogoTKB.png') }}" alt="Logo TKB">
-                <div>
-                    <span class="toolbar-brand-title">TOKABE.ID &bull; Invoice Telkomsel</span>
+                <div class="toolbar-brand-text">
+                    <span class="toolbar-brand-title">TOKABE.ID &bull; Pratinjau Invoice Telkomsel</span>
                     <span class="toolbar-brand-sub" id="format-indicator">Format: A4 &bull; Portrait</span>
                 </div>
             </div>
             <div class="toolbar-controls">
-                <div class="control-group">
+                <div class="control-group" role="group" aria-label="Ukuran Kertas">
                     <span class="control-label">Kertas</span>
                     <button type="button" class="seg-btn active" data-paper="a4">A4</button>
                     <button type="button" class="seg-btn" data-paper="a5">A5</button>
                     <button type="button" class="seg-btn" data-paper="a6">A6</button>
                 </div>
-                <div class="control-group">
+                <div class="control-group" role="group" aria-label="Orientasi Kertas">
                     <span class="control-label">Orientasi</span>
                     <button type="button" class="seg-btn active" data-orient="portrait">Portrait</button>
                     <button type="button" class="seg-btn" data-orient="landscape">Landscape</button>
                 </div>
             </div>
             <div class="toolbar-actions">
-                <button type="button" id="btn-print" class="action-btn btn-print">Cetak (Print)</button>
-                <a href="{{ $pdfBaseUrl }}?paper=a4&orientation=portrait&type={{ urlencode($watermarkType) }}" id="btn-download-pdf" class="action-btn btn-pdf">Download PDF</a>
+                <button type="button" id="btn-print" class="action-btn btn-print">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    <span>Cetak (Print)</span>
+                </button>
+                <a href="{{ $pdfBaseUrl }}?paper=a4&orientation=portrait&type={{ urlencode($watermarkType) }}" id="btn-download-pdf" class="action-btn btn-pdf">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>Download PDF</span>
+                </a>
             </div>
         </div>
     </div>

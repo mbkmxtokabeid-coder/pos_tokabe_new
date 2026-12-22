@@ -18,6 +18,7 @@ use App\Http\Controllers\PenjualanTokabeController;
 use App\Http\Controllers\RekeningController;
 use App\Http\Controllers\SpbController;
 use App\Http\Controllers\SpjController;
+use App\Http\Controllers\SplController;
 use App\Http\Controllers\SptMasaController;
 use App\Http\Controllers\TokenController;
 use App\Http\Controllers\UserController;
@@ -122,6 +123,13 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/ubah-status-batal-tokabe/{id}', [PenjualanTokabeController::class, 'storeStatusBatal'])->middleware('role:Pemilik')->name('tokabe.status.batal');
             Route::post('/ubah-status-lunas-tokabe/{id}', [PenjualanTokabeController::class, 'statusLunas'])->middleware('role:Pemilik')->name('tokabe.status.lunas');
 
+            // TOKABE BULK REQUEST & APPROVAL (1 LINK WHATSAPP, 1 PERINTAH)
+            Route::post('/tokabe-bulk-request', [PenjualanTokabeController::class, 'submitBulkRequest'])->name('tokabe.bulk.request');
+            Route::post('/tokabe-bulk-owner-action', [PenjualanTokabeController::class, 'executeBulkOwnerAction'])->middleware('role:Pemilik')->name('tokabe.bulk.owner.action');
+            Route::get('/tokabe-bulk-approval/{token}', [PenjualanTokabeController::class, 'bulkApprovalPage'])->middleware('role:Pemilik')->name('tokabe.bulk.approval.page');
+            Route::post('/tokabe-bulk-approval/{token}/approve', [PenjualanTokabeController::class, 'approveBulkRequest'])->middleware('role:Pemilik')->name('tokabe.bulk.approval.approve');
+            Route::post('/tokabe-bulk-approval/{token}/reject', [PenjualanTokabeController::class, 'rejectBulkRequest'])->middleware('role:Pemilik')->name('tokabe.bulk.approval.reject');
+
             Route::get('/getInvoices/{id}', [CustomerController::class, 'getInvoices']);
 
             // ROUTE SPB
@@ -212,6 +220,22 @@ Route::group(['middleware' => ['auth']], function () {
             Route::delete('/delete-spj/{id}', [SpjController::class, 'destroy']);
             Route::put('/update-spj/{id}', [SpjController::class, 'update']);
             Route::get('/edit-spj/{id}', [SpjController::class, 'edit']);
+
+            // ROUTE SPL (Surat Penawaran Lokasi)
+            Route::get('/daftar-spl', [SplController::class, 'index'])->name('spl.index');
+            Route::get('/tambah-spl', [SplController::class, 'create'])->name('spl.create');
+            Route::get('/generate-spl-number', [SplController::class, 'generateNumberAjax'])->name('spl.generate-number');
+            Route::post('/store-spl', [SplController::class, 'store'])->name('spl.store');
+            Route::get('/edit-spl/{id}', [SplController::class, 'edit'])->name('spl.edit');
+            Route::put('/update-spl/{id}', [SplController::class, 'update'])->name('spl.update');
+            Route::post('/batal-spl/{id}', [SplController::class, 'cancel'])->name('spl.cancel');
+            Route::get('/cetak-spl/{id}', [SplController::class, 'cetak'])->name('spl.cetak');
+            Route::get('/download-spl-pdf/{id}', [SplController::class, 'downloadPdf'])->name('spl.pdf');
+            Route::post('/spl-request/{id}', [SplController::class, 'submitRequest'])->name('spl.request');
+            Route::get('/spl-approval/{id}', [SplController::class, 'approvalPage'])->name('spl.approval.page');
+            Route::post('/spl-approval/{id}/approve', [SplController::class, 'approveRequest'])->name('spl.approval.approve');
+            Route::post('/spl-approval/{id}/reject', [SplController::class, 'rejectRequest'])->name('spl.approval.reject');
+            Route::post('/spl-approval/{id}/lock', [SplController::class, 'lockSpl'])->name('spl.approval.lock');
 
             // ROUTE BARANG
             Route::get('listBarang', [BarangController::class, 'index'])->name('listBarang');

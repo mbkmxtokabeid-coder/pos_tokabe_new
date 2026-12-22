@@ -415,25 +415,26 @@
         line-height: 1.45;
     }
 
-    /* Column Widths & Alignments (15 Kolom Lengkap Sesuai DESIGN.md §13) */
-    #scroll-horizontal th:nth-child(1), #scroll-horizontal td:nth-child(1) { width: 45px; text-align: center !important; }
-    #scroll-horizontal th:nth-child(2), #scroll-horizontal td:nth-child(2) { width: 175px; text-align: left !important; }
-    #scroll-horizontal th:nth-child(3), #scroll-horizontal td:nth-child(3) { width: 220px; text-align: left !important; }
-    #scroll-horizontal th:nth-child(4), #scroll-horizontal td:nth-child(4) { width: 140px; text-align: left !important; }
-    #scroll-horizontal th:nth-child(5), #scroll-horizontal td:nth-child(5) { width: 165px; text-align: left !important; }
-    #scroll-horizontal th:nth-child(6), #scroll-horizontal td:nth-child(6) { width: 140px; min-width: 135px; text-align: center !important; }
-    #scroll-horizontal th:nth-child(7), #scroll-horizontal td:nth-child(7) { width: 130px; text-align: left !important; }
-    #scroll-horizontal th:nth-child(8), #scroll-horizontal td:nth-child(8) { width: 240px !important; min-width: 230px !important; max-width: 260px !important; text-align: center !important; }
-    #scroll-horizontal th:nth-child(9), #scroll-horizontal td:nth-child(9) { width: 320px; min-width: 280px; max-width: 450px; text-align: left !important; box-sizing: border-box !important; }
-    #scroll-horizontal th:nth-child(10), #scroll-horizontal td:nth-child(10) { width: 130px; text-align: right !important; font-variant-numeric: tabular-nums; }
-    #scroll-horizontal th:nth-child(11), #scroll-horizontal td:nth-child(11) { width: 155px; text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 600; }
-    #scroll-horizontal th:nth-child(12), #scroll-horizontal td:nth-child(12) { width: 150px; min-width: 140px; text-align: center !important; }
-    #scroll-horizontal th:nth-child(13), #scroll-horizontal td:nth-child(13) { width: 175px; min-width: 165px; text-align: center !important; }
-    #scroll-horizontal th:nth-child(14), #scroll-horizontal td:nth-child(14) { width: 140px; text-align: left !important; }
+    /* Column Widths & Alignments (16 Kolom termasuk Checkbox di Kolom 1) */
+    #scroll-horizontal th:nth-child(1), #scroll-horizontal td:nth-child(1) { width: 42px; min-width: 42px; text-align: center !important; }
+    #scroll-horizontal th:nth-child(2), #scroll-horizontal td:nth-child(2) { width: 45px; text-align: center !important; }
+    #scroll-horizontal th:nth-child(3), #scroll-horizontal td:nth-child(3) { width: 175px; text-align: left !important; }
+    #scroll-horizontal th:nth-child(4), #scroll-horizontal td:nth-child(4) { width: 220px; text-align: left !important; }
+    #scroll-horizontal th:nth-child(5), #scroll-horizontal td:nth-child(5) { width: 140px; text-align: left !important; }
+    #scroll-horizontal th:nth-child(6), #scroll-horizontal td:nth-child(6) { width: 165px; text-align: left !important; }
+    #scroll-horizontal th:nth-child(7), #scroll-horizontal td:nth-child(7) { width: 140px; min-width: 135px; text-align: center !important; }
+    #scroll-horizontal th:nth-child(8), #scroll-horizontal td:nth-child(8) { width: 130px; text-align: left !important; }
+    #scroll-horizontal th:nth-child(9), #scroll-horizontal td:nth-child(9) { width: 240px !important; min-width: 230px !important; max-width: 260px !important; text-align: center !important; }
+    #scroll-horizontal th:nth-child(10), #scroll-horizontal td:nth-child(10) { width: 320px; min-width: 280px; max-width: 450px; text-align: left !important; box-sizing: border-box !important; }
+    #scroll-horizontal th:nth-child(11), #scroll-horizontal td:nth-child(11) { width: 130px; text-align: right !important; font-variant-numeric: tabular-nums; }
+    #scroll-horizontal th:nth-child(12), #scroll-horizontal td:nth-child(12) { width: 155px; text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 600; }
+    #scroll-horizontal th:nth-child(13), #scroll-horizontal td:nth-child(13) { width: 150px; min-width: 140px; text-align: center !important; }
+    #scroll-horizontal th:nth-child(14), #scroll-horizontal td:nth-child(14) { width: 175px; min-width: 165px; text-align: center !important; }
+    #scroll-horizontal th:nth-child(15), #scroll-horizontal td:nth-child(15) { width: 140px; text-align: left !important; }
 
-    /* Kolom Aksi Sticky di Kanan (Kolom 15) — Akses Cepat Tanpa Perlu Scroll Horizontal */
-    #scroll-horizontal th:nth-child(15),
-    #scroll-horizontal td:nth-child(15) {
+    /* Kolom Aksi Sticky di Kanan (Kolom Terakhir / Kolom 16) — Akses Cepat Tanpa Perlu Scroll Horizontal */
+    #scroll-horizontal th:last-child,
+    #scroll-horizontal td:last-child {
         width: 80px !important;
         min-width: 80px !important;
         max-width: 80px !important;
@@ -444,59 +445,59 @@
         box-shadow: -4px 0 10px rgba(0, 0, 0, 0.45) !important;
         z-index: 10 !important;
     }
-    #scroll-horizontal thead th:nth-child(15) {
+    #scroll-horizontal thead th:last-child {
         z-index: 25 !important;
         background: var(--bg-surface-2, #1E293B) !important;
     }
-    #scroll-horizontal tbody tr:hover td:nth-child(15) {
+    #scroll-horizontal tbody tr:hover td:last-child {
         background: #1b2332 !important;
     }
-    #scroll-horizontal tbody tr.is-expanded td:nth-child(15) {
+    #scroll-horizontal tbody tr.is-expanded td:last-child {
         background: #161c28 !important;
     }
 
     /* Stacking Context Dropdown agar Selalu di Atas Sticky Baris Lainnya */
-    #scroll-horizontal tbody td:nth-child(15):has(.show),
-    #scroll-horizontal tbody td:nth-child(15):focus-within {
+    #scroll-horizontal tbody td:last-child:has(.show),
+    #scroll-horizontal tbody td:last-child:focus-within {
         z-index: 1050 !important;
     }
 
     /* Header padding for centered sortable columns */
-    #scroll-horizontal thead th:nth-child(6),
-    #scroll-horizontal thead th:nth-child(8),
-    #scroll-horizontal thead th:nth-child(12),
-    #scroll-horizontal thead th:nth-child(13) {
+    #scroll-horizontal thead th:nth-child(7),
+    #scroll-horizontal thead th:nth-child(9),
+    #scroll-horizontal thead th:nth-child(13),
+    #scroll-horizontal thead th:nth-child(14) {
         text-align: center !important;
         padding-left: 20px !important;
         padding-right: 28px !important;
     }
 
-    #scroll-horizontal tbody td:nth-child(2),
     #scroll-horizontal tbody td:nth-child(3),
     #scroll-horizontal tbody td:nth-child(4),
-    #scroll-horizontal tbody td:nth-child(14) {
+    #scroll-horizontal tbody td:nth-child(5),
+    #scroll-horizontal tbody td:nth-child(15) {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    #scroll-horizontal tbody td:nth-child(2) .d-flex {
+    #scroll-horizontal tbody td:nth-child(3) .d-flex {
         min-width: 0;
     }
 
-    #scroll-horizontal tbody td:nth-child(2) p {
+    #scroll-horizontal tbody td:nth-child(3) p {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
         transition: color 240ms cubic-bezier(0.2, 0, 0, 1);
     }
 
-    #scroll-horizontal tbody td:nth-child(6),
     #scroll-horizontal tbody td:nth-child(7),
-    #scroll-horizontal tbody td:nth-child(10),
+    #scroll-horizontal tbody td:nth-child(8),
     #scroll-horizontal tbody td:nth-child(11),
     #scroll-horizontal tbody td:nth-child(12),
-    #scroll-horizontal tbody td:nth-child(13) {
+    #scroll-horizontal tbody td:nth-child(13),
+    #scroll-horizontal tbody td:nth-child(14) {
         white-space: nowrap !important;
     }
 
@@ -642,7 +643,7 @@
         background-color: #1E293B !important;
     }
 
-    #scroll-horizontal tbody tr:hover td:nth-child(2) p {
+    #scroll-horizontal tbody tr:hover td:nth-child(3) p {
         color: #ffffff !important;
     }
 
@@ -651,7 +652,7 @@
         background-color: #172336 !important;
     }
 
-    #scroll-horizontal tbody tr.is-expanded td:nth-child(2) p {
+    #scroll-horizontal tbody tr.is-expanded td:nth-child(3) p {
         color: #ffffff !important;
     }
 
@@ -1797,12 +1798,84 @@
                       </div>
                   </div>
 
+                  @php
+                      $isOwnerBulk = Auth::check() && Auth::user()->role === 'Pemilik';
+                      $invoiceBulkMeta = [];
+                      foreach ($penjualan as $invMeta) {
+                          $isTelkMeta = !empty($invMeta->is_telkomsel);
+                          $invoiceBulkMeta[(string) $invMeta->id] = [
+                              'nomor' => $invMeta->nomor_invoice,
+                              'cetak_asli' => $isTelkMeta
+                                  ? route('cetak.inv.telkomsel', ['id' => $invMeta->id, 'type' => 'asli'])
+                                  : route('cetak.inv.tkb', ['id' => $invMeta->id, 'type' => 'asli']),
+                              'cetak_copy' => $isTelkMeta
+                                  ? route('cetak.inv.telkomsel', ['id' => $invMeta->id, 'type' => 'copy'])
+                                  : route('cetak.inv.tkb', ['id' => $invMeta->id, 'type' => 'copy']),
+                              'pdf_asli' => $isTelkMeta
+                                  ? route('download.inv.telkomsel.pdf', ['id' => $invMeta->id, 'paper' => 'a4', 'orientation' => 'portrait', 'type' => 'asli'])
+                                  : route('download.inv.tkb.pdf', ['id' => $invMeta->id, 'paper' => 'a4', 'orientation' => 'portrait', 'type' => 'asli']),
+                              'pdf_copy' => $isTelkMeta
+                                  ? route('download.inv.telkomsel.pdf', ['id' => $invMeta->id, 'paper' => 'a4', 'orientation' => 'portrait', 'type' => 'copy'])
+                                  : route('download.inv.tkb.pdf', ['id' => $invMeta->id, 'paper' => 'a4', 'orientation' => 'portrait', 'type' => 'copy']),
+                              'approval' => route('tokabe.approval.page', $invMeta->id),
+                          ];
+                      }
+                  @endphp
+
+                  {{-- BULK ACTION BAR (MENYATU DENGAN FILTER BAR TABEL) --}}
+                  <div id="bulk-invoice-bar" class="d-none align-items-center justify-content-between flex-wrap gap-2 px-3 py-2" style="background: #111827; border-bottom: 1px solid var(--border-subtle, #1E293B);">
+                      <div class="d-flex align-items-center gap-3">
+                          <span id="bulk-selected-count" class="fw-semibold" style="font-size: 12.5px; color: #F1F5F9; font-variant-numeric: tabular-nums;">0 dipilih</span>
+                          <button type="button" id="btn-clear-bulk-select" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 12px; color: #94A3B8;" onclick="clearBulkInvoiceSelection()">
+                              Batal pilih
+                          </button>
+                      </div>
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                          <select id="bulk-action-type" class="form-select form-select-sm dash-select" style="min-width: 220px; height: 32px; font-size: 12.5px;" onchange="updateBulkActionButtonLabel()">
+                              <option value="">Pilih aksi massal...</option>
+                              <optgroup label="Cetak &amp; Download">
+                                  <option value="cetak_asli">Cetak Invoice (Asli)</option>
+                                  <option value="cetak_copy">Cetak Invoice (Copy)</option>
+                                  <option value="download_asli">Download PDF (Asli)</option>
+                                  <option value="download_copy">Download PDF (Copy)</option>
+                              </optgroup>
+                              @if($isOwnerBulk)
+                              <optgroup label="Aksi Pemilik">
+                                  <option value="approval_page">Halaman Approval</option>
+                                  <option value="owner_unlock">Unlock Invoice</option>
+                                  <option value="owner_lock">Lock Invoice</option>
+                                  <option value="owner_pelunasan">Pelunasan</option>
+                                  <option value="owner_batal">Batalkan Invoice</option>
+                                  <option value="owner_hapus">Hapus Invoice</option>
+                              </optgroup>
+                              @else
+                              <optgroup label="Request ke WA Owner">
+                                  <option value="edit">Request Edit / Unlock</option>
+                                  <option value="pelunasan">Request Pelunasan</option>
+                                  <option value="batal">Request Batal</option>
+                                  <option value="hapus">Request Hapus</option>
+                              </optgroup>
+                              @endif
+                          </select>
+                          <button type="button" id="btn-send-bulk-wa" class="btn btn-sm fw-medium d-inline-flex align-items-center gap-1" style="height: 32px; padding: 0 12px; font-size: 12.5px; white-space: nowrap; border-radius: 6px; background: #1E293B; color: #F1F5F9; border: 1px solid #334155;" onclick="handleBulkInvoiceRequest()">
+                              <i class="ri-arrow-right-line fs-14"></i> <span>Terapkan</span>
+                          </button>
+                          <button type="button" id="btn-cancel-bulk-download" class="btn btn-sm d-none align-items-center gap-1" style="height: 32px; padding: 0 12px; font-size: 12.5px; white-space: nowrap; border-radius: 6px; background: rgba(239, 68, 68, 0.14); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.35);" onclick="cancelBulkDownload()">
+                              <i class="ri-stop-circle-line fs-14"></i> <span>Batal Download</span>
+                          </button>
+                      </div>
+                  </div>
+
                   <div class="card-body p-0" style="overflow-x: auto; width: 100%; max-width: 100%;">
                           <table id="scroll-horizontal" class="table align-middle table-hover mb-0" aria-label="Daftar invoice Tokabe">
 
                               <thead>
 
                                   <tr style="background:var(--bg-surface-2,#1E293B);">
+
+                                      <th scope="col" class="text-center" style="width: 38px;">
+                                          <input type="checkbox" class="form-check-input" id="check-all-invoices" title="Pilih semua pada halaman ini" aria-label="Pilih semua invoice">
+                                      </th>
 
                                       <th scope="col">No</th>
 
@@ -1849,6 +1922,10 @@
 
 
                                   <tr style="border-bottom:1px solid var(--border-subtle,#1E293B);">
+
+                                    <td class="text-center">
+                                        <input type="checkbox" class="form-check-input invoice-bulk-checkbox" value="{{ $inv->id }}" data-nomor="{{ $inv->nomor_invoice }}" data-customer="{{ $inv->customer }}" aria-label="Pilih invoice {{ $inv->nomor_invoice }}">
+                                    </td>
 
                                     <td class="text-center text-muted fw-semibold">{{$loop->iteration}}</td>
 
@@ -2327,6 +2404,9 @@
 <script>
 
     let invoiceTable = null;
+    const hasBulkCheckboxCol = true;
+    const colOffset = 1;
+    const invoiceBulkMetaMap = @json($invoiceBulkMeta ?? []);
 
     // Quick Status Filter Tabs
     function filterTableStatus(btnOrStatus, maybeStatus) {
@@ -2343,9 +2423,9 @@
 
         if (invoiceTable) {
             if (status) {
-                invoiceTable.column(5).search('^' + status + '$', true, false).draw();
+                invoiceTable.column(5 + colOffset).search('^' + status + '$', true, false).draw();
             } else {
-                invoiceTable.column(5).search('').draw();
+                invoiceTable.column(5 + colOffset).search('').draw();
             }
         }
     }
@@ -2354,27 +2434,460 @@
         if (invoiceTable) {
             if (rekening) {
                 const escaped = $.fn.dataTable.util.escapeRegex(rekening);
-                invoiceTable.column(12).search('^' + escaped + '$', true, false).draw();
+                invoiceTable.column(12 + colOffset).search('^' + escaped + '$', true, false).draw();
             } else {
-                invoiceTable.column(12).search('').draw();
+                invoiceTable.column(12 + colOffset).search('').draw();
             }
         }
     }
 
+    const selectedInvoiceIds = new Set();
+
+    function syncBulkInvoiceBar() {
+        const count = selectedInvoiceIds.size;
+        const bar = document.getElementById('bulk-invoice-bar');
+        const badge = document.getElementById('bulk-selected-count');
+        if (!bar || !badge) return;
+        if (count > 0) {
+            bar.classList.remove('d-none');
+            bar.classList.add('d-flex');
+            badge.textContent = count + ' invoice dipilih';
+        } else {
+            bar.classList.add('d-none');
+            bar.classList.remove('d-flex');
+            const sel = document.getElementById('bulk-action-type');
+            if (sel) sel.value = '';
+        }
+
+        const visibleBoxes = document.querySelectorAll('#scroll-horizontal tbody .invoice-bulk-checkbox');
+        const checkAll = document.getElementById('check-all-invoices');
+        if (checkAll && visibleBoxes.length > 0) {
+            let checkedCount = 0;
+            visibleBoxes.forEach((cb) => {
+                cb.checked = selectedInvoiceIds.has(String(cb.value));
+                if (cb.checked) checkedCount++;
+            });
+            checkAll.checked = checkedCount === visibleBoxes.length;
+            checkAll.indeterminate = checkedCount > 0 && checkedCount < visibleBoxes.length;
+        } else if (checkAll) {
+            checkAll.checked = false;
+            checkAll.indeterminate = false;
+        }
+    }
+
+    function clearBulkInvoiceSelection() {
+        selectedInvoiceIds.clear();
+        syncBulkInvoiceBar();
+        updateBulkActionButtonLabel();
+    }
+
+    function updateBulkActionButtonLabel() {
+        const sel = document.getElementById('bulk-action-type');
+        const btn = document.getElementById('btn-send-bulk-wa');
+        if (!sel || !btn) return;
+        const val = sel.value;
+
+        btn.style.background = '#1E293B';
+        btn.style.color = '#F1F5F9';
+        btn.style.borderColor = '#334155';
+
+        if (val === 'cetak_asli' || val === 'cetak_copy') {
+            btn.style.background = '#4F46E5';
+            btn.style.borderColor = '#6366F1';
+            btn.innerHTML = '<i class="ri-printer-line fs-14"></i> <span>Cetak</span>';
+        } else if (val === 'download_asli' || val === 'download_copy') {
+            btn.style.background = '#0284C7';
+            btn.style.borderColor = '#0EA5E9';
+            btn.innerHTML = '<i class="ri-download-2-line fs-14"></i> <span>Download PDF</span>';
+        } else if (val === 'approval_page') {
+            btn.style.background = '#0F766E';
+            btn.style.borderColor = '#14B8A6';
+            btn.innerHTML = '<i class="ri-shield-check-line fs-14"></i> <span>Buka Approval</span>';
+        } else if (val.startsWith('owner_')) {
+            if (val === 'owner_batal' || val === 'owner_hapus') {
+                btn.style.background = '#DC2626';
+                btn.style.borderColor = '#EF4444';
+            } else {
+                btn.style.background = '#4F46E5';
+                btn.style.borderColor = '#6366F1';
+            }
+            btn.innerHTML = '<i class="ri-check-line fs-14"></i> <span>Terapkan</span>';
+        } else if (val === 'edit' || val === 'pelunasan' || val === 'batal' || val === 'hapus') {
+            btn.style.background = '#059669';
+            btn.style.borderColor = '#10B981';
+            btn.innerHTML = '<i class="ri-whatsapp-line fs-14"></i> <span>Kirim WA</span>';
+        } else {
+            btn.innerHTML = '<i class="ri-arrow-right-line fs-14"></i> <span>Terapkan</span>';
+        }
+    }
+
+    let bulkDownloadAbortController = null;
+    let isBulkDownloadCancelled = false;
+
+    function cancelBulkDownload() {
+        isBulkDownloadCancelled = true;
+        if (bulkDownloadAbortController) {
+            try { bulkDownloadAbortController.abort(); } catch (e) {}
+        }
+    }
+
+    async function downloadMultipleInvoicesPdf(ids, mode) {
+        const btn = document.getElementById('btn-send-bulk-wa');
+        const btnCancel = document.getElementById('btn-cancel-bulk-download');
+        const selAction = document.getElementById('bulk-action-type');
+
+        isBulkDownloadCancelled = false;
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border" style="width:14px;height:14px;border-width:2px;"></span><span>Mengunduh 0/' + ids.length + '...</span>';
+        }
+        if (btnCancel) {
+            btnCancel.classList.remove('d-none');
+            btnCancel.classList.add('d-inline-flex');
+        }
+        if (selAction) selAction.disabled = true;
+
+        let downloaded = 0;
+        try {
+            for (let i = 0; i < ids.length; i++) {
+                if (isBulkDownloadCancelled) break;
+
+                const meta = invoiceBulkMetaMap[String(ids[i])];
+                if (!meta) continue;
+                const url = mode === 'copy' ? meta.pdf_copy : meta.pdf_asli;
+                if (!url) continue;
+
+                if (btn) {
+                    btn.innerHTML = '<span class="spinner-border" style="width:14px;height:14px;border-width:2px;"></span><span>Mengunduh ' + (i + 1) + '/' + ids.length + '...</span>';
+                }
+
+                bulkDownloadAbortController = new AbortController();
+                const res = await fetch(url, {
+                    credentials: 'same-origin',
+                    signal: bulkDownloadAbortController.signal
+                });
+                if (!res.ok) continue;
+                const blob = await res.blob();
+                if (isBulkDownloadCancelled) break;
+
+                const cd = res.headers.get('Content-Disposition') || '';
+                const match = cd.match(/filename="?([^";]+)"?/i);
+                const safeNo = String(meta.nomor || ('Invoice_' + ids[i])).replace(/[^A-Za-z0-9\-_]/g, '_');
+                const filename = match ? match[1] : (`Invoice_${safeNo}${mode === 'copy' ? '_COPY' : ''}.pdf`);
+
+                const a = document.createElement('a');
+                const objUrl = URL.createObjectURL(blob);
+                a.href = objUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+                downloaded++;
+
+                if (i < ids.length - 1 && !isBulkDownloadCancelled) {
+                    await new Promise((r) => setTimeout(r, 350));
+                }
+            }
+
+            if (isBulkDownloadCancelled) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Download Dibatalkan',
+                    text: 'Proses download dihentikan (' + downloaded + ' dari ' + ids.length + ' PDF sudah terunduh). Anda dapat langsung menjalankan perintah lain.',
+                    timer: 2200,
+                    showConfirmButton: false
+                });
+            } else {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Download Selesai',
+                    text: downloaded + ' file PDF invoice berhasil diunduh.',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                clearBulkInvoiceSelection();
+            }
+        } catch (err) {
+            if (err && err.name === 'AbortError') {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Download Dibatalkan',
+                    text: 'Proses download dihentikan (' + downloaded + ' dari ' + ids.length + ' PDF sudah terunduh). Anda dapat langsung menjalankan perintah lain.',
+                    timer: 2200,
+                    showConfirmButton: false
+                });
+            } else {
+                Swal.fire('Gagal', 'Terjadi kesalahan saat mengunduh beberapa PDF.', 'error');
+            }
+        } finally {
+            bulkDownloadAbortController = null;
+            isBulkDownloadCancelled = false;
+            if (btnCancel) {
+                btnCancel.classList.add('d-none');
+                btnCancel.classList.remove('d-inline-flex');
+            }
+            if (selAction) selAction.disabled = false;
+            if (btn) {
+                btn.disabled = false;
+                updateBulkActionButtonLabel();
+            }
+        }
+    }
+
+    function sendOwnerBulkAction(ownerAction, ids, reason) {
+        const btn = document.getElementById('btn-send-bulk-wa');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border" style="width:14px;height:14px;border-width:2px;"></span><span>Memproses...</span>';
+        }
+
+        fetch("{{ route('tokabe.bulk.owner.action') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                action_type: ownerAction,
+                invoice_ids: ids,
+                reason: reason || ''
+            })
+        })
+        .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
+        .then(({ ok, body }) => {
+            if (!ok || body.status !== 'success') {
+                throw new Error(body.message || 'Gagal menjalankan aksi massal.');
+            }
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil',
+                text: body.message,
+                timer: 1800,
+                showConfirmButton: false
+            }).then(() => window.location.reload());
+        })
+        .catch((err) => {
+            Swal.fire('Gagal', err.message || 'Terjadi kesalahan.', 'error');
+        })
+        .finally(() => {
+            if (btn) {
+                btn.disabled = false;
+                updateBulkActionButtonLabel();
+            }
+        });
+    }
+
+    function sendBulkRequestPayload(actionType, ids, reason) {
+        const btn = document.getElementById('btn-send-bulk-wa');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border" style="width:14px;height:14px;border-width:2px;"></span><span>Memproses...</span>';
+        }
+
+        fetch("{{ route('tokabe.bulk.request') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                action_type: actionType,
+                invoice_ids: ids,
+                reason: reason || ''
+            })
+        })
+        .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
+        .then(({ ok, body }) => {
+            if (!ok || body.status !== 'success' || !body.wa_url) {
+                throw new Error(body.message || 'Gagal membuat link request massal.');
+            }
+            window.open(body.wa_url, '_blank', 'noopener,noreferrer');
+            clearBulkInvoiceSelection();
+            Swal.fire({
+                icon: 'success',
+                title: 'Request Terkirim',
+                text: '1 link persetujuan untuk ' + body.count + ' invoice berhasil dibuat dan dibuka di WhatsApp Owner.',
+                timer: 2200,
+                showConfirmButton: false
+            });
+        })
+        .catch((err) => {
+            Swal.fire('Gagal', err.message || 'Terjadi kesalahan saat mengirim request.', 'error');
+        })
+        .finally(() => {
+            if (btn) {
+                btn.disabled = false;
+                updateBulkActionButtonLabel();
+            }
+        });
+    }
+
+    function handleBulkInvoiceRequest() {
+        const ids = Array.from(selectedInvoiceIds).map((v) => parseInt(v, 10)).filter((v) => !isNaN(v));
+        if (ids.length === 0) {
+            Swal.fire('Belum Ada Pilihan', 'Centang minimal 1 invoice terlebih dahulu.', 'warning');
+            return;
+        }
+
+        const actionType = document.getElementById('bulk-action-type').value;
+        if (!actionType) {
+            Swal.fire('Pilih 1 Perintah', 'Pilih 1 jenis perintah terlebih dahulu.', 'warning');
+            return;
+        }
+
+        // 1. CETAK LANGSUNG (ASLI / COPY) — BUKA TAB SESUAI INVOICE TANPA REQUEST OWNER
+        if (actionType === 'cetak_asli' || actionType === 'cetak_copy') {
+            const key = actionType === 'cetak_copy' ? 'cetak_copy' : 'cetak_asli';
+            ids.forEach((id) => {
+                const meta = invoiceBulkMetaMap[String(id)];
+                if (meta && meta[key]) {
+                    window.open(meta[key], '_blank', 'noopener,noreferrer');
+                }
+            });
+            return;
+        }
+
+        // 2. DOWNLOAD SEMUA PDF TERPILIH (ASLI / COPY) — LANGSUNG DOWNLOAD TANPA REQUEST OWNER
+        if (actionType === 'download_asli' || actionType === 'download_copy') {
+            downloadMultipleInvoicesPdf(ids, actionType === 'download_copy' ? 'copy' : 'asli');
+            return;
+        }
+
+        // 3. HALAMAN APPROVAL (KHUSUS OWNER) — LANGSUNG BUKA TAB PER INVOICE
+        if (actionType === 'approval_page') {
+            ids.forEach((id) => {
+                const meta = invoiceBulkMetaMap[String(id)];
+                if (meta && meta.approval) {
+                    window.open(meta.approval, '_blank', 'noopener,noreferrer');
+                }
+            });
+            return;
+        }
+
+        // 4. AKSI LANGSUNG OWNER (UNLOCK / LOCK / PELUNASAN / BATAL / HAPUS)
+        if (actionType.startsWith('owner_')) {
+            const ownerAction = actionType.replace('owner_', '');
+            const ownerLabels = {
+                unlock: 'Unlock / Buka Akses Edit',
+                lock: 'Lock / Kunci Invoice',
+                pelunasan: 'Pelunasan Invoice',
+                batal: 'Batalkan Invoice',
+                hapus: 'Hapus Invoice'
+            };
+            const lbl = ownerLabels[ownerAction] || ownerAction;
+
+            if (ownerAction === 'batal') {
+                Swal.fire({
+                    title: lbl + ' (' + ids.length + ' Invoice)',
+                    input: 'textarea',
+                    inputLabel: 'Alasan Pembatalan (Wajib)',
+                    inputPlaceholder: 'Tuliskan alasan pembatalan...',
+                    showCancelButton: true,
+                    confirmButtonColor: '#EF4444',
+                    cancelButtonColor: '#212529',
+                    confirmButtonText: 'Ya, Batalkan Semua',
+                    cancelButtonText: 'Batal',
+                    inputValidator: (val) => {
+                        if (!val || val.trim().length < 3) {
+                            return 'Alasan pembatalan wajib diisi (minimal 3 karakter).';
+                        }
+                    }
+                }).then((res) => {
+                    if (res.isConfirmed) {
+                        sendOwnerBulkAction(ownerAction, ids, res.value.trim());
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: lbl + ' (' + ids.length + ' Invoice)?',
+                    text: 'Perintah ini akan langsung diterapkan pada ' + ids.length + ' invoice yang dipilih.',
+                    icon: ownerAction === 'hapus' ? 'warning' : 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: ownerAction === 'hapus' ? '#EF4444' : '#4F46E5',
+                    cancelButtonColor: '#212529',
+                    confirmButtonText: 'Ya, Jalankan',
+                    cancelButtonText: 'Batal'
+                }).then((res) => {
+                    if (res.isConfirmed) {
+                        sendOwnerBulkAction(ownerAction, ids, '');
+                    }
+                });
+            }
+            return;
+        }
+
+        // 5. REQUEST KE WA OWNER (KHUSUS ROLE SELAIN PEMILIK — 1 PERINTAH, 1 LINK)
+        const labelMap = {
+            edit: 'Request Edit / Unlock',
+            pelunasan: 'Request Pelunasan',
+            batal: 'Request Batal',
+            hapus: 'Request Hapus'
+        };
+        const label = labelMap[actionType] || actionType;
+
+        if (actionType === 'batal') {
+            Swal.fire({
+                title: label + ' (' + ids.length + ' Invoice)',
+                text: 'Masukkan alasan pembatalan yang akan dikirim ke Owner dalam 1 link WhatsApp:',
+                input: 'textarea',
+                inputPlaceholder: 'Tuliskan alasan pembatalan...',
+                showCancelButton: true,
+                confirmButtonColor: '#10B981',
+                cancelButtonColor: '#212529',
+                confirmButtonText: 'Kirim ke WA Owner',
+                cancelButtonText: 'Batal',
+                inputValidator: (val) => {
+                    if (!val || val.trim().length < 3) {
+                        return 'Alasan pembatalan wajib diisi (minimal 3 karakter).';
+                    }
+                }
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    sendBulkRequestPayload(actionType, ids, res.value.trim());
+                }
+            });
+        } else {
+            Swal.fire({
+                title: label + ' (' + ids.length + ' Invoice)?',
+                text: 'Semua ' + ids.length + ' invoice terpilih akan digabung dalam 1 link persetujuan dan dikirim ke WhatsApp Owner.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#10B981',
+                cancelButtonColor: '#212529',
+                confirmButtonText: 'Ya, Kirim ke WA Owner',
+                cancelButtonText: 'Batal'
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    sendBulkRequestPayload(actionType, ids, '');
+                }
+            });
+        }
+    }
+
     $(document).ready(function() {
+
+        const baseColumnDefs = [
+            { orderable: false, targets: hasBulkCheckboxCol ? [0, 1, 4, 7, 9, 15] : [0, 3, 6, 8, 14] },
+            { width: '240px', targets: 7 + colOffset, className: 'text-center' },
+            { width: '270px', targets: 8 + colOffset },
+            { width: '80px', targets: 14 + colOffset, className: 'text-center' }
+        ];
+        if (hasBulkCheckboxCol) {
+            baseColumnDefs.unshift({ width: '38px', targets: 0, className: 'text-center' });
+        }
 
         invoiceTable = $('#scroll-horizontal').DataTable({
             autoWidth: false,
             scrollX: false,
             ordering: true,
             bSort: true,
-            order: [[4, 'desc']],
-            columnDefs: [
-                { orderable: false, targets: [0, 3, 6, 8, 14] },
-                { width: '240px', targets: 7, className: 'text-center' },
-                { width: '270px', targets: 8 },
-                { width: '80px', targets: 14, className: 'text-center' }
-            ],
+            order: [[4 + colOffset, 'desc']],
+            columnDefs: baseColumnDefs,
             dom: "<'dataTables_controls_top'lf><'table-responsive mb-0't><'dataTables_controls_bottom'ip>",
             pageLength: 25,
             lengthMenu: [
@@ -2403,6 +2916,7 @@
                 $('#scroll-horizontal tbody tr').addClass('is-expanded');
                 $('#scroll-horizontal .row-expand-indicator').attr('aria-expanded', 'true');
             }
+            syncBulkInvoiceBar();
             adjustInvoiceTable();
         });
 
@@ -2410,9 +2924,34 @@
         invoiceTable.on('order.dt search.dt draw.dt', function () {
             const pageInfo = invoiceTable.page.info();
             const start = pageInfo ? pageInfo.start : 0;
-            invoiceTable.column(0, {search:'applied', order:'applied'}).nodes().each(function (cell, i) {
+            invoiceTable.column(colOffset, {search:'applied', order:'applied'}).nodes().each(function (cell, i) {
                 cell.innerHTML = start + i + 1;
             });
+        });
+
+        // Event multiple checklist invoice
+        $(document).on('change', '#scroll-horizontal tbody .invoice-bulk-checkbox', function () {
+            const val = String(this.value);
+            if (this.checked) {
+                selectedInvoiceIds.add(val);
+            } else {
+                selectedInvoiceIds.delete(val);
+            }
+            syncBulkInvoiceBar();
+        });
+
+        $(document).on('change', '#check-all-invoices', function () {
+            const checked = this.checked;
+            $('#scroll-horizontal tbody .invoice-bulk-checkbox').each(function () {
+                const val = String(this.value);
+                this.checked = checked;
+                if (checked) {
+                    selectedInvoiceIds.add(val);
+                } else {
+                    selectedInvoiceIds.delete(val);
+                }
+            });
+            syncBulkInvoiceBar();
         });
 
         function adjustInvoiceTable() {

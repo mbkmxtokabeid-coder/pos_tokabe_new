@@ -94,6 +94,7 @@
         "/addInvoiceTokabe",
         "/daftar-spb",
         "/daftar-spj",
+        "/daftar-spl",
         "/pembelian",
         "/beban-belanja",
         "/items",
@@ -1503,11 +1504,11 @@
                     <div class="sidebar-divider"></div>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link {{ (Request::is('daftar-spb*') || Request::is('spj*')) ? 'active' : '' }}" href="#sidebarSurat" data-bs-toggle="collapse" role="button" aria-expanded="{{ (Request::is('daftar-spb*') || Request::is('spj*')) ? 'true' : 'false' }}" aria-controls="sidebarSurat">
+                        <a class="nav-link menu-link {{ (Request::is('daftar-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) ? 'active' : '' }}" href="#sidebarSurat" data-bs-toggle="collapse" role="button" aria-expanded="{{ (Request::is('daftar-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) ? 'true' : 'false' }}" aria-controls="sidebarSurat">
                             <span class="icon-box"><i class="las la-envelope-open-text menu-icon"></i></span>
                             <span class="menu-text" data-key="t-invoices">Surat</span>
                         </a>
-                        <div class="collapse menu-dropdown {{ (Request::is('daftar-spb*') || Request::is('spj*')) ? 'show' : '' }}" id="sidebarSurat">
+                        <div class="collapse menu-dropdown {{ (Request::is('daftar-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) ? 'show' : '' }}" id="sidebarSurat">
                             <ul class="nav nav-sm flex-column sub-menu-list">
                                 <li class="nav-item">
                                     <a class="nav-link menu-link {{ Request::is('daftar-spb*') ? 'active' : '' }}" href="{{ route('daftar-spb') }}">
@@ -1515,8 +1516,13 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link menu-link {{ Request::is('spj*') ? 'active' : '' }}" href="{{ route('spj.index') }}">
+                                    <a class="nav-link menu-link {{ (Request::is('spj*') || Request::is('daftar-spj*')) ? 'active' : '' }}" href="{{ route('spj.index') }}">
                                         <i class="ri-mail-send-line sub-menu-icon"></i> <span class="menu-text">SPJ</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link {{ (Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) ? 'active' : '' }}" href="{{ route('spl.index') }}">
+                                        <i class="ri-map-pin-line sub-menu-icon"></i> <span class="menu-text">SPL</span>
                                     </a>
                                 </li>
                             </ul>

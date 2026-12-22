@@ -143,8 +143,7 @@
             cursor: pointer;
             text-decoration: none;
         }
-        .btn-print { background: linear-gradient(135deg, #D49A45 0%, #B87B28 100%); color: #1E0F08; }
-        .btn-back { background: rgba(255, 255, 255, 0.12); color: #F5E6CC; border: 1px solid rgba(212, 163, 89, 0.35); }
+        .btn-print { background: #FFFFFF; color: #2A160E; }
 
         /* PREVIEW STAGE */
         .preview-stage {
@@ -459,27 +458,29 @@
         <div class="toolbar-inner">
             <div class="toolbar-brand">
                 <img src="{{ asset('images/LogoTKB.png') }}" alt="Logo TKB">
-                <div>
-                    <span class="toolbar-brand-title">TOKABE.ID &bull; Cetak SPJ</span>
+                <div class="toolbar-brand-text">
+                    <span class="toolbar-brand-title">TOKABE.ID &bull; Pratinjau SPJ</span>
                     <span class="toolbar-brand-sub" id="format-indicator">Format: A4 &bull; Portrait</span>
                 </div>
             </div>
             <div class="toolbar-controls">
-                <div class="control-group">
+                <div class="control-group" role="group" aria-label="Ukuran Kertas">
                     <span class="control-label">Kertas</span>
                     <button type="button" class="seg-btn active" data-paper="a4">A4</button>
                     <button type="button" class="seg-btn" data-paper="a5">A5</button>
                     <button type="button" class="seg-btn" data-paper="a6">A6</button>
                 </div>
-                <div class="control-group">
+                <div class="control-group" role="group" aria-label="Orientasi Kertas">
                     <span class="control-label">Orientasi</span>
                     <button type="button" class="seg-btn active" data-orient="portrait">Portrait</button>
                     <button type="button" class="seg-btn" data-orient="landscape">Landscape</button>
                 </div>
             </div>
             <div class="toolbar-actions">
-                <a href="{{ url('/daftar-spj') }}" class="action-btn btn-back">Kembali</a>
-                <button type="button" id="btn-print" class="action-btn btn-print">Cetak (Print)</button>
+                <button type="button" id="btn-print" class="action-btn btn-print">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    <span>Cetak (Print)</span>
+                </button>
             </div>
         </div>
     </div>
