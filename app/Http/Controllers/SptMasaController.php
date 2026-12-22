@@ -20,16 +20,40 @@ class SptMasaController extends Controller
         'PPh Pasal 21',
     ];
 
+    public const OWNER_WA_NUMBER = '628116029999';
+    public const EDIT_UNLOCK_HOURS = 6;
+
+    private function isOwner(): bool
+    {
+        return Auth::check() && strcasecmp((string) Auth::user()->role, 'Pemilik') === 0;
+    }
+
+    private function autoLockExpiredUnlocks(): void
+    {
+        $cutoff = now()->subHours(self::EDIT_UNLOCK_HOURS);
+        SptMasa::where('approval', 'Unlock')
+            ->where(function ($q) use ($cutoff) {
+                $q->whereNull('approved_at')
+                    ->orWhere('approved_at', '<=', $cutoff);
+            })
+            ->update(['approval' => 'Lock', 'approved_at' => null]);
+    }
+
+    private function hasActiveEditUnlock(SptMasa $spt): bool
+    {
+        if ($spt->approval !== 'Unlock' || empty($spt->approved_at)) {
+            return false;
+        }
+        return Carbon::parse($spt->approved_at)->gt(now()->subHours(self::EDIT_UNLOCK_HOURS));
+    }
+
     public function index(Request $request)
     {
         Carbon::setLocale('id');
         $today = Carbon::today()->toDateString();
 
         // Auto-lock SPT Masa yang sudah dibuka (Unlock) lebih dari 6 jam
-        SptMasa::where('approval', 'Unlock')
-            ->whereNotNull('approved_at')
-            ->where('approved_at', '<', now()->subHours(6))
-            ->update(['approval' => 'Lock', 'approved_at' => null]);
+        $this->autoLockExpiredUnlocks();
 
         // Sinkronisasi status Terlambat secara otomatis hanya untuk SPT Kurang Bayar yang melewati jatuh tempo
         SptMasa::whereIn('status', ['Belum Dibayar', 'Menunggu Pembayaran'])
@@ -49,7 +73,7 @@ class SptMasaController extends Controller
         $filterStatus = $request->query('status', 'all');
         $search = trim((string) $request->query('search', ''));
 
-        $query = SptMasa::with('creator');
+        $query = SptMasa::with(['creator', 'requester', 'approver']);
 
         if ($filterBulan !== 'all' && $filterBulan !== '') {
             $query->where('masa_pajak_bulan', (int) $filterBulan);
@@ -674,11 +698,11 @@ class SptMasaController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->autoLockExpiredUnlocks();
         $spt = SptMasa::findOrFail($id);
 
-        $role = Auth::user()->role ?? null;
-        if ($role === 'Admin' && $spt->approval !== 'Unlock') {
-            Alert::error('Akses Terkunci', 'Akses edit SPT Masa terkunci. Silakan minta persetujuan (request) ke Owner terlebih dahulu.');
+        if (!$this->isOwner() && !$this->hasActiveEditUnlock($spt)) {
+            Alert::error('Akses Terkunci', 'Akses edit SPT Masa terkunci atau batas waktu 6 jam sudah berakhir. Silakan ajukan Request Edit ke Owner melalui WhatsApp terlebih dahulu.');
             return redirect()->route('spt-masa.index');
         }
 
@@ -826,11 +850,9 @@ class SptMasaController extends Controller
             'bukti_bayar'         => $spt->bukti_bayar,
             'keterangan'          => $request->keterangan,
             'rincian_spt'         => $rincianSpt,
-            'approval'            => 'Lock',
-            'approved_at'         => null,
         ]);
 
-        Alert::success('Berhasil', 'Data SPT Masa berhasil diperbarui dan akses telah dikunci kembali.');
+        Alert::success('Berhasil', 'Data SPT Masa berhasil diperbarui.');
         return redirect()->route('spt-masa.index');
     }
 
@@ -852,36 +874,312 @@ class SptMasaController extends Controller
 
     public function unlock($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!$this->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat membuka kunci SPT Masa.');
             return redirect()->back();
         }
 
         $spt = SptMasa::findOrFail($id);
         $spt->update([
-            'approval'    => 'Unlock',
-            'approved_at' => now(),
+            'approval'       => 'Unlock',
+            'approved_at'    => now(),
+            'approved_by'    => Auth::id(),
+            'request_status' => 'Approved',
         ]);
 
-        Alert::success('Akses Dibuka', 'Akses edit/hapus untuk SPT #' . $spt->nomor_spt . ' berhasil dibuka untuk Admin.');
+        Alert::success('Akses Dibuka', 'Akses edit/hapus untuk SPT #' . $spt->nomor_spt . ' berhasil dibuka selama ' . self::EDIT_UNLOCK_HOURS . ' jam.');
         return redirect()->back();
     }
 
     public function lock($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!$this->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat mengunci SPT Masa.');
             return redirect()->back();
         }
 
         $spt = SptMasa::findOrFail($id);
         $spt->update([
-            'approval'    => 'Lock',
-            'approved_at' => null,
+            'approval'       => 'Lock',
+            'approved_at'    => null,
+            'approved_by'    => Auth::id(),
+            'request_status' => $spt->request_status === 'Pending' ? 'Rejected' : $spt->request_status,
         ]);
 
         Alert::success('Akses Dikunci', 'Akses edit/hapus untuk SPT #' . $spt->nomor_spt . ' berhasil dikunci kembali.');
         return redirect()->back();
+    }
+
+    /**
+     * Request Edit SPT Masa via WhatsApp ke Owner (bisa 1 data atau massal / ceklis semua).
+     * Tanpa perlu mengisi alasan.
+     */
+    public function requestEditWa(Request $request)
+    {
+        $this->autoLockExpiredUnlocks();
+        $ids = array_values(array_unique(array_map('intval', array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v)))));
+        if (empty($ids)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Silakan pilih minimal 1 data SPT Masa terlebih dahulu.',
+            ], 422);
+        }
+
+        $records = SptMasa::whereIn('id', $ids)->orderByDesc('masa_pajak_tahun')->orderByDesc('masa_pajak_bulan')->get();
+        if ($records->isEmpty()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Data SPT Masa tidak ditemukan.',
+            ], 404);
+        }
+
+        $targetIds = [];
+        foreach ($records as $spt) {
+            if (!$this->hasActiveEditUnlock($spt)) {
+                $targetIds[] = $spt->id;
+            }
+        }
+
+        if (empty($targetIds)) {
+            return response()->json([
+                'status' => 'already_unlocked',
+                'message' => 'Seluruh data SPT Masa yang dipilih sudah berstatus Terbuka (Unlock).',
+            ]);
+        }
+
+        SptMasa::whereIn('id', $targetIds)->update([
+            'approval'       => 'Pending',
+            'request_type'   => 'edit',
+            'request_status' => 'Pending',
+            'request_reason' => null,
+            'requested_by'   => Auth::id(),
+            'requested_at'   => now(),
+        ]);
+
+        $targetRecords = $records->whereIn('id', $targetIds)->values();
+        $requesterName = Auth::user()->nama ?? Auth::user()->name ?? 'Admin';
+        $approvalUrl = route('spt-masa.approval.page', ['ids' => implode(',', $targetIds)]);
+
+        $listLines = [];
+        foreach ($targetRecords->take(10) as $idx => $spt) {
+            $listLines[] = ($idx + 1) . '. *' . $spt->nomor_spt . '* — ' . $spt->jenis_pajak . ' (' . $spt->masa_pajak_label . ')';
+        }
+        if ($targetRecords->count() > 10) {
+            $listLines[] = '... dan ' . ($targetRecords->count() - 10) . ' data SPT lainnya.';
+        }
+
+        $waText = "Halo Owner, saya *{$requesterName}* ingin mengajukan permintaan *Edit* untuk *{$targetRecords->count()} data SPT Masa*:\n"
+            . implode("\n", $listLines) . "\n\n"
+            . "Mohon ditinjau untuk disetujui / ditolak melalui link berikut:\n{$approvalUrl}";
+
+        $waUrl = 'https://wa.me/' . self::OWNER_WA_NUMBER . '?text=' . rawurlencode($waText);
+
+        return response()->json([
+            'status' => 'success',
+            'count'  => $targetRecords->count(),
+            'message' => "Request Edit untuk {$targetRecords->count()} data SPT Masa berhasil dicatat.",
+            'wa_url' => $waUrl,
+        ]);
+    }
+
+    /**
+     * Request Hapus SPT Masa via WhatsApp ke Owner (bisa 1 data atau massal / ceklis semua).
+     * Wajib menyertakan alasan penghapusan.
+     */
+    public function requestHapusWa(Request $request)
+    {
+        $request->validate([
+            'ids'    => ['required', 'array', 'min:1'],
+            'alasan' => ['required', 'string', 'min:3', 'max:1000'],
+        ], [
+            'ids.required'    => 'Silakan pilih minimal 1 data SPT Masa.',
+            'alasan.required' => 'Alasan penghapusan wajib diisi.',
+            'alasan.min'      => 'Alasan penghapusan minimal 3 karakter.',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v)))));
+        if (empty($ids)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Silakan pilih minimal 1 data SPT Masa terlebih dahulu.',
+            ], 422);
+        }
+
+        $records = SptMasa::whereIn('id', $ids)->orderByDesc('masa_pajak_tahun')->orderByDesc('masa_pajak_bulan')->get();
+        if ($records->isEmpty()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Data SPT Masa tidak ditemukan.',
+            ], 404);
+        }
+
+        $alasan = trim((string) $request->input('alasan'));
+        $targetIds = $records->pluck('id')->all();
+
+        SptMasa::whereIn('id', $targetIds)->update([
+            'approval'       => 'Pending',
+            'request_type'   => 'hapus',
+            'request_status' => 'Pending',
+            'request_reason' => $alasan,
+            'requested_by'   => Auth::id(),
+            'requested_at'   => now(),
+        ]);
+
+        $requesterName = Auth::user()->nama ?? Auth::user()->name ?? 'Admin';
+        $approvalUrl = route('spt-masa.approval.page', ['ids' => implode(',', $targetIds)]);
+
+        $listLines = [];
+        foreach ($records->take(10) as $idx => $spt) {
+            $listLines[] = ($idx + 1) . '. *' . $spt->nomor_spt . '* — ' . $spt->jenis_pajak . ' (' . $spt->masa_pajak_label . ')';
+        }
+        if ($records->count() > 10) {
+            $listLines[] = '... dan ' . ($records->count() - 10) . ' data SPT lainnya.';
+        }
+
+        $waText = "Halo Owner, saya *{$requesterName}* ingin mengajukan permintaan *Penghapusan* untuk *{$records->count()} data SPT Masa*:\n"
+            . implode("\n", $listLines) . "\n"
+            . "• *Alasan Penghapusan* : {$alasan}\n\n"
+            . "Mohon ditinjau untuk disetujui / ditolak melalui link berikut:\n{$approvalUrl}";
+
+        $waUrl = 'https://wa.me/' . self::OWNER_WA_NUMBER . '?text=' . rawurlencode($waText);
+
+        return response()->json([
+            'status'  => 'success',
+            'count'   => $records->count(),
+            'message' => "Request Hapus untuk {$records->count()} data SPT Masa berhasil dicatat.",
+            'wa_url'  => $waUrl,
+        ]);
+    }
+
+    /**
+     * Halaman Persetujuan Owner (dibuka dari link WhatsApp, mendukung 1 atau banyak SPT sekaligus).
+     */
+    public function approvalPage(Request $request)
+    {
+        if (!$this->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat mengakses halaman approval SPT Masa.');
+            return redirect()->route('spt-masa.index');
+        }
+
+        Carbon::setLocale('id');
+        $this->autoLockExpiredUnlocks();
+
+        $rawIds = trim((string) $request->query('ids', ''));
+        $ids = [];
+        if ($rawIds !== '') {
+            $ids = array_values(array_unique(array_map('intval', array_filter(explode(',', $rawIds), fn ($v) => is_numeric(trim($v))))));
+        }
+
+        $query = SptMasa::with(['requester', 'approver', 'creator'])
+            ->orderByDesc('masa_pajak_tahun')
+            ->orderByDesc('masa_pajak_bulan')
+            ->orderByDesc('id');
+
+        if (!empty($ids)) {
+            $sptItems = $query->whereIn('id', $ids)->get();
+        } else {
+            $sptItems = $query->where('approval', 'Pending')->get();
+        }
+
+        return view('pages.spt-masa.approval', compact('sptItems', 'ids'));
+    }
+
+    private function redirectAfterApprovalDecision(Request $request)
+    {
+        $batchRaw = trim((string) $request->input('batch_ids', ''));
+        if ($batchRaw !== '') {
+            $batchIds = array_values(array_unique(array_map('intval', array_filter(explode(',', $batchRaw), fn ($v) => is_numeric(trim($v))))));
+            if (!empty($batchIds)) {
+                $stillPending = SptMasa::whereIn('id', $batchIds)->where('approval', 'Pending')->exists();
+                if ($stillPending) {
+                    return redirect()->route('spt-masa.approval.page', ['ids' => implode(',', $batchIds)]);
+                }
+            }
+        } elseif ($request->boolean('stay_on_approval')) {
+            if (SptMasa::where('approval', 'Pending')->exists()) {
+                return redirect()->route('spt-masa.approval.page');
+            }
+        }
+
+        return redirect()->route('spt-masa.index');
+    }
+
+    public function approveEditBatch(Request $request)
+    {
+        if (!$this->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menyetujui akses edit SPT Masa.');
+            return redirect()->route('spt-masa.index');
+        }
+
+        $ids = array_values(array_unique(array_map('intval', array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v)))));
+        if (empty($ids)) {
+            Alert::warning('Belum Ada Pilihan', 'Silakan centang minimal 1 data SPT Masa yang ingin disetujui.');
+            return redirect()->back();
+        }
+
+        $count = SptMasa::whereIn('id', $ids)->update([
+            'approval'       => 'Unlock',
+            'approved_at'    => now(),
+            'approved_by'    => Auth::id(),
+            'request_status' => 'Approved',
+        ]);
+
+        Alert::success('Disetujui', "Akses Edit berhasil dibuka selama " . self::EDIT_UNLOCK_HOURS . " jam untuk {$count} data SPT Masa terpilih.");
+        return $this->redirectAfterApprovalDecision($request);
+    }
+
+    public function approveHapusBatch(Request $request)
+    {
+        if (!$this->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menyetujui penghapusan SPT Masa.');
+            return redirect()->route('spt-masa.index');
+        }
+
+        $ids = array_values(array_unique(array_map('intval', array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v)))));
+        if (empty($ids)) {
+            Alert::warning('Belum Ada Pilihan', 'Silakan centang minimal 1 data SPT Masa yang ingin dihapus.');
+            return redirect()->back();
+        }
+
+        $records = SptMasa::whereIn('id', $ids)->get();
+        $deleted = 0;
+        foreach ($records as $spt) {
+            $spt->update([
+                'approval'       => 'Lock',
+                'approved_at'    => now(),
+                'approved_by'    => Auth::id(),
+                'request_status' => 'Approved',
+            ]);
+            $spt->delete();
+            $deleted++;
+        }
+
+        Alert::success('Penghapusan Disetujui', "{$deleted} data SPT Masa terpilih telah disetujui untuk dihapus.");
+        return $this->redirectAfterApprovalDecision($request);
+    }
+
+    public function rejectBatch(Request $request)
+    {
+        if (!$this->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menolak permintaan SPT Masa.');
+            return redirect()->route('spt-masa.index');
+        }
+
+        $ids = array_values(array_unique(array_map('intval', array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v)))));
+        if (empty($ids)) {
+            Alert::warning('Belum Ada Pilihan', 'Silakan centang minimal 1 data SPT Masa yang ingin ditolak.');
+            return redirect()->back();
+        }
+
+        $count = SptMasa::whereIn('id', $ids)->update([
+            'approval'       => 'Lock',
+            'approved_at'    => null,
+            'approved_by'    => Auth::id(),
+            'request_status' => 'Rejected',
+        ]);
+
+        Alert::info('Permintaan Ditolak', "Permintaan untuk {$count} data SPT Masa terpilih telah ditolak.");
+        return $this->redirectAfterApprovalDecision($request);
     }
 
     public function bayar(Request $request, $id)
@@ -929,10 +1227,10 @@ class SptMasaController extends Controller
 
     public function destroy($id)
     {
+        $this->autoLockExpiredUnlocks();
         $spt = SptMasa::findOrFail($id);
-        $role = Auth::user()->role ?? null;
-        if ($role === 'Admin' && $spt->approval !== 'Unlock') {
-            Alert::error('Akses Terkunci', 'Akses hapus SPT Masa terkunci. Silakan minta persetujuan (request) ke Owner terlebih dahulu.');
+        if (!$this->isOwner() && !$this->hasActiveEditUnlock($spt)) {
+            Alert::error('Akses Terkunci', 'Akses hapus SPT Masa terkunci. Silakan kirim Request Hapus ke Owner via WhatsApp terlebih dahulu.');
             return redirect()->route('spt-masa.index');
         }
 
@@ -944,19 +1242,20 @@ class SptMasaController extends Controller
 
     public function bulkDelete(Request $request)
     {
+        $this->autoLockExpiredUnlocks();
         $ids = array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v));
         if (empty($ids)) {
             Alert::warning('Belum Ada Pilihan', 'Silakan centang minimal 1 data SPT Masa yang ingin dihapus.');
             return redirect()->back();
         }
 
-        $role = Auth::user()->role ?? null;
+        $isOwner = $this->isOwner();
         $records = SptMasa::whereIn('id', $ids)->get();
         $deleted = 0;
         $skippedLocked = 0;
 
         foreach ($records as $spt) {
-            if ($role === 'Admin' && $spt->approval !== 'Unlock') {
+            if (!$isOwner && !$this->hasActiveEditUnlock($spt)) {
                 $skippedLocked++;
                 continue;
             }
@@ -1027,13 +1326,14 @@ class SptMasaController extends Controller
             return redirect()->back();
         }
 
-        $role = Auth::user()->role ?? null;
+        $this->autoLockExpiredUnlocks();
+        $isOwner = $this->isOwner();
         $records = SptMasa::whereIn('id', $ids)->get();
         $updated = 0;
         $skippedLocked = 0;
 
         foreach ($records as $spt) {
-            if ($role === 'Admin' && $spt->approval !== 'Unlock') {
+            if (!$isOwner && !$this->hasActiveEditUnlock($spt)) {
                 $skippedLocked++;
                 continue;
             }
@@ -1054,7 +1354,7 @@ class SptMasaController extends Controller
 
     public function bulkUnlock(Request $request)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!$this->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat membuka akses edit/hapus SPT Masa.');
             return redirect()->back();
         }
@@ -1066,11 +1366,13 @@ class SptMasaController extends Controller
         }
 
         $count = SptMasa::whereIn('id', $ids)->update([
-            'approval'    => 'Unlock',
-            'approved_at' => now(),
+            'approval'       => 'Unlock',
+            'approved_at'    => now(),
+            'approved_by'    => Auth::id(),
+            'request_status' => 'Approved',
         ]);
 
-        Alert::success('Akses Dibuka', "Akses edit/hapus berhasil dibuka untuk {$count} data SPT Masa terpilih (berlaku 6 jam).");
+        Alert::success('Akses Dibuka', "Akses edit/hapus berhasil dibuka untuk {$count} data SPT Masa terpilih (berlaku " . self::EDIT_UNLOCK_HOURS . " jam).");
         return redirect()->back();
     }
 

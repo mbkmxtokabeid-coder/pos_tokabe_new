@@ -1,7 +1,20 @@
 @extends('layout.template')
 
 @section('head')
+<link href="{{ asset('libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 <style>
+    .swal2-popup {
+        background: #1B202C !important;
+        color: #F1F5F9 !important;
+        border: 1px solid #32394A !important;
+    }
+    .swal2-title { color: #FFFFFF !important; }
+    .swal2-html-container { color: #CBD5E1 !important; }
+    .swal2-textarea {
+        background: #131722 !important;
+        color: #F8FAFC !important;
+        border: 1px solid #3B4354 !important;
+    }
     .metric-card {
         background-color: #161B22 !important;
         border: 1px solid #282E37 !important;
@@ -886,8 +899,8 @@
 
         @php
             $roleUserSpt = Auth::user()->role ?? '';
-            $isOwnerSpt  = $roleUserSpt === 'Pemilik';
-            $isAdminSpt  = $roleUserSpt === 'Admin';
+            $isOwnerSpt  = strcasecmp((string) $roleUserSpt, 'Pemilik') === 0;
+            $isAdminSpt  = !$isOwnerSpt;
             $pendingSptRequests = $sptList->where('approval', 'Pending');
         @endphp
 
@@ -895,8 +908,11 @@
             <div class="alert d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 py-2.5 px-3" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #FCD34D; border-radius: 10px;">
                 <div class="d-flex align-items-center gap-2 fs-13">
                     <i class="ri-notification-badge-line fs-18"></i>
-                    <span>Terdapat <strong>{{ $pendingSptRequests->count() }} permintaan buka kunci (Edit/Hapus)</strong> SPT Masa dari Admin yang menunggu persetujuan Anda.</span>
+                    <span>Terdapat <strong>{{ $pendingSptRequests->count() }} permintaan (Edit/Hapus)</strong> SPT Masa dari tim yang menunggu persetujuan Anda.</span>
                 </div>
+                <a href="{{ route('spt-masa.approval.page') }}" class="btn btn-sm btn-warning text-dark fw-semibold">
+                    <i class="ri-shield-check-line me-1"></i>Tinjau Semua Request
+                </a>
             </div>
         @endif
 
@@ -912,7 +928,7 @@
                     </span>
                 </div>
 
-                {{-- Bulk Action Bar (muncul saat >= 1 baris dicentang) --}}
+                {{-- Bulk Action Bar (muncul saat >= 1 baris dicentang / ceklis semua) --}}
                 <div id="sptBulkBar" class="d-none align-items-center flex-wrap gap-2" style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.32); border-radius: 9px; padding: 6px 10px;">
                     <span class="fs-12 fw-semibold" style="color: #C7D2FE;">
                         <i class="ri-checkbox-multiple-line me-1"></i><span id="sptSelectedCount">0</span> dipilih
@@ -920,15 +936,22 @@
                     <button type="button" id="btnBulkViewSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(14, 165, 233, 0.18); color: #38BDF8; border: 1px solid rgba(14, 165, 233, 0.38); border-radius: 6px;">
                         <i class="ri-eye-line me-1"></i>Lihat
                     </button>
+                    @if($isOwnerSpt)
                     <button type="button" id="btnBulkEditSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(245, 158, 11, 0.18); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.38); border-radius: 6px;">
                         <i class="ri-edit-line me-1"></i>Edit
                     </button>
                     <button type="button" id="btnBulkDeleteSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(239, 68, 68, 0.18); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.38); border-radius: 6px;">
                         <i class="ri-delete-bin-line me-1"></i>Hapus
                     </button>
-                    @if(Auth::check() && Auth::user()->role === 'Pemilik')
                     <button type="button" id="btnBulkUnlockSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 6px;">
                         <i class="ri-lock-unlock-line me-1"></i>Buka Akses
+                    </button>
+                    @else
+                    <button type="button" id="btnBulkRequestEditSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 6px;" title="Kirim permintaan Edit ke Owner via WhatsApp">
+                        <i class="ri-whatsapp-line me-1"></i>Request Edit (WA)
+                    </button>
+                    <button type="button" id="btnBulkRequestHapusSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.38); border-radius: 6px;" title="Kirim permintaan Hapus beserta alasan ke Owner via WhatsApp">
+                        <i class="ri-whatsapp-line me-1"></i>Request Hapus (WA)
                     </button>
                     @endif
                     <button type="button" id="btnBulkClearSpt" class="btn btn-sm py-1 px-2 fs-12" style="background: transparent; color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px;" title="Batalkan semua pilihan">
@@ -953,6 +976,9 @@
                                 <th class="text-center text-nowrap" style="white-space: nowrap;">JATUH TEMPO &amp; TGL LAPOR</th>
                                 <th class="text-center text-nowrap" style="white-space: nowrap;">STATUS</th>
                                 <th class="text-center text-nowrap" style="width: 110px; white-space: nowrap;">AKSES EDIT</th>
+                                @if($isOwnerSpt)
+                                    <th class="text-nowrap" style="min-width: 180px; white-space: nowrap;">ALASAN</th>
+                                @endif
                                 <th class="text-center text-nowrap" style="width: 65px; white-space: nowrap;">AKSI</th>
                             </tr>
                         </thead>
@@ -1130,20 +1156,50 @@
 
                                     {{-- 9. AKSES EDIT --}}
                                     <td class="text-center text-nowrap" style="white-space: nowrap;">
+                                        @php
+                                            $sptUnlockUntil = ($isUnlocked && $item->approved_at)
+                                                ? \Carbon\Carbon::parse($item->approved_at)->addHours(\App\Http\Controllers\SptMasaController::EDIT_UNLOCK_HOURS)
+                                                : null;
+                                            $sptRequesterName = optional($item->requester)->nama ?? optional($item->requester)->name ?? null;
+                                        @endphp
                                         @if($isUnlocked)
-                                            <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3);" title="Akses edit/hapus terbuka (akan terkunci kembali setelah diedit)">
-                                                <i class="ri-lock-unlock-line me-0.5"></i>Terbuka
+                                            <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3);" title="Akses edit/hapus terbuka selama 6 jam">
+                                                <i class="ri-lock-unlock-line me-0.5"></i>{{ $sptUnlockUntil ? 's/d ' . $sptUnlockUntil->format('H:i') : 'Terbuka' }}
                                             </span>
                                         @elseif($isPending)
                                             <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(245, 158, 11, 0.15); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.35);" title="Menunggu persetujuan Owner">
-                                                <i class="ri-time-line me-0.5"></i>Menunggu ACC
+                                                <i class="ri-time-line me-0.5"></i>{{ $item->request_type === 'hapus' ? 'Req. Hapus' : ($item->request_type === 'edit' ? 'Req. Edit' : 'Menunggu ACC') }}
                                             </span>
                                         @else
-                                            <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(148, 163, 184, 0.1); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.25);" title="Akses edit/hapus terkunci untuk Admin">
+                                            <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(148, 163, 184, 0.1); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.25);" title="Akses edit/hapus terkunci">
                                                 <i class="ri-lock-line me-0.5" style="color: #F59E0B;"></i>Terkunci
                                             </span>
                                         @endif
                                     </td>
+
+                                    @if($isOwnerSpt)
+                                        <td>
+                                            <div style="max-width: 210px; font-size: 12px; line-height: 1.45; white-space: normal;">
+                                                @if($isPending && $item->request_type === 'hapus')
+                                                    <span class="badge bg-danger-subtle text-danger mb-1">Request Hapus</span>
+                                                    <div class="text-white">{{ $item->request_reason ?: '-' }}</div>
+                                                    @if($sptRequesterName)
+                                                        <small class="text-muted">Oleh: {{ $sptRequesterName }}</small>
+                                                    @endif
+                                                @elseif($isPending && $item->request_type === 'edit')
+                                                    <span class="badge bg-warning-subtle text-warning mb-1">Request Edit</span>
+                                                    <div class="text-muted">Permintaan izin edit (tanpa alasan)</div>
+                                                    @if($sptRequesterName)
+                                                        <small class="text-muted">Oleh: {{ $sptRequesterName }}</small>
+                                                    @endif
+                                                @elseif(!empty($item->request_reason))
+                                                    <div class="text-white">{{ $item->request_reason }}</div>
+                                                @else
+                                                    <span class="text-muted">-</span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    @endif
 
                                     {{-- 10. AKSI (Hamburger Menu & Floating Dropdown) --}}
                                     <td class="text-center text-nowrap" style="width: 65px; white-space: nowrap;">
@@ -1208,9 +1264,15 @@
                                                     </a>
                                                 @endif
 
-                                                {{-- 3. KUNCI / BUKA AKSES (Purple Accent) --}}
+                                                {{-- 3. KUNCI / BUKA AKSES / REQUEST WA --}}
                                                 @if($isOwnerSpt)
                                                     @if($isPending)
+                                                        <a href="{{ route('spt-masa.approval.page', ['ids' => $item->id]) }}" class="spt-dropdown-item" onclick="closeAllSptActionMenus();">
+                                                            <span class="spt-item-icon-box" style="background: rgba(245, 158, 11, 0.16); color: #FCD34D;">
+                                                                <i class="ri-shield-check-line"></i>
+                                                            </span>
+                                                            <span>Tinjau Request</span>
+                                                        </a>
                                                         <form action="{{ route('spt-masa.unlock', $item->id) }}" method="POST" class="m-0 p-0">
                                                             @csrf
                                                             <button type="submit" class="spt-dropdown-item w-100 text-start" onclick="closeAllSptActionMenus();">
@@ -1246,29 +1308,27 @@
                                                                 <span class="spt-item-icon-box" style="background: rgba(168, 85, 247, 0.15); color: #C084FC;">
                                                                     <i class="ri-lock-unlock-line"></i>
                                                                 </span>
-                                                                <span>Buka Akses Admin</span>
+                                                                <span>Buka Akses Admin (6 Jam)</span>
                                                             </button>
                                                         </form>
                                                     @endif
                                                 @else
-                                                    {{-- ADMIN --}}
-                                                    @if($isPending)
-                                                        <div class="spt-dropdown-item" style="opacity: 0.7; cursor: default;">
-                                                            <span class="spt-item-icon-box" style="background: rgba(245, 158, 11, 0.15); color: #FCD34D;">
-                                                                <i class="ri-time-line"></i>
+                                                    {{-- ROLE SELAIN PEMILIK: REQUEST EDIT & REQUEST HAPUS KE WA OWNER --}}
+                                                    @if(!$canManage)
+                                                        <button type="button" class="spt-dropdown-item w-100 text-start"
+                                                                onclick="closeAllSptActionMenus(); requestEditSptWa([{{ $item->id }}], {{ json_encode($item->nomor_spt) }});">
+                                                            <span class="spt-item-icon-box" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">
+                                                                <i class="ri-whatsapp-line"></i>
                                                             </span>
-                                                            <span>Menunggu ACC Owner</span>
-                                                        </div>
-                                                    @elseif(!$canManage)
-                                                        <form action="{{ route('spt-masa.request-unlock', $item->id) }}" method="POST" class="m-0 p-0" onsubmit="return confirm('Ajukan permintaan ke Owner untuk membuka akses Edit/Hapus pada SPT {{ $item->nomor_spt }}?')">
-                                                            @csrf
-                                                            <button type="submit" class="spt-dropdown-item w-100 text-start" onclick="closeAllSptActionMenus();">
-                                                                <span class="spt-item-icon-box" style="background: rgba(168, 85, 247, 0.15); color: #C084FC;">
-                                                                    <i class="ri-key-2-line"></i>
-                                                                </span>
-                                                                <span>Request Buka Akses</span>
-                                                            </button>
-                                                        </form>
+                                                            <span>Request Edit (WA)</span>
+                                                        </button>
+                                                        <button type="button" class="spt-dropdown-item w-100 text-start text-danger"
+                                                                onclick="closeAllSptActionMenus(); requestHapusSptWa([{{ $item->id }}], {{ json_encode($item->nomor_spt) }});">
+                                                            <span class="spt-item-icon-box" style="background: rgba(239, 68, 68, 0.15); color: #F87171;">
+                                                                <i class="ri-whatsapp-line"></i>
+                                                            </span>
+                                                            <span>Request Hapus (WA)</span>
+                                                        </button>
                                                     @endif
                                                 @endif
 
@@ -1342,7 +1402,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="11" class="text-center text-muted py-5">
+                                    <td colspan="{{ $isOwnerSpt ? 12 : 11 }}" class="text-center text-muted py-5">
                                         <i class="ri-inbox-line fs-36 d-block mb-2" style="opacity: 0.5;"></i>
                                         Belum ada data SPT Masa untuk filter yang dipilih.
                                     </td>
@@ -3732,7 +3792,10 @@
         const btnBulkEdit = document.getElementById('btnBulkEditSpt');
         const btnBulkDelete = document.getElementById('btnBulkDeleteSpt');
         const btnBulkUnlock = document.getElementById('btnBulkUnlockSpt');
+        const btnBulkReqEdit = document.getElementById('btnBulkRequestEditSpt');
+        const btnBulkReqHapus = document.getElementById('btnBulkRequestHapusSpt');
         const btnBulkClear = document.getElementById('btnBulkClearSpt');
+        const sptIsOwnerUser = @json($isOwnerSpt);
 
         function getCheckedBoxes() {
             return Array.from(document.querySelectorAll('.spt-row-check:checked'));
@@ -4101,6 +4164,195 @@
                 document.getElementById('formBulkUnlockSpt').submit();
             });
         }
+
+        // BULK REQUEST EDIT & REQUEST HAPUS KE OWNER VIA WHATSAPP (SAAT CEKLIS / CEKLIS SEMUA)
+        if (btnBulkReqEdit) {
+            btnBulkReqEdit.addEventListener('click', function () {
+                const checked = getCheckedBoxes();
+                if (checked.length === 0) return;
+                const locked = checked.filter((cb) => cb.dataset.canManage !== '1');
+                const target = locked.length > 0 ? locked : checked;
+                const ids = target.map((cb) => Number(cb.value));
+                const label = target.length === 1
+                    ? (target[0].dataset.nomor || '1 data SPT')
+                    : `${target.length} data SPT Masa terpilih`;
+                window.requestEditSptWa(ids, label);
+            });
+        }
+
+        if (btnBulkReqHapus) {
+            btnBulkReqHapus.addEventListener('click', function () {
+                const checked = getCheckedBoxes();
+                if (checked.length === 0) return;
+                const locked = checked.filter((cb) => cb.dataset.canManage !== '1');
+                const target = locked.length > 0 ? locked : checked;
+                const ids = target.map((cb) => Number(cb.value));
+                const label = target.length === 1
+                    ? (target[0].dataset.nomor || '1 data SPT')
+                    : `${target.length} data SPT Masa terpilih`;
+                window.requestHapusSptWa(ids, label);
+            });
+        }
     });
+
+    // =========================================================================
+    // REQUEST EDIT & REQUEST HAPUS SPT MASA KE OWNER VIA WHATSAPP (SINGLE & BULK)
+    // =========================================================================
+    const SPT_REQ_EDIT_URL = @json(route('spt-masa.request-edit-wa'));
+    const SPT_REQ_HAPUS_URL = @json(route('spt-masa.request-hapus-wa'));
+    const SPT_CSRF_TOKEN = @json(csrf_token());
+    const SPT_OWNER_WA_DISPLAY = @json(\App\Http\Controllers\SptMasaController::OWNER_WA_NUMBER);
+
+    function escapeSptWaHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    window.requestEditSptWa = async function (ids, label) {
+        if (!Array.isArray(ids) || ids.length === 0) return;
+
+        let confirmed = false;
+        if (typeof Swal !== 'undefined') {
+            const res = await Swal.fire({
+                icon: 'question',
+                title: 'Kirim Request Edit ke Owner?',
+                html: 'Permintaan izin edit untuk <strong>' + escapeSptWaHtml(label) + '</strong> akan dicatat dan langsung membuka WhatsApp Owner (<strong>+' + SPT_OWNER_WA_DISPLAY + '</strong>) beserta link persetujuan.',
+                showCancelButton: true,
+                confirmButtonColor: '#10B981',
+                cancelButtonColor: '#383E45',
+                confirmButtonText: 'Kirim ke WhatsApp Owner',
+                cancelButtonText: 'Batal'
+            });
+            confirmed = !!res.isConfirmed;
+        } else {
+            confirmed = confirm('Kirim Request Edit untuk ' + label + ' ke WhatsApp Owner (+' + SPT_OWNER_WA_DISPLAY + ')?');
+        }
+        if (!confirmed) return;
+
+        const waWin = window.open('about:blank', '_blank');
+        try {
+            const resp = await fetch(SPT_REQ_EDIT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': SPT_CSRF_TOKEN
+                },
+                body: JSON.stringify({ ids: ids })
+            });
+            const data = await resp.json();
+
+            if (resp.ok && data.status === 'already_unlocked') {
+                if (waWin) waWin.close();
+                if (typeof Swal !== 'undefined') {
+                    await Swal.fire({ icon: 'info', title: 'Sudah Terbuka', text: data.message });
+                } else {
+                    alert(data.message);
+                }
+                window.location.reload();
+                return;
+            }
+
+            if (resp.ok && data.status === 'success' && data.wa_url) {
+                if (waWin) waWin.location.href = data.wa_url;
+                else window.open(data.wa_url, '_blank');
+
+                if (typeof Swal !== 'undefined') {
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Request Edit Terkirim',
+                        html: 'Permintaan edit telah dicatat. Jika WhatsApp tidak terbuka otomatis, klik tombol di bawah.<br><a href="' + data.wa_url + '" target="_blank" class="btn btn-success btn-sm mt-3"><i class="ri-whatsapp-line me-1"></i>Buka WhatsApp Owner</a>',
+                        confirmButtonColor: '#6366F1',
+                        confirmButtonText: 'OK'
+                    });
+                }
+                window.location.reload();
+            } else {
+                if (waWin) waWin.close();
+                const errMsg = (data && data.message) ? data.message : 'Gagal mengirim permintaan edit.';
+                if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Gagal', text: errMsg });
+                else alert(errMsg);
+            }
+        } catch (err) {
+            if (waWin) waWin.close();
+            if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Error', text: 'Terjadi kesalahan koneksi saat mengirim request.' });
+            else alert('Terjadi kesalahan koneksi saat mengirim request.');
+        }
+    };
+
+    window.requestHapusSptWa = async function (ids, label) {
+        if (!Array.isArray(ids) || ids.length === 0) return;
+
+        let alasan = '';
+        if (typeof Swal !== 'undefined') {
+            const modalRes = await Swal.fire({
+                icon: 'warning',
+                title: 'Request Penghapusan SPT Masa',
+                html: 'Masukkan alasan mengapa <strong>' + escapeSptWaHtml(label) + '</strong> ingin dihapus. Permintaan akan dikirim ke WhatsApp Owner (<strong>+' + SPT_OWNER_WA_DISPLAY + '</strong>) beserta link persetujuan.',
+                input: 'textarea',
+                inputLabel: 'Alasan Penghapusan (Wajib diisi)',
+                inputPlaceholder: 'Contoh: Data duplikat / Salah input periode masa pajak...',
+                inputAttributes: { 'aria-label': 'Alasan Penghapusan', rows: 3 },
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                cancelButtonColor: '#383E45',
+                confirmButtonText: 'Kirim Request Hapus ke WA',
+                cancelButtonText: 'Batal',
+                preConfirm: (val) => {
+                    const t = (val || '').trim();
+                    if (t.length < 3) {
+                        Swal.showValidationMessage('Alasan penghapusan wajib diisi (minimal 3 karakter).');
+                        return false;
+                    }
+                    return t;
+                }
+            });
+            if (!modalRes.isConfirmed || !modalRes.value) return;
+            alasan = modalRes.value;
+        } else {
+            const inputVal = prompt('Masukkan alasan penghapusan untuk ' + label + ' (wajib diisi):');
+            if (!inputVal || inputVal.trim().length < 3) return;
+            alasan = inputVal.trim();
+        }
+
+        const waWin = window.open('about:blank', '_blank');
+        try {
+            const resp = await fetch(SPT_REQ_HAPUS_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': SPT_CSRF_TOKEN
+                },
+                body: JSON.stringify({ ids: ids, alasan: alasan })
+            });
+            const data = await resp.json();
+
+            if (resp.ok && data.status === 'success' && data.wa_url) {
+                if (waWin) waWin.location.href = data.wa_url;
+                else window.open(data.wa_url, '_blank');
+
+                if (typeof Swal !== 'undefined') {
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Request Hapus Terkirim',
+                        html: 'Alasan penghapusan telah dicatat untuk Owner. Jika WhatsApp tidak terbuka otomatis, klik tombol di bawah.<br><a href="' + data.wa_url + '" target="_blank" class="btn btn-success btn-sm mt-3"><i class="ri-whatsapp-line me-1"></i>Buka WhatsApp Owner</a>',
+                        confirmButtonColor: '#6366F1',
+                        confirmButtonText: 'OK'
+                    });
+                }
+                window.location.reload();
+            } else {
+                if (waWin) waWin.close();
+                const errMsg = (data && data.message) ? data.message : 'Gagal mengirim permintaan penghapusan.';
+                if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Gagal', text: errMsg });
+                else alert(errMsg);
+            }
+        } catch (err) {
+            if (waWin) waWin.close();
+            if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Error', text: 'Terjadi kesalahan koneksi saat mengirim request.' });
+            else alert('Terjadi kesalahan koneksi saat mengirim request.');
+        }
+    };
 </script>
+<script src="{{ asset('libs/sweetalert2/sweetalert2.min.js') }}"></script>
 @endsection

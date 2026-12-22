@@ -17,6 +17,7 @@ use App\Http\Controllers\PembelianController;
 use App\Http\Controllers\PenjualanTokabeController;
 use App\Http\Controllers\RekeningController;
 use App\Http\Controllers\SpbController;
+use App\Http\Controllers\SphController;
 use App\Http\Controllers\SpjController;
 use App\Http\Controllers\SplController;
 use App\Http\Controllers\SptMasaController;
@@ -199,6 +200,16 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/spt-masa/{id}/unlock', [SptMasaController::class, 'unlock'])->middleware('role:Pemilik')->name('spt-masa.unlock');
             Route::post('/spt-masa/{id}/lock', [SptMasaController::class, 'lock'])->middleware('role:Pemilik')->name('spt-masa.lock');
 
+            // REQUEST EDIT / HAPUS SPT MASA KE OWNER VIA WHATSAPP (SINGLE & MASSAL)
+            Route::post('/spt-masa/request-edit-wa', [SptMasaController::class, 'requestEditWa'])->name('spt-masa.request-edit-wa');
+            Route::post('/spt-masa/request-hapus-wa', [SptMasaController::class, 'requestHapusWa'])->name('spt-masa.request-hapus-wa');
+
+            // APPROVAL & PENGHAPUSAN SPT MASA (HANYA PEMILIK)
+            Route::get('/spt-masa-approval', [SptMasaController::class, 'approvalPage'])->middleware('role:Pemilik')->name('spt-masa.approval.page');
+            Route::post('/spt-masa-approval/approve-edit', [SptMasaController::class, 'approveEditBatch'])->middleware('role:Pemilik')->name('spt-masa.approve-edit');
+            Route::post('/spt-masa-approval/approve-hapus', [SptMasaController::class, 'approveHapusBatch'])->middleware('role:Pemilik')->name('spt-masa.approve-hapus');
+            Route::post('/spt-masa-approval/reject', [SptMasaController::class, 'rejectBatch'])->middleware('role:Pemilik')->name('spt-masa.reject-request');
+
             // ROUTE HALAMAN NOTIFIKASI PAJAK
             Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
 
@@ -236,6 +247,29 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/spl-approval/{id}/approve', [SplController::class, 'approveRequest'])->name('spl.approval.approve');
             Route::post('/spl-approval/{id}/reject', [SplController::class, 'rejectRequest'])->name('spl.approval.reject');
             Route::post('/spl-approval/{id}/lock', [SplController::class, 'lockSpl'])->name('spl.approval.lock');
+
+            // ROUTE SPH (SURAT PENAWARAN HARGA)
+            Route::get('/daftar-sph', [SphController::class, 'index'])->name('sph.index');
+            Route::get('/tambah-sph', [SphController::class, 'create'])->name('sph.create');
+            Route::get('/generate-sph-number', [SphController::class, 'generateNumberAjax'])->name('sph.generate-number');
+            Route::post('/store-sph', [SphController::class, 'store'])->name('sph.store');
+            Route::get('/edit-sph/{id}', [SphController::class, 'edit'])->name('sph.edit');
+            Route::put('/update-sph/{id}', [SphController::class, 'update'])->name('sph.update');
+            Route::delete('/delete-sph/{id}', [SphController::class, 'destroy'])->middleware('role:Pemilik')->name('sph.destroy');
+            Route::get('/cetak-sph/{id}', [SphController::class, 'cetak'])->name('sph.cetak');
+            Route::post('/cetak-sph/{id}/custom-text', [SphController::class, 'updateCustomText'])->name('sph.update-custom-text');
+            Route::get('/sph-image/{imageId}', [SphController::class, 'previewImage'])->name('sph.preview-image');
+
+            // REQUEST EDIT / BATAL SPH KE OWNER VIA WHATSAPP
+            Route::post('/sph/{id}/request-edit', [SphController::class, 'requestEdit'])->name('sph.request-edit');
+            Route::post('/sph/{id}/request-batal', [SphController::class, 'requestBatal'])->name('sph.request-batal');
+
+            // APPROVAL & PEMBATALAN SPH (HANYA PEMILIK)
+            Route::get('/sph-approval/{id}', [SphController::class, 'approvalPage'])->middleware('role:Pemilik')->name('sph.approval.page');
+            Route::post('/sph-approval/{id}/approve-edit', [SphController::class, 'approveEdit'])->middleware('role:Pemilik')->name('sph.approve-edit');
+            Route::post('/sph-approval/{id}/approve-batal', [SphController::class, 'approveBatal'])->middleware('role:Pemilik')->name('sph.approve-batal');
+            Route::post('/sph-approval/{id}/reject', [SphController::class, 'rejectRequest'])->middleware('role:Pemilik')->name('sph.reject-request');
+            Route::post('/sph-approval/{id}/lock', [SphController::class, 'lockSph'])->middleware('role:Pemilik')->name('sph.lock');
 
             // ROUTE BARANG
             Route::get('listBarang', [BarangController::class, 'index'])->name('listBarang');

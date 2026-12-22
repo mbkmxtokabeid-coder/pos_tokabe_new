@@ -1,0 +1,281 @@
+/* ==========================================================================
+   SPH WORD-LIKE RICH TEXT EDITOR (100% LOCAL, ZERO CDN)
+   ========================================================================== */
+.sph-word-editor {
+    border: 1px solid #32394A;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #161B26;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+.sph-word-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 10px;
+    background: #1C2230;
+    border-bottom: 1px solid #2F3748;
+    user-select: none;
+}
+
+.sph-word-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding-right: 6px;
+    margin-right: 4px;
+    border-right: 1px solid #323A4C;
+}
+.sph-word-group:last-child {
+    border-right: none;
+    padding-right: 0;
+    margin-right: 0;
+}
+
+.sph-word-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #E2E8F0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.13s ease;
+    line-height: 1;
+}
+.sph-word-btn:hover {
+    background: #2B3345;
+    color: #FFFFFF;
+    border-color: #3C465C;
+}
+.sph-word-btn.is-active {
+    background: rgba(99, 102, 241, 0.28);
+    color: #C7D2FE;
+    border-color: rgba(99, 102, 241, 0.55);
+}
+.sph-word-btn--accent {
+    background: rgba(99, 102, 241, 0.16);
+    color: #A5B4FC;
+    border-color: rgba(99, 102, 241, 0.35);
+    font-size: 12px;
+    padding: 0 10px;
+}
+.sph-word-btn--accent:hover {
+    background: rgba(99, 102, 241, 0.3);
+    color: #FFFFFF;
+}
+
+.sph-word-select {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid #353E52;
+    background: #131722;
+    color: #E2E8F0;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+}
+.sph-word-select:focus {
+    border-color: #6366F1;
+}
+
+.sph-word-color-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.sph-word-color-input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    cursor: pointer;
+}
+
+/* Contextual Table Tools Bar (muncul saat kursor di dalam tabel) */
+.sph-word-tablebar {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    background: #141925;
+    border-bottom: 1px solid #2C3446;
+    font-size: 12px;
+}
+.sph-word-tablebar.is-open {
+    display: flex;
+}
+.sph-word-tablebar-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #93C5FD;
+    margin-right: 4px;
+}
+.sph-word-tbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid #333D52;
+    background: #1E2536;
+    color: #E2E8F0;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+.sph-word-tbtn:hover {
+    background: #2C364D;
+    color: #FFFFFF;
+}
+.sph-word-tbtn--danger {
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #FCA5A5;
+    background: rgba(239, 68, 68, 0.12);
+}
+.sph-word-tbtn--danger:hover {
+    background: rgba(239, 68, 68, 0.28);
+    color: #FFFFFF;
+}
+
+/* Table Grid Picker Popover */
+.sph-word-popover-wrap {
+    position: relative;
+    display: inline-flex;
+}
+.sph-word-grid-popover {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 1050;
+    background: #1B2130;
+    border: 1px solid #3B465E;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    width: 196px;
+}
+.sph-word-grid-popover.is-open {
+    display: block;
+}
+.sph-word-grid-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #CBD5E1;
+    margin-bottom: 8px;
+    text-align: center;
+}
+.sph-word-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+}
+.sph-word-grid-cell {
+    width: 24px;
+    height: 20px;
+    border: 1px solid #475569;
+    border-radius: 3px;
+    background: #111622;
+    cursor: pointer;
+    transition: all 0.08s ease;
+}
+.sph-word-grid-cell.is-hover {
+    background: rgba(99, 102, 241, 0.45);
+    border-color: #818CF8;
+}
+
+/* White Paper Document Canvas (WYSIWYG seperti Microsoft Word) */
+.sph-word-paper-stage {
+    background: #232938;
+    padding: 16px;
+    overflow-x: auto;
+}
+.sph-word-editable {
+    background: #FFFFFF;
+    color: #111827;
+    min-height: 310px;
+    max-width: 100%;
+    padding: 20px 24px;
+    border-radius: 6px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    font-family: 'Plus Jakarta Sans', 'Times New Roman', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.62;
+    outline: none;
+    word-wrap: break-word;
+}
+.sph-word-editable:focus {
+    box-shadow: 0 0 0 2px #6366F1, 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.sph-word-editable p {
+    margin: 0 0 8px;
+}
+.sph-word-editable p:last-child {
+    margin-bottom: 0;
+}
+.sph-word-editable h1,
+.sph-word-editable h2,
+.sph-word-editable h3 {
+    margin: 10px 0 6px;
+    font-weight: 700;
+    color: #111827;
+}
+.sph-word-editable ul,
+.sph-word-editable ol {
+    margin: 4px 0 10px;
+    padding-left: 24px;
+}
+.sph-word-editable table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    background: #FFFFFF;
+}
+.sph-word-editable th,
+.sph-word-editable td {
+    border: 1px solid #1F2937;
+    padding: 8px 10px;
+    vertical-align: top;
+    min-width: 50px;
+    color: #111827;
+}
+.sph-word-editable th {
+    font-weight: 700;
+    border-bottom: 1.5px solid #1F2937;
+}
+.sph-word-editable td.sph-cell-active,
+.sph-word-editable th.sph-cell-active {
+    outline: 2px solid #6366F1;
+    outline-offset: -2px;
+}
+
+/* Compact variant for live Kustom Teks panel on cetak-sph */
+.sph-word-editor--compact .sph-word-paper-stage {
+    padding: 8px;
+    background: #1B100B;
+}
+.sph-word-editor--compact .sph-word-editable {
+    min-height: 150px;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 12px 14px;
+    font-size: 12.5px;
+}

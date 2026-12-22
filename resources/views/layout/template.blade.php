@@ -95,6 +95,7 @@
         "/daftar-spb",
         "/daftar-spj",
         "/daftar-spl",
+        "/daftar-sph",
         "/pembelian",
         "/beban-belanja",
         "/items",
@@ -1504,14 +1505,14 @@
                     <div class="sidebar-divider"></div>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link {{ (Request::is('daftar-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) ? 'active' : '' }}" href="#sidebarSurat" data-bs-toggle="collapse" role="button" aria-expanded="{{ (Request::is('daftar-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) ? 'true' : 'false' }}" aria-controls="sidebarSurat">
+                        <a class="nav-link menu-link {{ (Request::is('daftar-spb*') || Request::is('tambah-spb*') || Request::is('edit-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*') || Request::is('daftar-sph*') || Request::is('tambah-sph*') || Request::is('edit-sph*')) ? 'active' : '' }}" href="#sidebarSurat" data-bs-toggle="collapse" role="button" aria-expanded="{{ (Request::is('daftar-spb*') || Request::is('tambah-spb*') || Request::is('edit-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*') || Request::is('daftar-sph*') || Request::is('tambah-sph*') || Request::is('edit-sph*')) ? 'true' : 'false' }}" aria-controls="sidebarSurat">
                             <span class="icon-box"><i class="las la-envelope-open-text menu-icon"></i></span>
                             <span class="menu-text" data-key="t-invoices">Surat</span>
                         </a>
-                        <div class="collapse menu-dropdown {{ (Request::is('daftar-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) ? 'show' : '' }}" id="sidebarSurat">
+                        <div class="collapse menu-dropdown {{ (Request::is('daftar-spb*') || Request::is('tambah-spb*') || Request::is('edit-spb*') || Request::is('spj*') || Request::is('daftar-spj*') || Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*') || Request::is('daftar-sph*') || Request::is('tambah-sph*') || Request::is('edit-sph*')) ? 'show' : '' }}" id="sidebarSurat">
                             <ul class="nav nav-sm flex-column sub-menu-list">
                                 <li class="nav-item">
-                                    <a class="nav-link menu-link {{ Request::is('daftar-spb*') ? 'active' : '' }}" href="{{ route('daftar-spb') }}">
+                                    <a class="nav-link menu-link {{ Request::is('daftar-spb*') || Request::is('tambah-spb*') || Request::is('edit-spb*') ? 'active' : '' }}" href="{{ route('daftar-spb') }}">
                                         <i class="ri-truck-line sub-menu-icon"></i> <span class="menu-text">SPB</span>
                                     </a>
                                 </li>
@@ -1523,6 +1524,11 @@
                                 <li class="nav-item">
                                     <a class="nav-link menu-link {{ (Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) ? 'active' : '' }}" href="{{ route('spl.index') }}">
                                         <i class="ri-map-pin-line sub-menu-icon"></i> <span class="menu-text">SPL</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link {{ (Request::is('daftar-sph*') || Request::is('tambah-sph*') || Request::is('edit-sph*')) ? 'active' : '' }}" href="{{ route('sph.index') }}">
+                                        <i class="ri-file-text-line sub-menu-icon"></i> <span class="menu-text">SPH</span>
                                     </a>
                                 </li>
                             </ul>

@@ -37,6 +37,12 @@ class SptMasa extends Model
         'rincian_spt',
         'approval',
         'approved_at',
+        'request_type',
+        'request_status',
+        'request_reason',
+        'requested_by',
+        'requested_at',
+        'approved_by',
         'created_by',
     ];
 
@@ -54,11 +60,22 @@ class SptMasa extends Model
         'nominal_lebih_bayar' => 'integer',
         'rincian_spt'         => 'array',
         'approved_at'         => 'datetime',
+        'requested_at'        => 'datetime',
     ];
 
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function requester()
+    {
+        return $this->belongsTo(User::class, 'requested_by');
+    }
+
+    public function approver()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     public function getMasaPajakLabelAttribute(): string
