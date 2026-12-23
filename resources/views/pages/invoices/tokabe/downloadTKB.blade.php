@@ -50,7 +50,15 @@
             ? '0'
             : ($sisaBayarMod ?? number_format($penjualan->sisa_pembayaran ?? 0, 0, ',', '.'));
 
-        // Logika PPN / Diskon / Potongan / PPH
+        // Logika PPN / Diskon / Potongan / PPH / Layanan / Pengantaran
+        $layananLabel = !empty($penjualan->layanan) ? $penjualan->layanan : 'Reguler';
+        $pengantaranLabel = !empty($penjualan->pengantaran) ? $penjualan->pengantaran : 'Ambil di Tempat';
+        $biayaExpress = ($layananLabel === 'Express' && !empty($penjualan->biaya_express)) ? (float)$penjualan->biaya_express : 0;
+        $biayaOngkir = ($pengantaranLabel === 'Dikirim' && !empty($penjualan->ongkir)) ? (float)$penjualan->ongkir : 0;
+        $hasBiayaExpress = $biayaExpress > 0;
+        $hasOngkir = $biayaOngkir > 0;
+        $alamatPengiriman = ($pengantaranLabel === 'Dikirim' && !empty($penjualan->alamat_pengiriman)) ? trim($penjualan->alamat_pengiriman) : '';
+
         $hasPpn = !empty($penjualan->ppn) && (float)$penjualan->ppn > 0;
         $hasDiskon = !empty($penjualan->diskon) && (float)$penjualan->diskon > 0;
         $hasPotongan = !empty($penjualan->potongan) && (float)$penjualan->potongan > 0;
@@ -58,7 +66,7 @@
 
         $autoPpnNominal = 0;
         $autoPpnPersen = 0;
-        if (!$hasPpn && !$hasDiskon && !$hasPotongan && !$hasPph && $penjualan->total_pembayaran > $penjualan->total_harga && $penjualan->total_harga > 0) {
+        if (!$hasPpn && !$hasDiskon && !$hasPotongan && !$hasPph && !$hasBiayaExpress && !$hasOngkir && $penjualan->total_pembayaran > $penjualan->total_harga && $penjualan->total_harga > 0) {
             $autoPpnNominal = $penjualan->total_pembayaran - $penjualan->total_harga;
             $autoPpnPersen = round(($autoPpnNominal / $penjualan->total_harga) * 100);
             $hasPpn = true;
@@ -1061,10 +1069,24 @@
                                 <span class="k">Pembayaran</span>
                                 <span class="v">{{ $penjualan->jenis_pembayaran ?? '-' }}</span>
                             </div>
+                            <div class="meta-row">
+                                <span class="k">Layanan</span>
+                                <span class="v">{{ $layananLabel }}</span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="k">Pengantaran</span>
+                                <span class="v">{{ $pengantaranLabel }}</span>
+                            </div>
                             @if(!empty($penjualan->no_faktur_pajak))
                             <div class="meta-row">
                                 <span class="k">No. Faktur Pajak</span>
                                 <span class="v">{{ $penjualan->no_faktur_pajak }}</span>
+                            </div>
+                            @endif
+                            @if(!empty($alamatPengiriman))
+                            <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--tkb-border); text-align: left;">
+                                <div style="color: var(--tkb-muted); font-weight: 500; margin-bottom: 3px;">Alamat Pengiriman:</div>
+                                <div style="color: var(--tkb-text); font-weight: 600; line-height: 1.45; white-space: pre-line;">{{ $alamatPengiriman }}</div>
                             </div>
                             @endif
                             
@@ -1193,6 +1215,18 @@
                                 <tr>
                                     <td class="s-lbl">PPH ({{ $penjualan->pph }}%)</td>
                                     <td class="s-val">- Rp {{ number_format(($penjualan->pph / 100) * $penjualan->total_harga, 0, ',', '.') }}</td>
+                                </tr>
+                                @endif
+                                @if ($hasBiayaExpress)
+                                <tr>
+                                    <td class="s-lbl">Biaya Express</td>
+                                    <td class="s-val">+ Rp {{ number_format($biayaExpress, 0, ',', '.') }}</td>
+                                </tr>
+                                @endif
+                                @if ($hasOngkir)
+                                <tr>
+                                    <td class="s-lbl">Ongkir</td>
+                                    <td class="s-val">+ Rp {{ number_format($biayaOngkir, 0, ',', '.') }}</td>
                                 </tr>
                                 @endif
                                 <tr class="s-total">

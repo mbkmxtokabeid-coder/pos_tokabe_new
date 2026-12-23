@@ -57,6 +57,11 @@
                 tgl_jual: $('[name="tgl_jual"]').val() || '',
                 jam: $('[name="jam"]').val() || '',
                 tgl_selesai: $('[name="tgl_selesai"]').val() || '',
+                layanan: $('#select-layanan').val() || 'Reguler',
+                biaya_express: $('#input-biaya-express').val() || '',
+                pengantaran: $('#select-pengantaran').val() || 'Ambil di Tempat',
+                ongkir: $('#input-ongkir').val() || '',
+                alamat_pengiriman: $('#input-alamat-pengiriman').val() || '',
                 is_padi_umkm: $('[name="is_padi_umkm"]:checked').val() || '0',
                 jns_pem: $('[name="jns_pem"]').val() || '',
                 norek: $('select[name="norek"]').length ? ($('select[name="norek"]').val() || '') : ($('[name="norek"]:checked').val() || ''),
@@ -177,6 +182,24 @@
             }
         }
         if (header.tgl_selesai) $('[name="tgl_selesai"]').val(header.tgl_selesai);
+        if (header.layanan && $('#select-layanan').length) {
+            $('#select-layanan').val(header.layanan).trigger('change');
+        }
+        if (header.biaya_express !== undefined && header.biaya_express !== '' && $('#input-biaya-express').length) {
+            $('#input-biaya-express').val(header.biaya_express).trigger('input');
+        }
+        if (header.pengantaran && $('#select-pengantaran').length) {
+            $('#select-pengantaran').val(header.pengantaran).trigger('change');
+        }
+        if (header.ongkir !== undefined && header.ongkir !== '' && $('#input-ongkir').length) {
+            $('#input-ongkir').val(header.ongkir).trigger('input');
+        }
+        if (header.alamat_pengiriman !== undefined && $('#input-alamat-pengiriman').length) {
+            $('#input-alamat-pengiriman').val(header.alamat_pengiriman);
+        }
+        if (typeof syncLayananPengantaran === 'function') {
+            syncLayananPengantaran(false);
+        }
         if (header.is_padi_umkm !== undefined && header.is_padi_umkm !== '') $('[name="is_padi_umkm"][value="' + header.is_padi_umkm + '"]').prop('checked', true);
         if (header.jns_pem) $('[name="jns_pem"]').val(header.jns_pem).trigger('change');
         if (header.norek) {

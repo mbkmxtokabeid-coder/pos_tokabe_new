@@ -183,7 +183,15 @@
             }
         }
 
-        // Hitung PPN/Diskon/PPH/Potongan (konsisten dengan logika lama)
+        // Hitung PPN/Diskon/PPH/Potongan/Layanan/Pengantaran
+        $layananLabel = !empty($penjualan->layanan) ? $penjualan->layanan : 'Reguler';
+        $pengantaranLabel = !empty($penjualan->pengantaran) ? $penjualan->pengantaran : 'Ambil di Tempat';
+        $biayaExpress = ($layananLabel === 'Express' && !empty($penjualan->biaya_express)) ? (float)$penjualan->biaya_express : 0;
+        $biayaOngkir = ($pengantaranLabel === 'Dikirim' && !empty($penjualan->ongkir)) ? (float)$penjualan->ongkir : 0;
+        $hasBiayaExpress = $biayaExpress > 0;
+        $hasOngkir = $biayaOngkir > 0;
+        $alamatPengiriman = ($pengantaranLabel === 'Dikirim' && !empty($penjualan->alamat_pengiriman)) ? trim($penjualan->alamat_pengiriman) : '';
+
         $hasPpn = !empty($penjualan->ppn) && (float)$penjualan->ppn > 0;
         $hasDiskon = !empty($penjualan->diskon) && (float)$penjualan->diskon > 0;
         $hasPotongan = !empty($penjualan->potongan) && (float)$penjualan->potongan > 0;
@@ -191,7 +199,7 @@
 
         $autoPpnNominal = 0;
         $autoPpnPersen = 0;
-        if (!$hasPpn && !$hasDiskon && !$hasPotongan && !$hasPph && $penjualan->total_pembayaran > $penjualan->total_harga && $penjualan->total_harga > 0) {
+        if (!$hasPpn && !$hasDiskon && !$hasPotongan && !$hasPph && !$hasBiayaExpress && !$hasOngkir && $penjualan->total_pembayaran > $penjualan->total_harga && $penjualan->total_harga > 0) {
             $autoPpnNominal = $penjualan->total_pembayaran - $penjualan->total_harga;
             $autoPpnPersen = round(($autoPpnNominal / $penjualan->total_harga) * 100);
             $hasPpn = true;
@@ -694,6 +702,14 @@
                             <td class="meta-key">Pembayaran</td>
                             <td class="meta-val">{{ $penjualan->jenis_pembayaran ?? '-' }}</td>
                         </tr>
+                        <tr>
+                            <td class="meta-key">Layanan</td>
+                            <td class="meta-val">{{ $layananLabel }}</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-key">Pengantaran</td>
+                            <td class="meta-val">{{ $pengantaranLabel }}</td>
+                        </tr>
                         @if(!empty($penjualan->no_faktur_pajak))
                         <tr>
                             <td class="meta-key">No. Faktur Pajak</td>
@@ -701,6 +717,12 @@
                         </tr>
                         @endif
                     </table>
+                    @if(!empty($alamatPengiriman))
+                    <div style="margin-top: 6px; padding-top: 5px; border-top: 1px dashed {{ $clr['divider'] }}; text-align: left;">
+                        <div style="color: {{ $clr['muted'] }}; font-weight: 400; margin-bottom: 2px;">Alamat Pengiriman:</div>
+                        <div style="color: {{ $clr['text'] }}; font-weight: 700; line-height: 1.4;">{!! nl2br(e($alamatPengiriman)) !!}</div>
+                    </div>
+                    @endif
                 </td>
             </tr>
         </table>
@@ -829,6 +851,18 @@
                             <tr>
                                 <td class="sum-label">PPH ({{ $penjualan->pph }}%)</td>
                                 <td class="sum-val">- Rp {{ number_format(($penjualan->pph / 100) * $penjualan->total_harga, 0, ',', '.') }}</td>
+                            </tr>
+                            @endif
+                            @if ($hasBiayaExpress)
+                            <tr>
+                                <td class="sum-label">Biaya Express</td>
+                                <td class="sum-val">+ Rp {{ number_format($biayaExpress, 0, ',', '.') }}</td>
+                            </tr>
+                            @endif
+                            @if ($hasOngkir)
+                            <tr>
+                                <td class="sum-label">Ongkir</td>
+                                <td class="sum-val">+ Rp {{ number_format($biayaOngkir, 0, ',', '.') }}</td>
                             </tr>
                             @endif
                             <tr class="sum-total-row">

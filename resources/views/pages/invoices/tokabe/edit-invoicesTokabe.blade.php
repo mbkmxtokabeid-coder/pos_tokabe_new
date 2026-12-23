@@ -291,6 +291,90 @@
                                        </div>
                                       </div>
                                      {{-- End Date --}}
+
+                                     @php
+                                         $currentLayanan = old('layanan', $inv->layanan ?: 'Reguler');
+                                         $currentBiayaExpress = old('biaya_express', $inv->biaya_express > 0 ? number_format($inv->biaya_express, 0, '', ',') : '60,000');
+                                         $currentPengantaran = old('pengantaran', $inv->pengantaran ?: 'Ambil di Tempat');
+                                         $currentOngkir = old('ongkir', $inv->ongkir > 0 ? number_format($inv->ongkir, 0, '', ',') : '');
+                                         $currentAlamatPengiriman = old('alamat_pengiriman', $inv->alamat_pengiriman ?? '');
+                                     @endphp
+
+                                     {{-- Start Layanan --}}
+                                     <div class="row mb-3">
+                                       <div class="col-lg-5">
+                                         <label for="select-layanan" class="form-label col-form-label col-form-label-md">Layanan <span class="text-danger">*</span></label>
+                                       </div>
+                                       <div class="col-lg-7">
+                                         <select class="form-select @error('layanan') is-invalid @enderror" id="select-layanan" name="layanan" required>
+                                           <option value="Reguler" {{ $currentLayanan === 'Reguler' ? 'selected' : '' }}>Reguler</option>
+                                           <option value="Express" {{ $currentLayanan === 'Express' ? 'selected' : '' }}>Express</option>
+                                         </select>
+                                         @error('layanan')
+                                         <div class="invalid-feedback">{{ $message }}</div>
+                                         @enderror
+                                       </div>
+                                     </div>
+
+                                     {{-- Conditional Biaya Express --}}
+                                     <div id="div-biaya-express" style="display: {{ $currentLayanan === 'Express' ? 'block' : 'none' }};">
+                                       <div class="row mb-3">
+                                         <div class="col-lg-5">
+                                           <label for="input-biaya-express" class="form-label col-form-label col-form-label-md">Biaya Express (Rp)</label>
+                                         </div>
+                                         <div class="col-lg-7">
+                                           <input type="text" class="form-control @error('biaya_express') is-invalid @enderror" id="input-biaya-express" name="biaya_express" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand", "numeralDecimalScale": 0, "numeralPositiveOnly": true }' placeholder="60,000" value="{{ $currentBiayaExpress }}">
+                                           <small class="text-muted d-block mt-1"><i class="ri-information-line me-1"></i>Default Rp 60.000, dapat diubah sesuai kebutuhan</small>
+                                           @error('biaya_express')
+                                           <div class="invalid-feedback">{{ $message }}</div>
+                                           @enderror
+                                         </div>
+                                       </div>
+                                     </div>
+                                     {{-- End Layanan --}}
+
+                                     {{-- Start Pengantaran --}}
+                                     <div class="row mb-3">
+                                       <div class="col-lg-5">
+                                         <label for="select-pengantaran" class="form-label col-form-label col-form-label-md">Pengantaran <span class="text-danger">*</span></label>
+                                       </div>
+                                       <div class="col-lg-7">
+                                         <select class="form-select @error('pengantaran') is-invalid @enderror" id="select-pengantaran" name="pengantaran" required>
+                                           <option value="Ambil di Tempat" {{ $currentPengantaran === 'Ambil di Tempat' ? 'selected' : '' }}>Ambil di Tempat</option>
+                                           <option value="Dikirim" {{ $currentPengantaran === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
+                                         </select>
+                                         @error('pengantaran')
+                                         <div class="invalid-feedback">{{ $message }}</div>
+                                         @enderror
+                                       </div>
+                                     </div>
+
+                                     {{-- Conditional Ongkir & Alamat Pengiriman --}}
+                                     <div id="div-pengantaran-dikirim" style="display: {{ $currentPengantaran === 'Dikirim' ? 'block' : 'none' }};">
+                                       <div class="row mb-3">
+                                         <div class="col-lg-5">
+                                           <label for="input-ongkir" class="form-label col-form-label col-form-label-md">Ongkir (Rp)</label>
+                                         </div>
+                                         <div class="col-lg-7">
+                                           <input type="text" class="form-control @error('ongkir') is-invalid @enderror" id="input-ongkir" name="ongkir" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand", "numeralDecimalScale": 0, "numeralPositiveOnly": true }' placeholder="0" value="{{ $currentOngkir }}">
+                                           @error('ongkir')
+                                           <div class="invalid-feedback">{{ $message }}</div>
+                                           @enderror
+                                         </div>
+                                       </div>
+                                       <div class="row mb-3">
+                                         <div class="col-lg-5">
+                                           <label for="input-alamat-pengiriman" class="form-label col-form-label col-form-label-md">Alamat Pengiriman</label>
+                                         </div>
+                                         <div class="col-lg-7">
+                                           <textarea class="form-control @error('alamat_pengiriman') is-invalid @enderror" id="input-alamat-pengiriman" name="alamat_pengiriman" rows="2" placeholder="Masukkan alamat lengkap pengiriman">{{ $currentAlamatPengiriman }}</textarea>
+                                           @error('alamat_pengiriman')
+                                           <div class="invalid-feedback">{{ $message }}</div>
+                                           @enderror
+                                         </div>
+                                       </div>
+                                     </div>
+                                     {{-- End Pengantaran --}}
                                    {{-- </div> --}}
                                   </div>
                                  </div>
@@ -638,10 +722,78 @@
 <script src="{{asset('libs/flatpickr/flatpickr.min.js')}}"></script>
 <script src="{{asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
 <script src="{{asset('js/halaman/update-invoice.js')}}"></script>
-<script src="{{asset('js/halaman/tabel-item-tokabe.js')}}"></script>
+<script src="{{asset('js/halaman/tabel-item-tokabe.js')}}?v=20261223b"></script>
 <script src="{{asset('js/halaman/invoice.js')}}"></script>
 <script src="{{asset('js/halaman/searchable-item-select.js')}}"></script>
-<script src="{{asset('js/halaman/draft-invoice-tokabe.js')}}"></script>
+<script src="{{asset('js/halaman/draft-invoice-tokabe.js')}}?v=20261223b"></script>
+
+<script>
+    // Fallback inline untuk Layanan & Pengantaran agar selalu jalan meski browser/hosting men-cache JS eksternal
+    (function () {
+      function parseNumSafe(val) {
+        if (!val) return 0;
+        var num = parseInt(val.toString().replace(/[^0-9]/g, ''), 10);
+        return isNaN(num) ? 0 : num;
+      }
+      function fmtNumSafe(num) {
+        return Math.round(num || 0).toLocaleString('en-US');
+      }
+      function toggleLayananPengantaranInline(isUserChange) {
+        var selLayanan = document.getElementById('select-layanan');
+        var divExpress = document.getElementById('div-biaya-express');
+        var inpExpress = document.getElementById('input-biaya-express');
+        if (selLayanan && divExpress) {
+          if (selLayanan.value === 'Express') {
+            divExpress.style.display = 'block';
+            if (isUserChange && inpExpress && (!inpExpress.value.trim() || parseNumSafe(inpExpress.value) === 0)) {
+              inpExpress.value = fmtNumSafe(60000);
+            }
+          } else {
+            divExpress.style.display = 'none';
+          }
+        }
+        var selPengantaran = document.getElementById('select-pengantaran');
+        var divDikirim = document.getElementById('div-pengantaran-dikirim');
+        if (selPengantaran && divDikirim) {
+          divDikirim.style.display = (selPengantaran.value === 'Dikirim') ? 'block' : 'none';
+        }
+      }
+      function recalcWithLayananPengantaran() {
+        if (typeof window.syncLayananPengantaran === 'function') {
+          window.syncLayananPengantaran(false);
+          if (typeof window.totalPembayaran === 'function') window.totalPembayaran();
+          return;
+        }
+        if (typeof window.totalPembayaran === 'function') window.totalPembayaran();
+        var totalHarga = parseNumSafe((document.getElementById('total-harga') || {}).value);
+        var ppnVal = parseFloat(((document.getElementById('input-ppn') || {}).value || '0').replace(/,/g, '.')) || 0;
+        var pphVal = parseFloat(((document.getElementById('input-pph') || {}).value || '0').replace(/,/g, '.')) || 0;
+        var nomPpn = ppnVal > 0 ? Math.round((ppnVal / 100) * totalHarga) : 0;
+        var nomPph = pphVal > 0 ? Math.round((pphVal / 100) * totalHarga) : 0;
+        var selLayanan = document.getElementById('select-layanan');
+        var inpExpress = document.getElementById('input-biaya-express');
+        var biayaExpress = (selLayanan && selLayanan.value === 'Express' && inpExpress) ? parseNumSafe(inpExpress.value) : 0;
+        var selPengantaran = document.getElementById('select-pengantaran');
+        var inpOngkir = document.getElementById('input-ongkir');
+        var biayaOngkir = (selPengantaran && selPengantaran.value === 'Dikirim' && inpOngkir) ? parseNumSafe(inpOngkir.value) : 0;
+        var grandTotal = Math.max(0, Math.round(totalHarga + nomPpn - nomPph + biayaExpress + biayaOngkir));
+        var totalField = document.getElementById('total-pembelian');
+        if (totalField) totalField.value = fmtNumSafe(grandTotal);
+        if (typeof window.sisaPembayaran === 'function') window.sisaPembayaran();
+      }
+      $(document).on('change', '#select-layanan, #select-pengantaran', function () {
+        toggleLayananPengantaranInline(true);
+        recalcWithLayananPengantaran();
+      });
+      $(document).on('input change', '#input-biaya-express, #input-ongkir', function () {
+        recalcWithLayananPengantaran();
+      });
+      $(document).ready(function () {
+        toggleLayananPengantaranInline(false);
+        recalcWithLayananPengantaran();
+      });
+    })();
+</script>
 
 <script>
 

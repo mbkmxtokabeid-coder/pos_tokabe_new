@@ -31,6 +31,8 @@ class InvoiceRequest extends FormRequest
             'adm' => 'required',
             'order' => 'required',
             'tgl_selesai' => 'required',
+            'layanan' => 'required',
+            'pengantaran' => 'required',
             'jns_pem' => 'required',
         ];
         
@@ -52,6 +54,8 @@ class InvoiceRequest extends FormRequest
             'adm.required' => 'Admin harus diisi.',
             'order.required' => 'Order harus diisi.',
             'tgl_selesai.required' => 'Tanggal selesai harus diisi.',
+            'layanan.required' => 'Layanan wajib dipilih.',
+            'pengantaran.required' => 'Pengantaran wajib dipilih.',
             'jns_pem.required' => 'Jenis pembayaran harus diisi.',
             'barang_id[].required' => 'Barang harus dipilih.',
             'deskripsi_item[].required' => 'Deskripsi item harus diisi.',

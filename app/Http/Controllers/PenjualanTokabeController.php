@@ -1037,6 +1037,11 @@ class PenjualanTokabeController extends Controller
             'tgl_jual'    => ['required', 'string'],
             'jam'         => ['required', 'string'],
             'tgl_selesai'  => ['required', 'string'],
+            'layanan'      => ['required', 'in:Reguler,Express'],
+            'biaya_express' => ['nullable'],
+            'pengantaran'  => ['required', 'in:Ambil di Tempat,Dikirim'],
+            'ongkir'       => ['nullable'],
+            'alamat_pengiriman' => ['nullable', 'string', 'max:1000'],
             'jns_pem'      => ['required', 'string', 'max:50'],
             'is_padi_umkm' => ['nullable'],
         ];
@@ -1049,6 +1054,10 @@ class PenjualanTokabeController extends Controller
             'tgl_jual.required'    => 'Tanggal penjualan wajib dipilih.',
             'jam.required'         => 'Jam penjualan wajib diisi.',
             'tgl_selesai.required' => 'Target penyelesaian wajib dipilih.',
+            'layanan.required'     => 'Layanan wajib dipilih.',
+            'layanan.in'           => 'Pilihan layanan tidak valid.',
+            'pengantaran.required' => 'Pengantaran wajib dipilih.',
+            'pengantaran.in'       => 'Pilihan pengantaran tidak valid.',
             'jns_pem.required'     => 'Jenis pembayaran wajib dipilih.',
         ];
 
@@ -1249,9 +1258,28 @@ class PenjualanTokabeController extends Controller
         }
     }
 
+    $layanan = $request->input('layanan', 'Reguler');
+    if (!in_array($layanan, ['Reguler', 'Express'], true)) {
+        $layanan = 'Reguler';
+    }
+    $biayaExpress = $layanan === 'Express'
+        ? intval(preg_replace('/[^0-9]/', '', (string) ($request->has('biaya_express') ? $request->input('biaya_express') : '60000')))
+        : 0;
+
+    $pengantaran = $request->input('pengantaran', 'Ambil di Tempat');
+    if (!in_array($pengantaran, ['Ambil di Tempat', 'Dikirim'], true)) {
+        $pengantaran = 'Ambil di Tempat';
+    }
+    $ongkir = $pengantaran === 'Dikirim'
+        ? intval(preg_replace('/[^0-9]/', '', (string) ($request->input('ongkir') ?? '0')))
+        : 0;
+    $alamatPengiriman = $pengantaran === 'Dikirim'
+        ? (trim((string) $request->input('alamat_pengiriman')) ?: null)
+        : null;
+
     $nominalPpn = $ppnVal ? round($tot_harga * ($ppnVal / 100)) : 0;
     $nominalPph = $pphVal ? round($tot_harga * ($pphVal / 100)) : 0;
-    $expectedPem = max(0, $tot_harga + $nominalPpn - $nominalPph);
+    $expectedPem = max(0, $tot_harga + $nominalPpn - $nominalPph + $biayaExpress + $ongkir);
 
     if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
         $tot_pem = $expectedPem;
@@ -1272,6 +1300,11 @@ class PenjualanTokabeController extends Controller
         $existingPenjualan->order_by = $request->order;
         $existingPenjualan->nama_sales = $request->sales;
         $existingPenjualan->tgl_selesai = $request->tgl_selesai;
+        $existingPenjualan->layanan = $layanan;
+        $existingPenjualan->biaya_express = $biayaExpress;
+        $existingPenjualan->pengantaran = $pengantaran;
+        $existingPenjualan->ongkir = $ongkir;
+        $existingPenjualan->alamat_pengiriman = $alamatPengiriman;
         $existingPenjualan->jumlah_item = $item;
         $existingPenjualan->dp = $dp;
         $existingPenjualan->jenis_pembayaran = $request->jns_pem;
@@ -1366,6 +1399,11 @@ class PenjualanTokabeController extends Controller
         $penjualan->order_by = $request->order ?: 'Langsung';
         $penjualan->nama_sales = $request->sales ?: '-';
         $penjualan->tgl_selesai = $request->tgl_selesai;
+        $penjualan->layanan = $layanan;
+        $penjualan->biaya_express = $biayaExpress;
+        $penjualan->pengantaran = $pengantaran;
+        $penjualan->ongkir = $ongkir;
+        $penjualan->alamat_pengiriman = $alamatPengiriman;
         $penjualan->jumlah_item = $item;
         $penjualan->dp = $dp;
         $penjualan->jenis_pembayaran = $request->jns_pem;
@@ -1658,6 +1696,11 @@ class PenjualanTokabeController extends Controller
             'item_id.*' => ['nullable', 'integer', 'exists:items,id'],
             'npwp' => ['nullable', 'string', 'max:50'],
             'no_faktur_pajak' => ['nullable', 'string', 'max:50'],
+            'layanan' => ['required', 'in:Reguler,Express'],
+            'biaya_express' => ['nullable'],
+            'pengantaran' => ['required', 'in:Ambil di Tempat,Dikirim'],
+            'ongkir' => ['nullable'],
+            'alamat_pengiriman' => ['nullable', 'string', 'max:1000'],
             'is_padi_umkm' => ['nullable'],
             'kategori_invoice_id' => ['nullable', 'integer', 'exists:kategori_invoice,id'],
         ]);
@@ -1756,9 +1799,28 @@ class PenjualanTokabeController extends Controller
             }
         }
 
+        $layanan = $request->input('layanan', $penjualan->layanan ?: 'Reguler');
+        if (!in_array($layanan, ['Reguler', 'Express'], true)) {
+            $layanan = 'Reguler';
+        }
+        $biayaExpress = $layanan === 'Express'
+            ? intval(preg_replace('/[^0-9]/', '', (string) ($request->has('biaya_express') ? $request->input('biaya_express') : ($penjualan->biaya_express ?? '60000'))))
+            : 0;
+
+        $pengantaran = $request->input('pengantaran', $penjualan->pengantaran ?: 'Ambil di Tempat');
+        if (!in_array($pengantaran, ['Ambil di Tempat', 'Dikirim'], true)) {
+            $pengantaran = 'Ambil di Tempat';
+        }
+        $ongkir = $pengantaran === 'Dikirim'
+            ? intval(preg_replace('/[^0-9]/', '', (string) ($request->input('ongkir') ?? '0')))
+            : 0;
+        $alamatPengiriman = $pengantaran === 'Dikirim'
+            ? (trim((string) $request->input('alamat_pengiriman')) ?: null)
+            : null;
+
         $nominalPpn = $ppnVal ? round($tot_harga * ($ppnVal / 100)) : 0;
         $nominalPph = $pphVal ? round($tot_harga * ($pphVal / 100)) : 0;
-        $expectedPem = max(0, $tot_harga + $nominalPpn - $nominalPph);
+        $expectedPem = max(0, $tot_harga + $nominalPpn - $nominalPph + $biayaExpress + $ongkir);
 
         if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
             $tot_pem = $expectedPem;
@@ -1781,6 +1843,11 @@ class PenjualanTokabeController extends Controller
         $penjualan->order_by = $request->input('order', $penjualan->order_by);
         $penjualan->nama_sales = $request->input('sales', $penjualan->nama_sales);
         $penjualan->tgl_selesai = $request->input('tgl_selesai', $penjualan->tgl_selesai);
+        $penjualan->layanan = $layanan;
+        $penjualan->biaya_express = $biayaExpress;
+        $penjualan->pengantaran = $pengantaran;
+        $penjualan->ongkir = $ongkir;
+        $penjualan->alamat_pengiriman = $alamatPengiriman;
         $penjualan->jumlah_item = $item > 0 ? $item : $penjualan->jumlah_item;
         $penjualan->dp = $dp;
         $penjualan->jenis_pembayaran = $request->input('jns_pem', $penjualan->jenis_pembayaran);

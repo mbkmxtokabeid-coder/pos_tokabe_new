@@ -415,7 +415,7 @@
         line-height: 1.45;
     }
 
-    /* Column Widths & Alignments (16 Kolom termasuk Checkbox di Kolom 1) */
+    /* Column Widths & Alignments (17 Kolom: Checkbox + No + ... + Approval + Faktur Pajak + ... + Aksi) */
     #scroll-horizontal th:nth-child(1), #scroll-horizontal td:nth-child(1) { width: 42px; min-width: 42px; text-align: center !important; }
     #scroll-horizontal th:nth-child(2), #scroll-horizontal td:nth-child(2) { width: 45px; text-align: center !important; }
     #scroll-horizontal th:nth-child(3), #scroll-horizontal td:nth-child(3) { width: 175px; text-align: left !important; }
@@ -424,13 +424,14 @@
     #scroll-horizontal th:nth-child(6), #scroll-horizontal td:nth-child(6) { width: 165px; text-align: left !important; }
     #scroll-horizontal th:nth-child(7), #scroll-horizontal td:nth-child(7) { width: 140px; min-width: 135px; text-align: center !important; }
     #scroll-horizontal th:nth-child(8), #scroll-horizontal td:nth-child(8) { width: 130px; text-align: left !important; }
-    #scroll-horizontal th:nth-child(9), #scroll-horizontal td:nth-child(9) { width: 240px !important; min-width: 230px !important; max-width: 260px !important; text-align: center !important; }
-    #scroll-horizontal th:nth-child(10), #scroll-horizontal td:nth-child(10) { width: 320px; min-width: 280px; max-width: 450px; text-align: left !important; box-sizing: border-box !important; }
-    #scroll-horizontal th:nth-child(11), #scroll-horizontal td:nth-child(11) { width: 130px; text-align: right !important; font-variant-numeric: tabular-nums; }
-    #scroll-horizontal th:nth-child(12), #scroll-horizontal td:nth-child(12) { width: 155px; text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 600; }
-    #scroll-horizontal th:nth-child(13), #scroll-horizontal td:nth-child(13) { width: 150px; min-width: 140px; text-align: center !important; }
-    #scroll-horizontal th:nth-child(14), #scroll-horizontal td:nth-child(14) { width: 175px; min-width: 165px; text-align: center !important; }
-    #scroll-horizontal th:nth-child(15), #scroll-horizontal td:nth-child(15) { width: 140px; text-align: left !important; }
+    #scroll-horizontal th:nth-child(9), #scroll-horizontal td:nth-child(9) { width: 120px !important; min-width: 115px !important; text-align: center !important; }
+    #scroll-horizontal th:nth-child(10), #scroll-horizontal td:nth-child(10) { width: 210px !important; min-width: 200px !important; text-align: center !important; }
+    #scroll-horizontal th:nth-child(11), #scroll-horizontal td:nth-child(11) { width: 320px; min-width: 280px; max-width: 450px; text-align: left !important; box-sizing: border-box !important; }
+    #scroll-horizontal th:nth-child(12), #scroll-horizontal td:nth-child(12) { width: 130px; text-align: right !important; font-variant-numeric: tabular-nums; }
+    #scroll-horizontal th:nth-child(13), #scroll-horizontal td:nth-child(13) { width: 155px; text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 600; }
+    #scroll-horizontal th:nth-child(14), #scroll-horizontal td:nth-child(14) { width: 150px; min-width: 140px; text-align: center !important; }
+    #scroll-horizontal th:nth-child(15), #scroll-horizontal td:nth-child(15) { width: 175px; min-width: 165px; text-align: center !important; }
+    #scroll-horizontal th:nth-child(16), #scroll-horizontal td:nth-child(16) { width: 140px; text-align: left !important; }
 
     /* Kolom Aksi Sticky di Kanan (Kolom Terakhir / Kolom 16) — Akses Cepat Tanpa Perlu Scroll Horizontal */
     #scroll-horizontal th:last-child,
@@ -465,8 +466,9 @@
     /* Header padding for centered sortable columns */
     #scroll-horizontal thead th:nth-child(7),
     #scroll-horizontal thead th:nth-child(9),
-    #scroll-horizontal thead th:nth-child(13),
-    #scroll-horizontal thead th:nth-child(14) {
+    #scroll-horizontal thead th:nth-child(10),
+    #scroll-horizontal thead th:nth-child(14),
+    #scroll-horizontal thead th:nth-child(15) {
         text-align: center !important;
         padding-left: 20px !important;
         padding-right: 28px !important;
@@ -475,7 +477,7 @@
     #scroll-horizontal tbody td:nth-child(3),
     #scroll-horizontal tbody td:nth-child(4),
     #scroll-horizontal tbody td:nth-child(5),
-    #scroll-horizontal tbody td:nth-child(15) {
+    #scroll-horizontal tbody td:nth-child(16) {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -494,10 +496,11 @@
 
     #scroll-horizontal tbody td:nth-child(7),
     #scroll-horizontal tbody td:nth-child(8),
-    #scroll-horizontal tbody td:nth-child(11),
+    #scroll-horizontal tbody td:nth-child(9),
     #scroll-horizontal tbody td:nth-child(12),
     #scroll-horizontal tbody td:nth-child(13),
-    #scroll-horizontal tbody td:nth-child(14) {
+    #scroll-horizontal tbody td:nth-child(14),
+    #scroll-horizontal tbody td:nth-child(15) {
         white-space: nowrap !important;
     }
 
@@ -1334,6 +1337,40 @@
     .dropdown-menu a.invoice-request--owner-2::after { opacity: .35; }
     .dropdown-menu a.invoice-request--owner-1::after { opacity: 1; }
 
+    /* Multiple checklist invoice: lebih besar & seluruh sel bisa diklik */
+    #scroll-horizontal th.bulk-check-cell,
+    #scroll-horizontal td.bulk-check-cell {
+        width: 52px !important;
+        min-width: 52px !important;
+        padding: 10px 12px !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        cursor: pointer;
+        user-select: none;
+    }
+    #check-all-invoices,
+    #scroll-horizontal .invoice-bulk-checkbox {
+        width: 20px;
+        height: 20px;
+        margin: 0 auto;
+        cursor: pointer;
+        border-width: 1.5px;
+        border-color: rgba(148, 163, 184, 0.65);
+        border-radius: 5px;
+        vertical-align: middle;
+        transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #check-all-invoices:hover,
+    #scroll-horizontal .invoice-bulk-checkbox:hover {
+        border-color: #818cf8;
+        transform: scale(1.06);
+    }
+    #check-all-invoices:checked,
+    #scroll-horizontal .invoice-bulk-checkbox:checked {
+        background-color: #6366f1;
+        border-color: #6366f1;
+    }
+
 </style>
 
 @endsection
@@ -1873,7 +1910,7 @@
 
                                   <tr style="background:var(--bg-surface-2,#1E293B);">
 
-                                      <th scope="col" class="text-center" style="width: 38px;">
+                                      <th scope="col" class="text-center bulk-check-cell" style="width: 52px;">
                                           <input type="checkbox" class="form-check-input" id="check-all-invoices" title="Pilih semua pada halaman ini" aria-label="Pilih semua invoice">
                                       </th>
 
@@ -1892,6 +1929,8 @@
                                       <th scope="col">Alasan Batal</th>
 
                                       <th scope="col">Approval</th>
+
+                                      <th scope="col">Faktur Pajak</th>
 
                                        <th scope="col">Deskripsi</th>
 
@@ -1923,7 +1962,7 @@
 
                                   <tr style="border-bottom:1px solid var(--border-subtle,#1E293B);">
 
-                                    <td class="text-center">
+                                    <td class="text-center bulk-check-cell">
                                         <input type="checkbox" class="form-check-input invoice-bulk-checkbox" value="{{ $inv->id }}" data-nomor="{{ $inv->nomor_invoice }}" data-customer="{{ $inv->customer }}" aria-label="Pilih invoice {{ $inv->nomor_invoice }}">
                                     </td>
 
@@ -1975,24 +2014,30 @@
                                           @endif
                                       </td>
 
-                                      {{-- Badge Approval (DESIGN.md §14.1) --}}
-                                      <td data-order="{{ !empty($inv->no_faktur_pajak) ? 'Lengkap' : ($inv->approval == 'Unlock' ? 'Unlock' : 'Lock') }}" data-search="{{ !empty($inv->no_faktur_pajak) ? 'Faktur Pajak Lengkap Selesai ' . $inv->no_faktur_pajak : ($inv->approval == 'Unlock' ? 'Akses Terbuka Siap Diisi' : 'Faktur Pajak Belum Diisi Status: Terkunci') }}" class="text-center">
-                                          @if(!empty($inv->no_faktur_pajak))
-                                              <span class="badge badge--success badge--icon" title="Nomor Faktur: {{ $inv->no_faktur_pajak }}">
-                                                  <i class="ri-checkbox-circle-fill"></i> Faktur Pajak Lengkap (Selesai)
-                                              </span>
-                                              <small class="d-block text-muted mt-1" style="font-size: 11px; font-family: monospace;">{{ $inv->no_faktur_pajak }}</small>
-                                          @elseif($inv->approval == 'Unlock')
-                                              <span class="badge badge--info badge--icon" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">
-                                                  <i class="ri-lock-unlock-line"></i> Akses Terbuka (Siap Diisi)
+                                      {{-- Kolom Approval (Murni Status Unlock / Lock) --}}
+                                      <td data-order="{{ $inv->approval == 'Unlock' ? 'Unlock' : 'Lock' }}" data-search="{{ $inv->approval == 'Unlock' ? 'Unlock Terbuka' : 'Lock Terkunci' }}" class="text-center">
+                                          @if($inv->approval == 'Unlock')
+                                              <span class="badge badge--icon" style="background: rgba(16, 185, 129, 0.14); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3);">
+                                                  <i class="ri-lock-unlock-line"></i> Unlock
                                               </span>
                                           @else
-                                              <span class="badge badge--warning badge--icon">
-                                                  <i class="ri-alert-line"></i> Faktur Pajak Belum Diisi
+                                              <span class="badge badge--icon" style="background: rgba(148, 163, 184, 0.12); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.25);">
+                                                  <i class="ri-lock-line"></i> Lock
                                               </span>
-                                              <small class="d-block text-warning mt-1" style="font-size: 11px; font-weight: 500; opacity: 0.9;">
-                                                  <i class="ri-lock-line me-1"></i>(Status: Terkunci)
-                                              </small>
+                                          @endif
+                                      </td>
+
+                                      {{-- Kolom Faktur Pajak (Terpisah dari Approval) --}}
+                                      <td data-order="{{ !empty($inv->no_faktur_pajak) ? 'Lengkap' : 'Belum Diisi' }}" data-search="{{ !empty($inv->no_faktur_pajak) ? 'Faktur Pajak Lengkap ' . $inv->no_faktur_pajak : 'Faktur Pajak Belum Diisi' }}" class="text-center">
+                                          @if(!empty($inv->no_faktur_pajak))
+                                              <span class="badge badge--success badge--icon" title="Nomor Faktur: {{ $inv->no_faktur_pajak }}">
+                                                  <i class="ri-checkbox-circle-fill"></i> Lengkap
+                                              </span>
+                                              <small class="d-block text-muted mt-1" style="font-size: 11px; font-family: monospace;">{{ $inv->no_faktur_pajak }}</small>
+                                          @else
+                                              <span class="badge badge--warning badge--icon">
+                                                  <i class="ri-alert-line"></i> Belum Diisi
+                                              </span>
                                           @endif
                                       </td>
 
@@ -2088,8 +2133,8 @@
 
 
 
-                                              // Nomor WA Tujuan Terpusat (+62 811-6029-999)
-                                              $waTargetTkb = '628116029999';
+                                              // Nomor WA Tujuan Terpusat (+62 811-5239-999)
+                                              $waTargetTkb = '628115239999';
 
                                               // Pesan Request Edit
                                               $msgEditTkb = urlencode("Halo, saya ingin mengajukan permintaan perubahan data (Edit) untuk invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman approval:\n" . url("/tokabe-approval/{$inv->id}"));
@@ -2434,9 +2479,9 @@
         if (invoiceTable) {
             if (rekening) {
                 const escaped = $.fn.dataTable.util.escapeRegex(rekening);
-                invoiceTable.column(12 + colOffset).search('^' + escaped + '$', true, false).draw();
+                invoiceTable.column(13 + colOffset).search('^' + escaped + '$', true, false).draw();
             } else {
-                invoiceTable.column(12 + colOffset).search('').draw();
+                invoiceTable.column(13 + colOffset).search('').draw();
             }
         }
     }
@@ -2872,10 +2917,11 @@
     $(document).ready(function() {
 
         const baseColumnDefs = [
-            { orderable: false, targets: hasBulkCheckboxCol ? [0, 1, 4, 7, 9, 15] : [0, 3, 6, 8, 14] },
-            { width: '240px', targets: 7 + colOffset, className: 'text-center' },
-            { width: '270px', targets: 8 + colOffset },
-            { width: '80px', targets: 14 + colOffset, className: 'text-center' }
+            { orderable: false, targets: hasBulkCheckboxCol ? [0, 1, 4, 7, 10, 16] : [0, 3, 6, 9, 15] },
+            { width: '120px', targets: 7 + colOffset, className: 'text-center' },
+            { width: '210px', targets: 8 + colOffset, className: 'text-center' },
+            { width: '270px', targets: 9 + colOffset },
+            { width: '80px', targets: 15 + colOffset, className: 'text-center' }
         ];
         if (hasBulkCheckboxCol) {
             baseColumnDefs.unshift({ width: '38px', targets: 0, className: 'text-center' });
@@ -2927,6 +2973,16 @@
             invoiceTable.column(colOffset, {search:'applied', order:'applied'}).nodes().each(function (cell, i) {
                 cell.innerHTML = start + i + 1;
             });
+        });
+
+        // Klik di mana saja pada sel checkbox ikut mencentang/batal centang
+        $(document).on('click', '#scroll-horizontal td.bulk-check-cell, #scroll-horizontal th.bulk-check-cell', function (e) {
+            if ($(e.target).is('input[type="checkbox"]')) return;
+            const cb = $(this).find('input[type="checkbox"]')[0];
+            if (cb && !cb.disabled) {
+                cb.checked = !cb.checked;
+                $(cb).trigger('change');
+            }
         });
 
         // Event multiple checklist invoice

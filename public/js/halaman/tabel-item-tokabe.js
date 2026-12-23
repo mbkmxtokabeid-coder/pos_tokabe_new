@@ -91,6 +91,33 @@ function dP() {
   }
 }
 
+function syncLayananPengantaran(isUserChange) {
+  var selectLayanan = document.getElementById('select-layanan');
+  var divBiayaExpress = document.getElementById('div-biaya-express');
+  var inputBiayaExpress = document.getElementById('input-biaya-express');
+
+  if (selectLayanan && divBiayaExpress) {
+    if (selectLayanan.value === 'Express') {
+      divBiayaExpress.style.display = 'block';
+      if (isUserChange && inputBiayaExpress && (!inputBiayaExpress.value.trim() || parseNumber(inputBiayaExpress.value) === 0)) {
+        inputBiayaExpress.value = formatNumber(60000);
+      }
+    } else {
+      divBiayaExpress.style.display = 'none';
+    }
+  }
+
+  var selectPengantaran = document.getElementById('select-pengantaran');
+  var divPengantaranDikirim = document.getElementById('div-pengantaran-dikirim');
+  if (selectPengantaran && divPengantaranDikirim) {
+    if (selectPengantaran.value === 'Dikirim') {
+      divPengantaranDikirim.style.display = 'block';
+    } else {
+      divPengantaranDikirim.style.display = 'none';
+    }
+  }
+}
+
 function totalPembayaran() {
   var totalHargaElem = document.getElementById('total-harga');
   var totalHarga = totalHargaElem ? parseNumber(totalHargaElem.value) : 0;
@@ -104,7 +131,19 @@ function totalPembayaran() {
   var nominalPpn = (ppnPersen > 0) ? Math.round((ppnPersen / 100) * totalHarga) : 0;
   var nominalPph = (pphPersen > 0) ? Math.round((pphPersen / 100) * totalHarga) : 0;
 
-  var total = Math.max(0, Math.round(totalHarga + nominalPpn - nominalPph));
+  var selectLayanan = document.getElementById('select-layanan');
+  var inputBiayaExpress = document.getElementById('input-biaya-express');
+  var biayaExpress = (selectLayanan && selectLayanan.value === 'Express' && inputBiayaExpress)
+    ? parseNumber(inputBiayaExpress.value)
+    : 0;
+
+  var selectPengantaran = document.getElementById('select-pengantaran');
+  var inputOngkir = document.getElementById('input-ongkir');
+  var biayaOngkir = (selectPengantaran && selectPengantaran.value === 'Dikirim' && inputOngkir)
+    ? parseNumber(inputOngkir.value)
+    : 0;
+
+  var total = Math.max(0, Math.round(totalHarga + nominalPpn - nominalPph + biayaExpress + biayaOngkir));
 
   var totalField = document.getElementById('total-pembelian');
   if (totalField) {
@@ -212,6 +251,32 @@ if (document.getElementById('input-pph')) {
   document.getElementById('input-pph').addEventListener('change', totalPembayaran);
 }
 
+var selectLayananElem = document.getElementById('select-layanan');
+if (selectLayananElem) {
+  selectLayananElem.addEventListener('change', function () {
+    syncLayananPengantaran(true);
+    totalPembayaran();
+  });
+}
+var inputBiayaExpressElem = document.getElementById('input-biaya-express');
+if (inputBiayaExpressElem) {
+  inputBiayaExpressElem.addEventListener('input', totalPembayaran);
+  inputBiayaExpressElem.addEventListener('change', totalPembayaran);
+}
+var selectPengantaranElem = document.getElementById('select-pengantaran');
+if (selectPengantaranElem) {
+  selectPengantaranElem.addEventListener('change', function () {
+    syncLayananPengantaran(true);
+    totalPembayaran();
+  });
+}
+var inputOngkirElem = document.getElementById('input-ongkir');
+if (inputOngkirElem) {
+  inputOngkirElem.addEventListener('input', totalPembayaran);
+  inputOngkirElem.addEventListener('change', totalPembayaran);
+}
+
+syncLayananPengantaran(false);
 remove();
 resetRow();
 totalPembayaran();
