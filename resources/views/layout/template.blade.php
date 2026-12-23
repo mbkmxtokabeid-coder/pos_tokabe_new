@@ -1957,7 +1957,11 @@
           $mobilePageTitle = 'Dashboard';
           if (Request::is('welcomeTKB*')) {
               $mobilePageTitle = 'Dashboard';
-          } elseif (Request::is('list-invoice/tokabe*') || Request::is('list_invoice*') || Request::is('addInvoiceTokabe*') || Request::is('addInvoiceTelkomsel*') || Request::is('editInvoiceTelkomsel*')) {
+          } elseif (Request::is('addInvoiceTokabe*') || Request::is('addInvoiceTelkomsel*') || Request::is('add-invoice*')) {
+              $mobilePageTitle = 'Tambah Invoice';
+          } elseif (Request::is('edit-invoice*') || Request::is('editInvoice*')) {
+              $mobilePageTitle = 'Edit Invoice';
+          } elseif (Request::is('list-invoice/tokabe*') || Request::is('list_invoice*') || Request::is('list-invoice*')) {
               $mobilePageTitle = 'Invoice Keluar';
           } elseif (Request::is('kategori-invoice*')) {
               $mobilePageTitle = 'Kategori Invoice';

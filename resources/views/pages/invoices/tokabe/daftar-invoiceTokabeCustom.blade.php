@@ -101,6 +101,44 @@
             width: 100%;
             justify-content: center;
         }
+        /* Kompakkan tabel & kolom Aksi sticky agar tidak menutupi isi tabel di HP */
+        #scroll-horizontal-custom {
+            min-width: 1760px !important;
+        }
+        #scroll-horizontal-custom thead th {
+            padding: 9px 8px !important;
+            font-size: 10px !important;
+        }
+        #scroll-horizontal-custom tbody td {
+            padding: 10px 8px !important;
+            font-size: 12.5px !important;
+        }
+        #scroll-horizontal-custom th:nth-child(1),
+        #scroll-horizontal-custom td:nth-child(1) {
+            width: 36px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            padding: 8px 4px !important;
+        }
+        #scroll-horizontal-custom th:nth-child(15),
+        #scroll-horizontal-custom td:nth-child(15),
+        #scroll-horizontal-custom th:last-child,
+        #scroll-horizontal-custom td:last-child {
+            width: 52px !important;
+            min-width: 52px !important;
+            max-width: 52px !important;
+            padding: 8px 4px !important;
+            box-shadow: -3px 0 8px rgba(0, 0, 0, 0.35) !important;
+        }
+        #scroll-horizontal-custom td:last-child .btn,
+        #scroll-horizontal-custom td:last-child button {
+            width: 30px !important;
+            height: 30px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
     }
 
     /* Footer row: badge count + label */
@@ -565,6 +603,7 @@
 
     /* Header Styling */
     #scroll-horizontal-custom thead th {
+        box-sizing: border-box !important;
         height: 44px !important;
         background: #172033 !important;
         color: var(--text-tertiary, #94A3B8) !important;

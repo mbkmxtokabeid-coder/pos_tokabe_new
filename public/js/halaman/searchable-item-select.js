@@ -256,7 +256,8 @@
         var spaceBelow = viewportHeight - rect.bottom - 12;
         var spaceAbove = rect.top - 12;
 
-        var width = Math.max(rect.width, 270);
+        var maxAllowedWidth = Math.max(200, viewportWidth - 24);
+        var width = Math.min(maxAllowedWidth, Math.max(rect.width, 260));
         var left = rect.left;
         if (left + width > viewportWidth - 12) {
             left = Math.max(12, viewportWidth - width - 12);

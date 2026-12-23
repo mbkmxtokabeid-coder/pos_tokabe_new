@@ -5,7 +5,7 @@
 
 <!-- Sweet Alert css-->
 <link href="{{asset('libs/sweetalert2/sweetalert2.min.css')}}" rel="stylesheet" type="text/css" />
-<link href="{{asset('css/invoice-tokabe-form.css')}}" rel="stylesheet" type="text/css" />
+<link href="{{asset('css/invoice-tokabe-form.css')}}?v=20261223m" rel="stylesheet" type="text/css" />
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <style>
   .error-help-block{
@@ -20,10 +20,10 @@
     $msgUnlockEditForm = urlencode("Halo, saya ingin meminta approval untuk membuka akses (Unlock / Edit) invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}* guna perubahan data / pengisian Nomor Faktur Pajak. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman approval:\n" . url("/tokabe-approval/{$inv->id}"));
 @endphp
 @if($isLocked)
-<div class="alert alert-warning border-0 shadow-sm d-flex align-items-start gap-3 p-3 mb-3" role="alert" style="background: rgba(245, 158, 11, 0.12); border-left: 4px solid #f59e0b !important;">
-    <i class="ri-lock-2-line fs-20 text-warning mt-1"></i>
-    <div class="flex-grow-1">
-        <div class="d-flex align-items-center gap-2 mb-1">
+<div class="alert alert-warning border-0 shadow-sm d-flex align-items-start gap-3 p-3 mx-3 mt-3 mb-0" role="alert" style="background: rgba(245, 158, 11, 0.12); border-left: 4px solid #f59e0b !important; border-radius: 10px;">
+    <i class="ri-lock-2-line fs-20 text-warning mt-1 flex-shrink-0"></i>
+    <div class="flex-grow-1" style="min-width: 0;">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
             <h6 class="mb-0 fw-semibold text-warning">Status: Invoice Terkunci (Read-Only)</h6>
             <span class="badge {{ !empty($inv->no_faktur_pajak) ? 'bg-success' : 'bg-warning text-dark' }}">
                 {{ !empty($inv->no_faktur_pajak) ? 'Faktur Pajak Lengkap (Selesai)' : 'Faktur Pajak Belum Diisi' }}
@@ -39,7 +39,6 @@
         @endif
         <div class="d-flex flex-wrap gap-2 align-items-center mt-1">
             <a href="https://wa.me/{{ $waTargetEditForm }}?text={{ $msgUnlockEditForm }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-warning">
-            <a href="https://web.whatsapp.com/send?phone={{ $waTargetEditForm }}&text={{ $msgUnlockEditForm }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-warning">
                 <i class="ri-whatsapp-line me-1"></i>Request Unlock / Edit via WA (+62 811-6029-999)
             </a>
             @if($isOwner)
@@ -51,9 +50,9 @@
     </div>
 </div>
 @else
-<div class="alert alert-success border-0 shadow-sm d-flex align-items-start gap-3 p-3 mb-3" role="alert" style="background: rgba(16, 185, 129, 0.12); border-left: 4px solid #10b981 !important;">
-    <i class="ri-lock-unlock-line fs-20 text-success mt-1"></i>
-    <div class="flex-grow-1">
+<div class="alert alert-success border-0 shadow-sm d-flex align-items-start gap-3 p-3 mx-3 mt-3 mb-0" role="alert" style="background: rgba(16, 185, 129, 0.12); border-left: 4px solid #10b981 !important; border-radius: 10px;">
+    <i class="ri-lock-unlock-line fs-20 text-success mt-1 flex-shrink-0"></i>
+    <div class="flex-grow-1" style="min-width: 0;">
         <h6 class="mb-1 fw-semibold text-success">Akses Edit Terbuka (Unlocked)</h6>
         <p class="mb-0 text-muted" style="font-size: 13.5px;">
             Silakan periksa data dan masukkan <strong>Nomor Faktur Pajak</strong> pada form di bawah. Setelah Anda menekan tombol <strong>Simpan & Kunci Faktur Pajak</strong>, invoice akan otomatis terkunci kembali secara permanen (Status: Selesai).
@@ -672,7 +671,6 @@
                                           <i class="ri-lock-line align-bottom me-1"></i>Terkunci (Read-Only)
                                       </button>
                                       <a href="https://wa.me/{{ $waTargetEditForm }}?text={{ $msgUnlockEditForm }}" target="_blank" rel="noopener noreferrer" class="btn btn-warning">
-                                      <a href="https://web.whatsapp.com/send?phone={{ $waTargetEditForm }}&text={{ $msgUnlockEditForm }}" target="_blank" rel="noopener noreferrer" class="btn btn-warning">
                                           <i class="ri-whatsapp-line align-bottom me-1"></i>Request Unlock / Edit (WA)
                                       </a>
                                       @if($isOwner)

@@ -2,7 +2,7 @@
 
 @section('head')
 <link href="{{ asset('libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
-<link href="{{ asset('css/invoice-tokabe-form.css') }}" rel="stylesheet" type="text/css" />
+<link href="{{ asset('css/invoice-tokabe-form.css') }}?v=20261223m" rel="stylesheet" type="text/css" />
 <style>
     input[type="date"].form-control {
         color-scheme: dark;

@@ -310,6 +310,7 @@
 
     /* Header Styling */
     #scroll-horizontal thead th {
+        box-sizing: border-box !important;
         height: 44px !important;
         background: #172033 !important;
         color: var(--text-tertiary, #94A3B8) !important;
@@ -959,6 +960,57 @@
         }
         #card-custom-filter-box .btn-dash-primary {
             width: 100%;
+        }
+        #bulk-action-type {
+            min-width: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        #bulk-invoice-bar > div {
+            width: 100%;
+        }
+        /* Kompakkan tabel & kolom Aksi sticky agar tidak menutupi isi tabel di HP */
+        #scroll-horizontal {
+            min-width: 1760px !important;
+        }
+        #scroll-horizontal thead th {
+            padding: 9px 8px !important;
+            font-size: 10px !important;
+        }
+        #scroll-horizontal tbody td {
+            padding: 10px 8px !important;
+            font-size: 12.5px !important;
+        }
+        #scroll-horizontal th:nth-child(1),
+        #scroll-horizontal td:nth-child(1) {
+            width: 36px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            padding: 8px 4px !important;
+        }
+        #scroll-horizontal th:nth-child(2),
+        #scroll-horizontal td:nth-child(2) {
+            width: 36px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            padding: 8px 4px !important;
+        }
+        #scroll-horizontal th:last-child,
+        #scroll-horizontal td:last-child {
+            width: 52px !important;
+            min-width: 52px !important;
+            max-width: 52px !important;
+            padding: 8px 4px !important;
+            box-shadow: -3px 0 8px rgba(0, 0, 0, 0.35) !important;
+        }
+        #scroll-horizontal td:last-child .btn,
+        #scroll-horizontal td:last-child button {
+            width: 30px !important;
+            height: 30px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
         }
     }
 
