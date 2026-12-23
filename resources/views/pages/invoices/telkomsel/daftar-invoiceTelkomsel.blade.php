@@ -192,8 +192,8 @@
                     <i class="las la-broadcast-tower text-danger fs-20"></i>
                     <h5 class="mb-0 fs-15 text-white fw-semibold">Daftar Invoice Telkomsel</h5>
                 </div>
-                <form method="GET" action="{{ route('list_invoice_telkomsel') }}" class="d-flex flex-wrap align-items-center gap-2">
-                    <input type="text" name="search" value="{{ request('search') }}" class="ts-filter-input" placeholder="Cari No Invoice / PO / BAST / NPWP..." style="min-width: 240px;">
+                <form method="GET" action="{{ route('list_invoice_telkomsel') }}" class="d-flex flex-wrap align-items-center gap-2 w-100 w-lg-auto" style="max-width: 100%;">
+                    <input type="text" name="search" value="{{ request('search') }}" class="ts-filter-input" placeholder="Cari No Invoice / PO / BAST / NPWP..." style="flex: 1 1 200px; min-width: 0; max-width: 100%;">
                     <select name="status" class="ts-filter-select">
                         <option value="">Semua Status</option>
                         <option value="Lunas" {{ request('status') === 'Lunas' ? 'selected' : '' }}>Lunas</option>

@@ -266,7 +266,9 @@
     .del-table-wrapper {
         border: 1px solid var(--del-border-subtle);
         border-radius: 10px;
-        overflow: hidden;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
         background: var(--del-bg-surface-2);
     }
     .del-table {

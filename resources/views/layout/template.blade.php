@@ -1337,6 +1337,575 @@
           padding-top: 24px !important;
       }
 
+      /* Solid dark card fallback for top org dropdown menu */
+      ul.shadcn-dropdown-menu {
+          background: #161b22 !important;
+          border: 1px solid var(--shadcn-sidebar-border) !important;
+          border-radius: 12px !important;
+          padding: 6px !important;
+          box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+      }
+      ul.shadcn-dropdown-menu .dropdown-item {
+          border-radius: 7px !important;
+          font-size: 13px !important;
+          padding: 8px 12px !important;
+      }
+
+      /* =========================================================
+         MOBILE NAVIGATION BAR & SLIDE-OVER SIDEBAR DRAWER (<992px)
+         ========================================================= */
+      #mobile-topbar,
+      #mobile-sidebar-close {
+          display: none;
+      }
+
+      @media (max-width: 991.98px) {
+          html[data-layout="vertical"] {
+              min-height: 0 !important;
+          }
+
+          /* Sticky Mobile Top Navigation Bar */
+          #mobile-topbar {
+              display: flex !important;
+              align-items: center;
+              justify-content: space-between;
+              gap: 10px;
+              position: fixed;
+              top: 0;
+              left: 0;
+              right: 0;
+              height: 56px;
+              padding: 0 12px;
+              background: rgba(13, 17, 23, 0.94);
+              backdrop-filter: blur(12px);
+              -webkit-backdrop-filter: blur(12px);
+              border-bottom: 1px solid var(--shadcn-sidebar-border);
+              box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+              z-index: 1035;
+          }
+
+          .mobile-topbar-left {
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              min-width: 0;
+              flex: 1 1 auto;
+          }
+
+          .mobile-menu-toggle-btn {
+              width: 40px;
+              height: 40px;
+              min-width: 40px;
+              border-radius: 10px;
+              border: 1px solid rgba(255, 255, 255, 0.1);
+              background: rgba(255, 255, 255, 0.05);
+              color: #f0f6fc;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 21px;
+              padding: 0;
+              cursor: pointer;
+              transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+              -webkit-tap-highlight-color: transparent;
+          }
+          .mobile-menu-toggle-btn:hover,
+          .mobile-menu-toggle-btn:active {
+              background: rgba(56, 189, 248, 0.14);
+              border-color: rgba(56, 189, 248, 0.35);
+              color: #38bdf8;
+          }
+          .mobile-menu-toggle-btn:active {
+              transform: scale(0.95);
+          }
+
+          .mobile-brand-link {
+              display: flex;
+              align-items: center;
+              gap: 9px;
+              min-width: 0;
+              text-decoration: none !important;
+          }
+          .mobile-brand-logo {
+              width: 32px;
+              height: 32px;
+              min-width: 32px;
+              border-radius: 8px;
+              background: #1f2937;
+              border: 1px solid rgba(255, 255, 255, 0.12);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              overflow: hidden;
+          }
+          .mobile-brand-logo img {
+              width: 22px;
+              height: 22px;
+              object-fit: contain;
+          }
+          .mobile-brand-text {
+              display: flex;
+              flex-direction: column;
+              min-width: 0;
+              line-height: 1.15;
+          }
+          .mobile-brand-title {
+              font-size: 14px;
+              font-weight: 700;
+              color: #f8fafc;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+          }
+          .mobile-brand-subtitle {
+              font-size: 11px;
+              font-weight: 500;
+              color: #94a3b8;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+          }
+
+          .mobile-topbar-right {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              flex-shrink: 0;
+          }
+          .mobile-topbar-icon-btn {
+              width: 38px;
+              height: 38px;
+              border-radius: 10px;
+              border: 1px solid rgba(255, 255, 255, 0.08);
+              background: rgba(255, 255, 255, 0.04);
+              color: #cbd5e1;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 18px;
+              position: relative;
+              text-decoration: none !important;
+              transition: background-color 0.16s ease, color 0.16s ease;
+          }
+          .mobile-topbar-icon-btn:hover,
+          .mobile-topbar-icon-btn.active {
+              background: rgba(56, 189, 248, 0.14);
+              border-color: rgba(56, 189, 248, 0.35);
+              color: #38bdf8;
+          }
+          .mobile-topbar-avatar {
+              width: 36px;
+              height: 36px;
+              border-radius: 50%;
+              background: linear-gradient(135deg, #2563eb, #38bdf8);
+              color: #ffffff !important;
+              font-size: 13px;
+              font-weight: 700;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              text-decoration: none !important;
+              border: 1px solid rgba(255, 255, 255, 0.18);
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+          }
+
+          /* Push main content cleanly below mobile topbar and remove left rail margin */
+          html[data-layout="vertical"] .main-content,
+          html[data-layout="vertical"][data-sidebar-size] .main-content {
+              margin-left: 0 !important;
+              padding-top: 56px !important;
+              min-height: 100vh !important;
+              width: 100% !important;
+              max-width: 100% !important;
+          }
+          html[data-layout="vertical"] .footer,
+          html[data-layout="vertical"][data-sidebar-size] .footer {
+              left: 0 !important;
+          }
+          .page-content {
+              padding-top: 16px !important;
+              padding-left: 10px !important;
+              padding-right: 10px !important;
+              margin-top: 0 !important;
+              max-width: 100% !important;
+              overflow-x: clip !important;
+          }
+          .page-content > .container-fluid {
+              padding-left: 6px !important;
+              padding-right: 6px !important;
+              max-width: 100% !important;
+          }
+          .page-title-box {
+              margin: 0 0 14px 0 !important;
+              padding: 4px 0 8px 0 !important;
+              display: flex !important;
+              flex-wrap: wrap !important;
+              align-items: center !important;
+              justify-content: space-between !important;
+              gap: 6px 12px !important;
+          }
+          .page-title-box .breadcrumb {
+              flex-wrap: wrap !important;
+          }
+
+          /* Global Mobile Containment: prevent cards, toolbars, bars & controls from overflowing */
+          .card,
+          .card-header,
+          .card-body,
+          .sub-panel,
+          .custom-filter-panel,
+          .bb-filter-card,
+          .metric-card,
+          .kpi-card,
+          .stat-box,
+          .table-container-card,
+          .dash-table-wrapper {
+              max-width: 100% !important;
+              min-width: 0 !important;
+          }
+          .card-header.d-flex {
+              flex-wrap: wrap !important;
+              gap: 10px !important;
+          }
+          .table-responsive {
+              max-width: 100% !important;
+              overflow-x: auto !important;
+              -webkit-overflow-scrolling: touch !important;
+          }
+          .swal2-popup:not(.swal2-toast) {
+              max-width: calc(100vw - 24px) !important;
+          }
+
+          /* Global Segmented Control / Filter Bars — never overflow card or viewport */
+          .segmented-control {
+              display: flex !important;
+              flex-wrap: wrap !important;
+              align-items: stretch !important;
+              max-width: 100% !important;
+              width: 100% !important;
+              box-sizing: border-box !important;
+              gap: 4px !important;
+              padding: 4px !important;
+          }
+          .segmented-control .segmented-item,
+          .segmented-control button.segmented-item {
+              flex: 1 1 auto !important;
+              justify-content: center !important;
+              text-align: center !important;
+              min-width: 0 !important;
+              max-width: 100% !important;
+              padding: 6px 10px !important;
+              font-size: 12.5px !important;
+              white-space: nowrap !important;
+          }
+          .btn-custom-filter,
+          button.btn-custom-filter {
+              max-width: 100% !important;
+              justify-content: center !important;
+          }
+          .custom-filter-panel {
+              padding: 12px !important;
+          }
+          .custom-filter-panel > .d-flex,
+          .custom-filter-panel .d-flex {
+              max-width: 100% !important;
+              min-width: 0 !important;
+          }
+          .custom-filter-panel .form-control,
+          .custom-filter-panel .form-select,
+          .custom-filter-panel .dash-input,
+          .custom-filter-panel .dash-select {
+              min-width: 0 !important;
+              max-width: 100% !important;
+          }
+
+          /* Quick Filter Pill Bars */
+          .filter-tab-pill {
+              padding: 5px 10px !important;
+              font-size: 12px !important;
+              max-width: 100% !important;
+          }
+
+          /* DataTables Controls & Pagination — stay inside card width */
+          .dataTables_wrapper {
+              max-width: 100% !important;
+          }
+          .dataTables_controls_top {
+              padding: 12px !important;
+              gap: 10px !important;
+          }
+          .dataTables_wrapper .dataTables_length,
+          .dataTables_wrapper .dataTables_filter {
+              float: none !important;
+              text-align: left !important;
+              margin-left: 0 !important;
+              max-width: 100% !important;
+          }
+          .dataTables_wrapper .dataTables_filter input {
+              max-width: 100% !important;
+              min-width: 0 !important;
+          }
+          .dataTables_wrapper .dataTables_paginate .pagination,
+          .pagination {
+              flex-wrap: wrap !important;
+              justify-content: center !important;
+              gap: 4px !important;
+          }
+
+          /* Close button inside sidebar header */
+          #mobile-sidebar-close {
+              display: inline-flex !important;
+              align-items: center;
+              justify-content: center;
+              width: 34px;
+              height: 34px;
+              min-width: 34px;
+              margin-right: 10px;
+              border-radius: 8px;
+              border: 1px solid rgba(255, 255, 255, 0.1);
+              background: rgba(255, 255, 255, 0.05);
+              color: #cbd5e1;
+              font-size: 19px;
+              padding: 0;
+              cursor: pointer;
+              flex-shrink: 0;
+              transition: background-color 0.16s ease, color 0.16s ease;
+          }
+          #mobile-sidebar-close:hover,
+          #mobile-sidebar-close:active {
+              background: rgba(239, 68, 68, 0.16);
+              border-color: rgba(239, 68, 68, 0.35);
+              color: #f87171;
+          }
+
+          /* Slide-Over Sidebar Drawer (immune to sm-hover / sm / lg attributes) */
+          html[data-layout="vertical"] .app-menu.navbar-menu,
+          html[data-layout="vertical"][data-sidebar-size] .app-menu.navbar-menu,
+          html[data-layout="vertical"][data-sidebar-size="sm-hover"] .app-menu.navbar-menu,
+          html[data-layout="vertical"][data-sidebar-size="sm"] .app-menu.navbar-menu {
+              position: fixed !important;
+              top: 0 !important;
+              bottom: 0 !important;
+              left: 0 !important;
+              width: 280px !important;
+              max-width: 85vw !important;
+              height: 100vh !important;
+              height: 100dvh !important;
+              margin-left: 0 !important;
+              padding: 0 !important;
+              transform: translateX(-105%) !important;
+              visibility: hidden !important;
+              pointer-events: none !important;
+              z-index: 1052 !important;
+              transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease !important;
+              will-change: transform !important;
+              box-shadow: none !important;
+          }
+
+          html[data-layout="vertical"] body.mobile-sidebar-open .app-menu.navbar-menu,
+          html[data-layout="vertical"] body.vertical-sidebar-enable .app-menu.navbar-menu {
+              transform: translateX(0) !important;
+              visibility: visible !important;
+              pointer-events: auto !important;
+              box-shadow: 16px 0 42px rgba(0, 0, 0, 0.72) !important;
+          }
+
+          /* Ensure smooth touch scroll & pinned bottom user footer */
+          html[data-layout="vertical"] .app-menu.navbar-menu .sidebar-scroll-area {
+              flex: 1 1 auto !important;
+              height: auto !important;
+              min-height: 0 !important;
+              overflow-y: auto !important;
+              overflow-x: hidden !important;
+              -webkit-overflow-scrolling: touch !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .simplebar-mask,
+          html[data-layout="vertical"] .app-menu.navbar-menu .simplebar-content-wrapper {
+              overflow-x: hidden !important;
+          }
+
+          /* Always show all sidebar labels, badges, and chevrons inside mobile drawer */
+          html[data-layout="vertical"] .app-menu.navbar-menu .org-info,
+          html[data-layout="vertical"] .app-menu.navbar-menu .user-meta {
+              display: flex !important;
+              opacity: 1 !important;
+              transform: none !important;
+              max-width: none !important;
+              pointer-events: auto !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-link {
+              min-height: 44px !important;
+              height: auto !important;
+              padding: 4px 12px 4px 0 !important;
+              width: auto !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-link .icon-box {
+              display: inline-flex !important;
+              width: 48px !important;
+              min-width: 48px !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-link .menu-text {
+              display: inline-block !important;
+              opacity: 1 !important;
+              transform: none !important;
+              max-width: none !important;
+              padding-left: 0 !important;
+              pointer-events: auto !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-link .sidebar-badge-beta,
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-link .sidebar-badge-spt {
+              display: inline-flex !important;
+              opacity: 1 !important;
+              transform: none !important;
+              max-width: none !important;
+              margin-right: 10px !important;
+              padding: 2px 7px !important;
+              pointer-events: auto !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-link[data-bs-toggle="collapse"] .sidebar-badge-spt {
+              margin-right: 30px !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-link[data-bs-toggle="collapse"]:after {
+              display: inline-flex !important;
+              opacity: 1 !important;
+              pointer-events: auto !important;
+          }
+
+          /* Keep collapsible submenus inline inside drawer (never hover-flyout) */
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-item:hover > a.menu-link {
+              width: auto !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .nav-item:hover > .menu-dropdown {
+              position: static !important;
+              left: auto !important;
+              width: auto !important;
+              background: transparent !important;
+              box-shadow: none !important;
+              padding: 0 !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .menu-dropdown.collapse:not(.show) {
+              display: none !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .menu-dropdown.collapse.show,
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .menu-dropdown.collapsing {
+              display: block !important;
+              position: static !important;
+              left: auto !important;
+              width: auto !important;
+          }
+          html[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .sub-menu-list .nav-link {
+              min-height: 40px !important;
+              padding: 4px 12px 4px 44px !important;
+          }
+
+          /* Mobile Backdrop Overlay */
+          .vertical-overlay {
+              position: fixed !important;
+              inset: 0 !important;
+              width: 100vw !important;
+              height: 100vh !important;
+              background-color: rgba(0, 0, 0, 0.62) !important;
+              backdrop-filter: blur(3px);
+              -webkit-backdrop-filter: blur(3px);
+              z-index: 1051 !important;
+              display: block !important;
+              opacity: 0;
+              visibility: hidden;
+              pointer-events: none;
+              transition: opacity 0.25s ease, visibility 0.25s ease;
+          }
+          body.mobile-sidebar-open .vertical-overlay,
+          body.vertical-sidebar-enable .vertical-overlay {
+              opacity: 1 !important;
+              visibility: visible !important;
+              pointer-events: auto !important;
+          }
+          body.mobile-sidebar-open {
+              overflow: hidden !important;
+          }
+      }
+
+      @media (max-width: 767.98px) {
+          .dataTables_wrapper .dataTables_filter,
+          .dataTables_wrapper .dataTables_length {
+              width: 100% !important;
+          }
+          .dataTables_wrapper .dataTables_filter label {
+              display: flex !important;
+              align-items: center !important;
+              flex-wrap: wrap !important;
+              gap: 6px !important;
+              width: 100% !important;
+              height: auto !important;
+          }
+          .dataTables_wrapper .dataTables_filter input,
+          .dataTables_wrapper .dataTables_filter input:focus {
+              width: 100% !important;
+              flex: 1 1 160px !important;
+              max-width: 100% !important;
+          }
+
+          /* Prevent inline min-width filter controls from overflowing phones */
+          .card-header select,
+          .card-header input[type="text"],
+          .card-header input[type="search"],
+          .card-header .position-relative,
+          .custom-filter-panel .d-inline-flex,
+          .custom-filter-panel [id^="wrapper-"] {
+              max-width: 100% !important;
+              min-width: 0 !important;
+          }
+          .card-header .position-relative {
+              flex: 1 1 180px;
+          }
+          .bb-filter-card .input-group {
+              flex-wrap: wrap !important;
+              gap: 6px !important;
+          }
+          .bb-filter-card .input-group > .form-control,
+          .bb-filter-card .input-group > .bb-input-search-group {
+              min-width: 0 !important;
+              flex: 1 1 120px !important;
+          }
+          .card-header .d-inline-flex {
+              flex-wrap: wrap !important;
+              max-width: 100% !important;
+          }
+          .card-header .ms-auto {
+              margin-left: 0 !important;
+          }
+          .custom-filter-panel [id^="wrapper-"] {
+              flex-wrap: wrap !important;
+              width: 100% !important;
+          }
+          .custom-filter-panel [id^="wrapper-"] > .form-control,
+          .custom-filter-panel [id^="wrapper-"] > .form-select,
+          .custom-filter-panel [id^="wrapper-"] > .dash-input,
+          .custom-filter-panel [id^="wrapper-"] > .dash-select {
+              flex: 1 1 120px !important;
+              min-width: 0 !important;
+          }
+          .btn-custom-filter,
+          button.btn-custom-filter {
+              width: 100% !important;
+          }
+          #sptGlobalReminderBanner {
+              padding: 12px 12px 0 12px !important;
+          }
+      }
+
+      @media print {
+          #mobile-topbar,
+          .app-menu.navbar-menu,
+          .vertical-overlay {
+              display: none !important;
+          }
+          html[data-layout="vertical"] .main-content {
+              margin-left: 0 !important;
+              padding-top: 0 !important;
+          }
+      }
+
       .error-help-block{
         color: #ca131e;
     }
@@ -1379,11 +1948,109 @@
             </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
       </div><!-- /.modal -->
+      @php
+          $panelItems = $sptReminder['panel_notifications'] ?? [];
+          $notifCount = count($panelItems);
+          $hasReminder = $notifCount > 0;
+          $notifParams = $sptReminder['preview_query'] ?? [];
+
+          $mobilePageTitle = 'Dashboard';
+          if (Request::is('welcomeTKB*')) {
+              $mobilePageTitle = 'Dashboard';
+          } elseif (Request::is('list-invoice/tokabe*') || Request::is('list_invoice*') || Request::is('addInvoiceTokabe*') || Request::is('addInvoiceTelkomsel*') || Request::is('editInvoiceTelkomsel*')) {
+              $mobilePageTitle = 'Invoice Keluar';
+          } elseif (Request::is('kategori-invoice*')) {
+              $mobilePageTitle = 'Kategori Invoice';
+          } elseif (Request::is('items*')) {
+              $mobilePageTitle = 'Item';
+          } elseif (Request::is('pembelian*')) {
+              $mobilePageTitle = 'Invoice Masuk';
+          } elseif (Request::is('beban-belanja*')) {
+              $mobilePageTitle = 'Beban Belanja';
+          } elseif (Request::is('spt-masa*')) {
+              $mobilePageTitle = request()->query('jenis_pajak') ?: 'SPT Masa';
+          } elseif (Request::is('daftar-spb*') || Request::is('tambah-spb*') || Request::is('edit-spb*')) {
+              $mobilePageTitle = 'Surat (SPB)';
+          } elseif (Request::is('spj*') || Request::is('daftar-spj*')) {
+              $mobilePageTitle = 'Surat (SPJ)';
+          } elseif (Request::is('daftar-spl*') || Request::is('tambah-spl*') || Request::is('edit-spl*')) {
+              $mobilePageTitle = 'Surat (SPL)';
+          } elseif (Request::is('daftar-sph*') || Request::is('tambah-sph*') || Request::is('edit-sph*')) {
+              $mobilePageTitle = 'Surat (SPH)';
+          } elseif (Request::is('daftar-laporan/custom*')) {
+              $mobilePageTitle = 'Laporan Custom';
+          } elseif (Request::is('*laporan.pembelian*')) {
+              $mobilePageTitle = 'Laporan Pembelian';
+          } elseif (Request::is('*laporan*')) {
+              $mobilePageTitle = 'Laporan';
+          } elseif (Request::is('daftar.pelanggan*')) {
+              $mobilePageTitle = 'Daftar Pelanggan';
+          } elseif (Request::is('rekening*') || Request::is('daftar-rekening*') || Request::is('tambah-rekening*')) {
+              $mobilePageTitle = 'Rekening';
+          } elseif (Request::is('user*')) {
+              $mobilePageTitle = 'Karyawan';
+          } elseif (Request::is('budget*')) {
+              $mobilePageTitle = 'Anggaran';
+          } elseif (Request::is('notifikasi*')) {
+              $mobilePageTitle = 'Notifikasi';
+          } elseif (Request::is('profile*') || Request::is('profil*')) {
+              $mobilePageTitle = 'Profil';
+          } else {
+              $mobilePageTitle = 'Tokabe Kasir';
+          }
+      @endphp
+
+      <!-- ========== Mobile Top Navigation Bar (<992px) ========== -->
+      <header id="mobile-topbar" class="mobile-topbar" role="banner">
+          <div class="mobile-topbar-left">
+              <button type="button"
+                      id="mobile-menu-toggle"
+                      class="mobile-menu-toggle-btn"
+                      aria-label="Buka menu navigasi"
+                      aria-controls="tokabe-sidebar-menu"
+                      aria-expanded="false">
+                  <i class="ri-menu-2-line"></i>
+              </button>
+              <a href="{{ url('/welcomeTKB') }}" class="mobile-brand-link">
+                  <span class="mobile-brand-logo">
+                      <img src="{{asset('images/LogoTKB.png')}}" alt="Tokabe">
+                  </span>
+                  <span class="mobile-brand-text">
+                      <span class="mobile-brand-title">Tokabe</span>
+                      <span class="mobile-brand-subtitle">{{ $mobilePageTitle }}</span>
+                  </span>
+              </a>
+          </div>
+          <div class="mobile-topbar-right">
+              @if(Auth::check() && in_array(Auth::user()->role, ['Admin', 'Pemilik']))
+              <a href="{{ route('notifikasi.index', $notifParams) }}"
+                 class="mobile-topbar-icon-btn {{ Request::is('notifikasi*') ? 'active' : '' }}"
+                 aria-label="Notifikasi Pajak"
+                 title="Notifikasi">
+                  <i class="ri-notification-3-line"></i>
+                  @if($hasReminder)
+                      <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill {{ ($sptReminder['level'] ?? '') === 'danger' ? 'bg-danger' : 'bg-warning text-dark' }}" style="font-size: 9px; padding: 2px 5px;">
+                          {{ $notifCount }}
+                      </span>
+                  @endif
+              </a>
+              @endif
+              @if(Auth::check())
+              <a href="{{ route('auth.profile') }}"
+                 class="mobile-topbar-avatar"
+                 aria-label="Profil {{ Auth::user()->nama ?? 'User' }}"
+                 title="{{ Auth::user()->nama ?? 'User' }}">
+                  {{ strtoupper(substr(Auth::user()->nama ?? 'U', 0, 1)) }}
+              </a>
+              @endif
+          </div>
+      </header>
+
       <!-- ========== App Menu (SHADCN STYLE SIDEBAR) ========== -->
-      <div class="app-menu navbar-menu shadcn-sidebar">
+      <div id="tokabe-sidebar-menu" class="app-menu navbar-menu shadcn-sidebar">
         <!-- TOP: Organization Header (like shadcn SessionNavBar) -->
         <div class="sidebar-org-box">
-            <div class="dropdown w-100">
+            <div class="dropdown flex-grow-1" style="min-width: 0;">
                 <button type="button" class="btn org-trigger-btn d-flex align-items-center w-100" data-bs-toggle="dropdown" aria-expanded="false">
                     <div class="org-avatar-badge">
                         <img src="{{asset('images/LogoTKB.png')}}" alt="Tokabe Logo" class="org-avatar-img">
@@ -1407,6 +2074,9 @@
                     <li><a class="dropdown-item d-flex align-items-center gap-2 text-info" href="{{ route('list_invoice_tokabe') }}"><i class="ri-file-list-3-line fs-16"></i> Semua Transaksi</a></li>
                 </ul>
             </div>
+            <button type="button" id="mobile-sidebar-close" aria-label="Tutup menu navigasi" title="Tutup menu">
+                <i class="ri-close-line"></i>
+            </button>
         </div>
 
         <!-- MIDDLE: Navigation Items (ScrollArea) -->
@@ -1600,12 +2270,6 @@
         <!-- BOTTOM: User Account Footer (like shadcn SessionNavBar footer) -->
         <div class="sidebar-user-footer">
             @if(Auth::check() && in_array(Auth::user()->role, ['Admin', 'Pemilik']))
-            @php
-                $panelItems = $sptReminder['panel_notifications'] ?? [];
-                $notifCount = count($panelItems);
-                $hasReminder = $notifCount > 0;
-                $notifParams = $sptReminder['preview_query'] ?? [];
-            @endphp
             <a href="{{ route('notifikasi.index', $notifParams) }}"
                class="btn user-trigger-btn d-flex align-items-center w-100 position-relative mb-2 text-decoration-none {{ Request::is('notifikasi*') ? 'active' : '' }}"
                style="{{ Request::is('notifikasi*') ? 'background: rgba(99, 102, 241, 0.14); border-color: rgba(99, 102, 241, 0.35);' : '' }}"
@@ -1694,6 +2358,111 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            var MOBILE_BREAKPOINT = 991.98;
+
+            function isMobileViewport() {
+                return window.innerWidth <= MOBILE_BREAKPOINT;
+            }
+
+            function setMobileToggleAria(isOpen) {
+                var toggleBtn = document.getElementById("mobile-menu-toggle");
+                if (toggleBtn) {
+                    toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+                }
+            }
+
+            function openMobileSidebar() {
+                if (!isMobileViewport()) return;
+                document.documentElement.setAttribute("data-sidebar-size", "lg");
+                document.body.classList.add("mobile-sidebar-open");
+                document.body.classList.remove("vertical-sidebar-enable");
+                setMobileToggleAria(true);
+            }
+
+            function closeMobileSidebar() {
+                document.body.classList.remove("mobile-sidebar-open");
+                document.body.classList.remove("vertical-sidebar-enable");
+                setMobileToggleAria(false);
+            }
+
+            function toggleMobileSidebar() {
+                if (document.body.classList.contains("mobile-sidebar-open")) {
+                    closeMobileSidebar();
+                } else {
+                    openMobileSidebar();
+                }
+            }
+
+            function syncMobileSidebarState() {
+                if (isMobileViewport()) {
+                    document.documentElement.setAttribute("data-sidebar-size", "lg");
+                } else {
+                    closeMobileSidebar();
+                    var savedSize = sessionStorage.getItem("data-sidebar-size") || "sm-hover";
+                    if (window.innerWidth >= 1025) {
+                        document.documentElement.setAttribute("data-sidebar-size", savedSize);
+                    }
+                }
+            }
+
+            syncMobileSidebarState();
+            window.addEventListener("load", syncMobileSidebarState);
+            window.addEventListener("resize", syncMobileSidebarState);
+            window.addEventListener("pageshow", closeMobileSidebar);
+
+            // Event delegation so handlers remain active even if app.js re-renders .navbar-menu
+            document.addEventListener("click", function (e) {
+                if (e.target.closest("#mobile-menu-toggle")) {
+                    e.preventDefault();
+                    toggleMobileSidebar();
+                    return;
+                }
+
+                if (e.target.closest("#mobile-sidebar-close") || e.target.closest(".vertical-overlay")) {
+                    closeMobileSidebar();
+                    return;
+                }
+
+                // Auto-close mobile drawer when tapping a real navigation link (not a collapse/dropdown toggle)
+                if (isMobileViewport() && document.body.classList.contains("mobile-sidebar-open")) {
+                    var navLink = e.target.closest(".app-menu.navbar-menu a[href]");
+                    if (navLink) {
+                        var href = (navLink.getAttribute("href") || "").trim();
+                        var toggleType = navLink.getAttribute("data-bs-toggle");
+                        if (!toggleType && href && href !== "#" && !href.startsWith("#") && !href.toLowerCase().startsWith("javascript:")) {
+                            closeMobileSidebar();
+                        }
+                    }
+                }
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && document.body.classList.contains("mobile-sidebar-open")) {
+                    closeMobileSidebar();
+                }
+            });
+
+            // Swipe-left gesture on open drawer to close naturally on touch devices
+            var touchStartX = 0;
+            var touchStartY = 0;
+            var sidebarEl = document.querySelector(".app-menu.navbar-menu");
+            if (sidebarEl) {
+                sidebarEl.addEventListener("touchstart", function (e) {
+                    if (!document.body.classList.contains("mobile-sidebar-open") || !e.touches.length) return;
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }, { passive: true });
+
+                sidebarEl.addEventListener("touchend", function (e) {
+                    if (!document.body.classList.contains("mobile-sidebar-open") || !e.changedTouches.length) return;
+                    var dx = e.changedTouches[0].clientX - touchStartX;
+                    var dy = e.changedTouches[0].clientY - touchStartY;
+                    if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                        closeMobileSidebar();
+                    }
+                }, { passive: true });
+            }
+
             var hamburger = document.getElementById("topnav-hamburger-icon");
             if (hamburger) {
                 hamburger.addEventListener("click", function (e) {
@@ -1748,9 +2517,10 @@
                     }
                 });
 
-                // Tutup dropdown & kembalikan ukuran sidebar saat kursor keluar dari area sidebar
+                // Tutup dropdown & kembalikan ukuran sidebar saat kursor keluar dari area sidebar (desktop saja)
                 if (sidebar) {
                     sidebar.addEventListener("mouseleave", function () {
+                        if (isMobileViewport()) return;
                         userFooter.querySelectorAll('.shadcn-dropdown-menu.show').forEach(function (openMenu) {
                             var parentDrop = openMenu.closest('.dropup, .dropdown');
                             var btn = parentDrop ? parentDrop.querySelector('[data-bs-toggle="dropdown"]') : null;

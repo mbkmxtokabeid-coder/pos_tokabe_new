@@ -146,7 +146,7 @@
                         </span>
                         <span class="badge bg-dark border border-secondary border-opacity-25 text-light">{{ $pembelian->barang->count() }} Item</span>
                     </div>
-                    <div class="rounded-3 overflow-hidden" style="border: 1px solid #282E37; background: #12161D;">
+                    <div class="table-responsive rounded-3" style="border: 1px solid #282E37; background: #12161D;">
                         <table class="table-del-items">
                             <thead>
                                 <tr>

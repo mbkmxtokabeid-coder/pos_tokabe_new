@@ -687,7 +687,7 @@
                 <h4 class="mb-sm-0 text-white fw-bold">Manajemen SPT Masa (PPN Induk &amp; PPh)</h4>
                 <p class="text-muted fs-13 mb-0 mt-1">Kelola pelaporan SPT Masa PPN (Induk Coretax DJP: Penyerahan, Perolehan, Kurang/Lebih Bayar) serta kewajiban PPh bulanan</p>
             </div>
-            <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-sm-0">
                 <button type="button" class="btn btn-outline-light btn-sm px-3" style="height: 38px; border-radius: 8px; border-color: #383E45;" data-bs-toggle="collapse" data-bs-target="#collapseRekapTahunan" aria-expanded="false">
                     <i class="ri-bar-chart-grouped-line me-1"></i>Rekapitulasi {{ $rekapTahun }}
                 </button>

@@ -7,6 +7,7 @@
   <style>
     .swal2-popup {
         width: 500px;
+        max-width: calc(100vw - 24px);
         background-color: rgba(0, 0, 0, 0.7);
         color: white;
     }

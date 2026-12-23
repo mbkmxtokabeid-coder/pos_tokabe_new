@@ -78,12 +78,29 @@
 
     /* Nilai utama: price-md 22px/700 tabular — DESIGN.md §5.2 */
     .kpi-card__value {
-        font-size: 22px;
+        font-size: clamp(19px, 5vw, 22px);
         font-weight: 700;
         line-height: 1.2;
         color: var(--text-primary, #F1F5F9);
         margin: 0;
         font-variant-numeric: tabular-nums;
+        word-break: break-word;
+    }
+
+    @media (max-width: 767.98px) {
+        .kpi-card__body {
+            padding: 16px;
+            min-height: auto;
+        }
+        #filter-rekening-tujuan-custom {
+            min-width: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        #btn-toggle-all-custom-rows {
+            width: 100%;
+            justify-content: center;
+        }
     }
 
     /* Footer row: badge count + label */

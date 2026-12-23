@@ -40,6 +40,7 @@
                     <h5 class="card-title mb-0">Daftar Pembelian</h5>
                 </div>
                 <div class="card-body">
+                  <div class="table-responsive">
                   <table id="buttons-datatables" class="table nowrap align-middle" style="width:100%">
                       <thead>
                           <tr>
@@ -88,6 +89,7 @@
                           </tr>
                       </tbody>
                   </table>
+                  </div>
               </div>
             </div>
         </div>

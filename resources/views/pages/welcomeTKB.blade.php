@@ -542,6 +542,111 @@ body,
         scroll-behavior: auto !important;
     }
 }
+
+/* ==========================================================================
+   DASHBOARD RESPONSIVE POLISH (Mobile & Tablet <= 991px)
+   ========================================================================== */
+.apex-charts {
+    max-width: 100% !important;
+    overflow: hidden;
+}
+
+@media (max-width: 991.98px) {
+    #card-aktivitas-pembayaran .card-header,
+    #card-grafik-penjualan-item .card-header,
+    #card-grafik-pembelian-invoice .card-header {
+        padding: 16px 16px 12px 16px !important;
+    }
+    #card-aktivitas-pembayaran .card-body,
+    #card-grafik-penjualan-item .card-body,
+    #card-grafik-pembelian-invoice .card-body {
+        padding: 14px 16px !important;
+    }
+    #hero-pendapatan-akumulasi {
+        font-size: clamp(22px, 5.5vw, 30px) !important;
+        word-break: break-word;
+    }
+    .stat-value-big {
+        font-size: clamp(19px, 4.8vw, 26px) !important;
+        word-break: break-word;
+    }
+    #table-rincian-item {
+        min-width: 660px;
+    }
+    .vendor-table-scroll {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    #card-aktivitas-pembayaran .card-header,
+    #card-grafik-penjualan-item .card-header,
+    #card-grafik-pembelian-invoice .card-header {
+        padding: 14px 12px 10px 12px !important;
+    }
+    #card-aktivitas-pembayaran .card-body,
+    #card-grafik-penjualan-item .card-body,
+    #card-grafik-pembelian-invoice .card-body {
+        padding: 12px !important;
+    }
+    #card-aktivitas-pembayaran .card-title,
+    #card-grafik-penjualan-item .card-title,
+    #card-grafik-pembelian-invoice .card-title {
+        font-size: 15px !important;
+        line-height: 1.35;
+    }
+    #card-aktivitas-pembayaran .card-header > .d-flex > div,
+    #card-grafik-penjualan-item .card-header > .d-flex > div,
+    #card-grafik-pembelian-invoice .card-header > .d-flex > div {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+    /* Filter dropdowns in Card 2 & Card 3 take full width cleanly on phones */
+    #card-grafik-penjualan-item .dash-select,
+    #card-grafik-pembelian-invoice .dash-select {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+    #card-grafik-penjualan-item .pajak-filter-wrap {
+        width: 100%;
+    }
+    #card-grafik-penjualan-item .pajak-filter-wrap .dash-select {
+        flex: 1 1 auto;
+    }
+    /* Custom filter apply button full width on phone */
+    #btn-apply-payment-custom-filter,
+    #btn-apply-item-filter {
+        width: 100%;
+    }
+    .stat-box {
+        padding: 14px !important;
+    }
+    #harga {
+        padding: 12px !important;
+    }
+    #harga .d-flex.justify-content-between {
+        flex-wrap: wrap;
+        gap: 4px 10px !important;
+    }
+    .payment-status-row {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+    }
+    #btn-semua-vendor {
+        width: auto !important;
+    }
+    #table-tagihan-vendor th,
+    #table-tagihan-vendor td {
+        padding: 9px 10px !important;
+        font-size: 12px !important;
+    }
+    #table-tagihan-vendor .vendor-name-text {
+        font-size: 12px !important;
+    }
+}
 </style>
 @endsection
 
@@ -746,32 +851,32 @@ body,
                                             </div>
 
                                             <div class="px-1 pt-2 mt-auto">
-                                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom payment-status-row" style="border-color: var(--border-subtle) !important;">
                                                     <div class="d-flex align-items-center">
                                                         <span class="d-inline-block rounded-circle me-2" style="width: 8px; height: 8px; background: var(--success);"></span>
                                                         <span class="fs-13 fw-medium" style="color: #E2E8F0 !important;">Terbayar</span>
                                                     </div>
-                                                    <div class="d-flex align-items-center gap-2">
+                                                    <div class="d-flex align-items-center gap-2 ms-auto">
                                                         <span class="fw-bold fs-13 tabular-nums" style="color: #FFFFFF !important;" id="terbayar">Rp 0</span>
                                                         <span class="badge-tint badge-tint-success" id="persenTerbayar">0.00%</span>
                                                     </div>
                                                 </div>
-                                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom payment-status-row" style="border-color: var(--border-subtle) !important;">
                                                     <div class="d-flex align-items-center">
                                                         <span class="d-inline-block rounded-circle me-2" style="width: 8px; height: 8px; background: var(--warning);"></span>
                                                         <span class="fs-13 fw-medium" style="color: #E2E8F0 !important;">Belum Bayar</span>
                                                     </div>
-                                                    <div class="d-flex align-items-center gap-2">
+                                                    <div class="d-flex align-items-center gap-2 ms-auto">
                                                         <span class="fw-bold fs-13 tabular-nums" style="color: #FFFFFF !important;" id="belumTerbayar">Rp 0</span>
                                                         <span class="badge-tint badge-tint-warning" id="persenBlmTerbayar">0.00%</span>
                                                     </div>
                                                 </div>
-                                                <div class="d-flex justify-content-between align-items-center py-2">
+                                                <div class="d-flex justify-content-between align-items-center py-2 payment-status-row">
                                                     <div class="d-flex align-items-center">
                                                         <span class="d-inline-block rounded-circle me-2" style="width: 8px; height: 8px; background: #6B7686;"></span>
                                                         <span class="fs-13 fw-medium" style="color: #E2E8F0 !important;">Batal</span>
                                                     </div>
-                                                    <div class="d-flex align-items-center gap-2">
+                                                    <div class="d-flex align-items-center gap-2 ms-auto">
                                                         <span class="fw-bold fs-13 tabular-nums" style="color: #CBD5E1 !important;" id="batal">Rp 0</span>
                                                         <span class="badge-tint badge-tint-neutral" id="persenBatal">0.00%</span>
                                                     </div>
@@ -840,8 +945,8 @@ body,
                                             <!-- Filter Pilihan Pajak & Metrik Penjualan -->
                                             <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
                                                 <!-- Dropdown Filter Pilihan Pajak -->
-                                                <div class="d-flex align-items-center gap-1.5">
-                                                    <span class="fs-12 text-muted fw-medium"><i class="ri-shield-check-line me-1" style="color: var(--brand);"></i>Pajak:</span>
+                                                <div class="d-flex align-items-center gap-2 pajak-filter-wrap">
+                                                    <span class="fs-12 text-muted fw-medium text-nowrap"><i class="ri-shield-check-line me-1" style="color: var(--brand);"></i>Pajak:</span>
                                                     <select id="select-filter-item-pajak" class="dash-select" style="min-width: 175px;" onchange="onTaxFilterChanged(this.value)">
                                                         <option value="all">Semua Pilihan Pajak</option>
                                                         <option value="ppn">PPN</option>
@@ -949,7 +1054,7 @@ body,
                                 <div class="card-body pt-3 pb-3">
                                     <!-- Periode Aktif Banner -->
                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
-                                        <div class="d-flex align-items-center gap-2">
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
                                             <span class="text-muted fs-13">Periode Aktif:</span>
                                             <span class="badge-tint badge-tint-brand" id="badge-item-period-text">
                                                 <i class="ri-calendar-line"></i> Tahun Ini ({{ date('Y') }})
@@ -1235,8 +1340,8 @@ body,
                                         <div class="col-xl-5 col-lg-5">
                                             <div class="dash-table-wrapper d-flex flex-column h-100">
                                                 <!-- Header Tabel -->
-                                                <div class="d-flex justify-content-between align-items-center px-3 py-2.5 border-bottom" style="border-color: var(--border-subtle) !important; background: var(--bg-surface);">
-                                                    <div class="d-flex align-items-center gap-2">
+                                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2.5 border-bottom" style="border-color: var(--border-subtle) !important; background: var(--bg-surface);">
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
                                                         <div class="d-flex align-items-center justify-content-center rounded" style="background: var(--brand-subtle); color: var(--brand); width: 28px; height: 28px; border-radius: var(--radius-sm) !important;">
                                                              <i class="ri-file-list-3-line fs-15"></i>
                                                         </div>
@@ -1623,10 +1728,10 @@ body,
                 if (headerEl) {
                     headerEl.classList.remove('d-none');
                     headerEl.innerHTML = `
-                        <div class="d-flex flex-wrap align-items-center fs-13 py-2 px-3 rounded mb-2 sub-panel">
-                            <span class="fw-bold text-white fs-13 me-2">${vendorFilter}</span>
-                            <span class="text-muted">Total Pembelian:</span>&nbsp;<span class="fw-semibold text-white me-3 tabular-nums">${formatRupiah(totalPembelian)}</span>
-                            <span class="badge-tint badge-tint-success me-2"><i class="ri-check-line me-1"></i>Terbayar: ${formatRupiah(terbayar)} (${terbayarPct}%)</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2 fs-13 py-2 px-3 rounded mb-2 sub-panel">
+                            <span class="fw-bold text-white fs-13">${vendorFilter}</span>
+                            <span class="text-muted">Total Pembelian: <span class="fw-semibold text-white tabular-nums">${formatRupiah(totalPembelian)}</span></span>
+                            <span class="badge-tint badge-tint-success"><i class="ri-check-line me-1"></i>Terbayar: ${formatRupiah(terbayar)} (${terbayarPct}%)</span>
                             <span class="badge-tint badge-tint-warning"><i class="ri-time-line me-1"></i>Sisa Tagihan: ${formatRupiah(sisa)} (${sisaPct}%)</span>
                         </div>
                     `;
@@ -1941,7 +2046,32 @@ body,
                         }
                     }
                 },
-                colors: ['#6B73F0'] // Single accent Indigo
+                colors: ['#6B73F0'], // Single accent Indigo
+                responsive: [
+                    {
+                        breakpoint: 576,
+                        options: {
+                            chart: { height: 290 },
+                            dataLabels: {
+                                offsetY: -14,
+                                style: { fontSize: '8.5px' }
+                            },
+                            xaxis: {
+                                labels: {
+                                    rotate: -45,
+                                    trim: true,
+                                    maxHeight: 75,
+                                    style: { colors: '#CBD5E1', fontSize: '9px' }
+                                }
+                            },
+                            yaxis: {
+                                labels: {
+                                    style: { colors: '#94A3B8', fontSize: '9.5px' }
+                                }
+                            }
+                        }
+                    }
+                ]
             });
             pembelianInvoiceChart.render();
         }

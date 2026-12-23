@@ -53,13 +53,14 @@
     }
 
     .kpi-card__value {
-        font-size: 26px !important;
+        font-size: clamp(20px, 5.5vw, 26px) !important;
         font-weight: 700;
         line-height: 1.25;
         color: #F8FAFC;
         margin: 0 0 14px 0;
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.01em;
+        word-break: break-word;
     }
 
     /* Semantic text color for values according to screenshot */
@@ -139,6 +140,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 10px;
         font-size: 13px;
         line-height: 18px;
     }
@@ -940,6 +943,22 @@
     @media (max-width: 767.98px) {
         #scroll-horizontal_wrapper .dataTables_scroll {
             min-height: 0;
+        }
+        .kpi-card__body {
+            padding: 16px !important;
+            min-height: auto !important;
+        }
+        #filter-rekening-tujuan {
+            min-width: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        #btn-toggle-all-rows {
+            width: 100%;
+            justify-content: center;
+        }
+        #card-custom-filter-box .btn-dash-primary {
+            width: 100%;
         }
     }
 

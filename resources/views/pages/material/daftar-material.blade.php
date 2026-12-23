@@ -84,6 +84,7 @@
                     <h5 class="card-title mb-0">Daftar Stok Material</h5>
                 </div>
                 <div class="card-body">
+                    <div class="table-responsive">
                     <table id="alternative-pagination" class="table nowrap dt-responsive align-middle table-hover table-bordered" style="width:100%">
                         <thead>
                             <tr>
@@ -135,6 +136,7 @@
 
                       </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>
