@@ -899,8 +899,9 @@
 
         @php
             $roleUserSpt = Auth::user()->role ?? '';
-            $isOwnerSpt  = strcasecmp((string) $roleUserSpt, 'Pemilik') === 0;
-            $isAdminSpt  = !$isOwnerSpt;
+            $isOwnerSpt  = Auth::check() && Auth::user()->isOwner();
+            $isAdminSpt  = Auth::check() && Auth::user()->isAdmin();
+            $isDevSpt    = Auth::check() && Auth::user()->isDeveloper();
             $pendingSptRequests = $sptList->where('approval', 'Pending');
         @endphp
 
@@ -946,7 +947,8 @@
                     <button type="button" id="btnBulkUnlockSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 6px;">
                         <i class="ri-lock-unlock-line me-1"></i>Buka Akses
                     </button>
-                    @else
+                    @endif
+                    @if(!$isOwnerSpt || $isDevSpt)
                     <button type="button" id="btnBulkRequestEditSpt" class="btn btn-sm py-1 px-2.5 fs-12 fw-semibold" style="background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 6px;" title="Kirim permintaan Edit ke Owner via WhatsApp">
                         <i class="ri-whatsapp-line me-1"></i>Request Edit (WA)
                     </button>
@@ -991,7 +993,7 @@
                                     $approvalState = $item->approval ?: 'Lock';
                                     $isUnlocked = $approvalState === 'Unlock';
                                     $isPending  = $approvalState === 'Pending';
-                                    $canManage  = !$isAdminSpt || $isUnlocked;
+                                    $canManage  = $isOwnerSpt || !$isAdminSpt || $isUnlocked;
                                 @endphp
                                 <tr data-spt-row-id="{{ $item->id }}">
                                     {{-- 0. CHECKBOX MULTI-SELECT --}}
@@ -1312,9 +1314,10 @@
                                                             </button>
                                                         </form>
                                                     @endif
-                                                @else
-                                                    {{-- ROLE SELAIN PEMILIK: REQUEST EDIT & REQUEST HAPUS KE WA OWNER --}}
-                                                    @if(!$canManage)
+                                                @endif
+                                                @if(!$isOwnerSpt || $isDevSpt)
+                                                    {{-- ROLE SELAIN PEMILIK / DEVELOPER: REQUEST EDIT & REQUEST HAPUS KE WA OWNER --}}
+                                                    @if(!$canManage || $isDevSpt)
                                                         <button type="button" class="spt-dropdown-item w-100 text-start"
                                                                 onclick="closeAllSptActionMenus(); requestEditSptWa([{{ $item->id }}], {{ json_encode($item->nomor_spt) }});">
                                                             <span class="spt-item-icon-box" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">
@@ -1421,7 +1424,7 @@
     @csrf
     <div id="bulkDeleteIdsContainer"></div>
 </form>
-@if(Auth::check() && Auth::user()->role === 'Pemilik')
+@if(Auth::check() && Auth::user()->isOwner())
 <form id="formBulkUnlockSpt" action="{{ route('spt-masa.bulk-unlock') }}" method="POST" class="d-none">
     @csrf
     <div id="bulkUnlockIdsContainer"></div>

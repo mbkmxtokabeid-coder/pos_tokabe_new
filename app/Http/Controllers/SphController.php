@@ -38,7 +38,7 @@ class SphController extends Controller
 
     private function isOwner(): bool
     {
-        return Auth::check() && strcasecmp((string) Auth::user()->role, 'Pemilik') === 0;
+        return Auth::check() && Auth::user()->isOwner();
     }
 
     private function autoLockExpiredUnlocks(): void

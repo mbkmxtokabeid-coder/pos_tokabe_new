@@ -45,7 +45,7 @@
     $panelItems = $reminder['panel_notifications'] ?? [];
     $notifCount = count($panelItems);
     $waPrimaryPhone = $reminder['wa_primary_phone'] ?? '+62 811-5239-999';
-    $isPemilik = (Auth::user()->role ?? null) === 'Pemilik';
+    $isPemilik = Auth::check() && Auth::user()->isOwner();
 @endphp
 
 <div class="page-content">

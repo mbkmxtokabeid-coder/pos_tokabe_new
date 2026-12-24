@@ -649,6 +649,7 @@
                                                             </a>
                                                         </li>
 
+                                                        @php $isDevSph = Auth::check() && Auth::user()->isDeveloper(); @endphp
                                                         @if($isOwner)
                                                             <li>
                                                                 <a class="dropdown-item" href="{{ route('sph.approval.page', $row->id) }}">
@@ -674,9 +675,13 @@
                                                                     </button>
                                                                 </form>
                                                             </li>
-                                                        @else
+                                                        @endif
+                                                        @if(!$isOwner || $isDevSph)
                                                             @if(!$isBatal)
-                                                                @if($isUnlocked)
+                                                                @if($isDevSph)
+                                                                    <li><hr class="dropdown-divider"></li>
+                                                                @endif
+                                                                @if($isUnlocked && !$isDevSph)
                                                                     <li>
                                                                         <a class="dropdown-item" href="{{ route('sph.edit', $row->id) }}">
                                                                             <i class="ri-edit-line text-warning fs-15 me-2"></i>Edit SPH

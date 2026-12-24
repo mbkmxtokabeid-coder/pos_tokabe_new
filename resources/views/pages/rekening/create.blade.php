@@ -343,7 +343,7 @@
                         <p class="mb-0 mt-1" style="font-size: 13px; color: #94A3B8;">Kelola daftar rekening bank yang digunakan untuk pembayaran invoice Tokabe</p>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        @if (Auth::user()->role == 'Pemilik')
+                        @if (Auth::user()->isOwner())
                         <button type="button" class="btn-create-rek" data-bs-toggle="modal" data-bs-target="#modalTambahRekening">
                             <i class="ri-add-line fs-18"></i> Tambah Rekening
                         </button>

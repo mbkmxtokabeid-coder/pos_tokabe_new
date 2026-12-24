@@ -17,7 +17,7 @@ class Karyawan
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->user()->role === 'Pemilik' || auth()->user()->role === 'Admin' || auth()->user()->role === 'Produksi') {
+        if (in_array(auth()->user()->role, ['Pemilik', 'Admin', 'Produksi', 'Developer'], true)) {
             return $next($request);
         }
         Alert::error('Kamu tidak memiliki akses Karyawan');

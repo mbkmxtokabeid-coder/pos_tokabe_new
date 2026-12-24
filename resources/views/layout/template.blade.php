@@ -2027,7 +2027,7 @@
               </a>
           </div>
           <div class="mobile-topbar-right">
-              @if(Auth::check() && in_array(Auth::user()->role, ['Admin', 'Pemilik']))
+              @if(Auth::check() && in_array(Auth::user()->role, ['Admin', 'Pemilik', 'Developer']))
               <a href="{{ route('notifikasi.index', $notifParams) }}"
                  class="mobile-topbar-icon-btn {{ Request::is('notifikasi*') ? 'active' : '' }}"
                  aria-label="Notifikasi Pajak"
@@ -2071,7 +2071,7 @@
                 <ul class="dropdown-menu dropdown-menu-dark shadcn-dropdown-menu shadow-lg">
                     <li><h6 class="dropdown-header text-muted text-uppercase fs-11">Organisasi</h6></li>
                     <li><a class="dropdown-item d-flex align-items-center gap-2" href="{{ url('/welcomeTKB') }}"><i class="las la-house-damage fs-16"></i> Dashboard Tokabe</a></li>
-                    @if (Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik'))
+                    @if (Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik' || Auth::user()->role == 'Developer'))
                     <li><a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('user.index') }}"><i class="las la-users-cog fs-16"></i> Kelola Karyawan</a></li>
                     <li><a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('rekening.index') }}"><i class="las la-wallet fs-16"></i> Rekening Toko</a></li>
                     @endif
@@ -2089,7 +2089,7 @@
             <div class="container-fluid p-0">
                 <div id="two-column-menu"></div>
                 <ul class="navbar-nav" id="navbar-nav">
-                    @if (Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik'))
+                    @if (Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik' || Auth::user()->role == 'Developer'))
                     <li class="nav-item">
                         <a class="nav-link menu-link {{ Request::is('welcomeTKB*') ? 'active' : '' }}" href="{{ url('/welcomeTKB') }}">
                             <span class="icon-box"><i class="las la-tachometer-alt menu-icon"></i></span>
@@ -2104,7 +2104,7 @@
                         </a>
                     </li>
 
-                    @if (Auth::user()->role == 'Pemilik')
+                    @if (Auth::user()->isOwner())
                     <li class="nav-item">
                         <a class="nav-link menu-link {{ Request::is('kategori-invoice*') ? 'active' : '' }}" href="{{ route('kategori-invoice.index') }}">
                             <span class="icon-box"><i class="las la-folder-open menu-icon"></i></span>
@@ -2223,12 +2223,6 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link menu-link {{ Request::is('daftar-laporan/custom*') ? 'active' : '' }}" href="{{ route('laporan.custom') }}">
-                                        <i class="ri-file-list-3-line sub-menu-icon"></i> <span class="menu-text">Laporan Invoice Custom</span>
-                                        <span class="badge" style="background: rgba(124, 58, 237, 0.2); color: #C084FC; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: auto;">CUSTOM</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
                                     <a class="nav-link menu-link {{ Request::is('*laporan.pembelian*') ? 'active' : '' }}" href="{{ route('laporan.pembelian') }}">
                                         <i class="ri-shopping-bag-line sub-menu-icon"></i> <span class="menu-text">Laporan Pembelian</span>
                                     </a>
@@ -2242,7 +2236,7 @@
                         </div>
                     </li>
 
-                    @if (Auth::user()->role == 'Pemilik')
+                    @if (Auth::user()->isOwner())
                     <div class="sidebar-divider"></div>
 
                     <li class="nav-item">
@@ -2266,6 +2260,13 @@
                             <span class="menu-text">Anggaran</span>
                         </a>
                     </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link {{ Request::is('log-activity*') ? 'active' : '' }}" href="{{ route('activity-log.index') }}">
+                            <span class="icon-box"><i class="ri-history-line menu-icon"></i></span>
+                            <span class="menu-text">Log Activity</span>
+                        </a>
+                    </li>
                     @endif
                     @endif
                 </ul>
@@ -2274,7 +2275,7 @@
 
         <!-- BOTTOM: User Account Footer (like shadcn SessionNavBar footer) -->
         <div class="sidebar-user-footer">
-            @if(Auth::check() && in_array(Auth::user()->role, ['Admin', 'Pemilik']))
+            @if(Auth::check() && in_array(Auth::user()->role, ['Admin', 'Pemilik', 'Developer']))
             <a href="{{ route('notifikasi.index', $notifParams) }}"
                class="btn user-trigger-btn d-flex align-items-center w-100 position-relative mb-2 text-decoration-none {{ Request::is('notifikasi*') ? 'active' : '' }}"
                style="{{ Request::is('notifikasi*') ? 'background: rgba(99, 102, 241, 0.14); border-color: rgba(99, 102, 241, 0.35);' : '' }}"

@@ -137,7 +137,7 @@ class PembelianController extends Controller
                     'status_approval' => 'Approved',
                     'catatan'         => 'Pembayaran Awal / DP (Termin 1)',
                     'user_id'         => Auth::id(),
-                    'approved_by'     => (Auth::user() && Auth::user()->role === 'Pemilik') ? Auth::id() : null,
+                    'approved_by'     => (Auth::user() && Auth::user()->isOwner()) ? Auth::id() : null,
                     'approved_at'     => now(),
                 ]);
             }
@@ -288,7 +288,7 @@ class PembelianController extends Controller
                     'status_approval' => 'Approved',
                     'catatan'         => 'Pembayaran Awal / DP (Termin 1)',
                     'user_id'         => Auth::id(),
-                    'approved_by'     => (Auth::user() && Auth::user()->role === 'Pemilik') ? Auth::id() : null,
+                    'approved_by'     => (Auth::user() && Auth::user()->isOwner()) ? Auth::id() : null,
                     'approved_at'     => now(),
                 ]);
             }
@@ -313,7 +313,7 @@ class PembelianController extends Controller
 
     public function unlock($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat menyetujui unlock pembelian.');
         }
 
@@ -332,7 +332,7 @@ class PembelianController extends Controller
 
     public function lock($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat me-lock pembelian.');
         }
 
@@ -356,7 +356,7 @@ class PembelianController extends Controller
 
     public function deletePage($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat mengakses halaman konfirmasi penghapusan pembelian.');
         }
 
@@ -366,7 +366,7 @@ class PembelianController extends Controller
 
     public function destroy($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return redirect()->back()->with('error', 'Akses hapus riwayat pembelian harus diajukan melalui WhatsApp dan disetujui oleh Pemilik.');
         }
 
@@ -387,7 +387,7 @@ class PembelianController extends Controller
 
     public function lunas($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat melunasi transaksi pembelian.');
         }
 
@@ -529,7 +529,7 @@ class PembelianController extends Controller
 
     public function approveCicilan($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat menyetujui termin.');
         }
 
@@ -587,7 +587,7 @@ class PembelianController extends Controller
 
     public function rejectCicilan($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat menolak termin.');
         }
 
@@ -607,7 +607,7 @@ class PembelianController extends Controller
 
     public function cancelCicilan($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat membatalkan termin yang sudah disetujui.');
         }
 

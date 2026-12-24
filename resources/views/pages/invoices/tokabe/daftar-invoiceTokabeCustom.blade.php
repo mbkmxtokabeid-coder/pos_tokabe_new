@@ -1117,7 +1117,7 @@
           </div>
       </div>
 
-      @if (Auth::user()->role === 'Pemilik' || Auth::user()->role === 'Admin')
+      @if (Auth::user()->role === 'Pemilik' || Auth::user()->role === 'Admin' || Auth::user()->role === 'Developer')
       <!-- Filter Bar Terhubung untuk Semua Card Custom -->
       <div class="row mb-4">
           <div class="col-12">
@@ -1712,8 +1712,8 @@
                                           <td class="text-center">
                                           @php
                                               $roleTkb    = Auth::user()->role;
-                                              $isOwnerTkb = $roleTkb === 'Pemilik';
-                                              $isAdminTkb = $roleTkb === 'Admin';
+                                              $isOwnerTkb = Auth::user()->isOwner();
+                                              $isAdminTkb = Auth::user()->isAdmin();
 
                                               // Nomor WA Tujuan Terpusat (+62 811-6029-999)
                                               $waTargetTkb = '628116029999';
@@ -1774,7 +1774,7 @@
                                                    $pesan_cust .= "Status : Lunas\n**\n\nTerima kasih,\ntokabe.id";
                                                }
 
-                                              $canManageTkb = !$isAdminTkb || $inv->approval === 'Unlock';
+                                              $canManageTkb = $isOwnerTkb || !$isAdminTkb || $inv->approval === 'Unlock';
                                           @endphp
 
                                           <div class="dropdown d-inline-block">

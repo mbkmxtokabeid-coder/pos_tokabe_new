@@ -34,7 +34,7 @@
         $hasPdfAttachment = $sph->images->contains(function ($img) {
             return strtolower(pathinfo((string) $img->image_path, PATHINFO_EXTENSION)) === 'pdf';
         });
-        $canCustomize = $canCustomize ?? (auth()->check() && strcasecmp((string) auth()->user()->role, 'Pemilik') === 0);
+        $canCustomize = $canCustomize ?? (auth()->check() && auth()->user()->isOwner());
         $isBatalSph = ($sph->status ?? 'Aktif') === 'Batal';
     @endphp
 

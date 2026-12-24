@@ -18,7 +18,7 @@ class Produksi
     public function handle(Request $request, Closure $next)
     {
 
-        if (strtolower(auth()->user()->role) === 'produksi') {
+        if (in_array(strtolower((string) auth()->user()->role), ['produksi', 'developer'], true)) {
             return $next($request);
         }
         Alert::error('Kamu tidak memiliki akses produksi');

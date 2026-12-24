@@ -1137,8 +1137,9 @@
 
         @php
             $roleUserBb = Auth::user()->role ?? '';
-            $isOwnerBb  = $roleUserBb === 'Pemilik';
-            $isAdminBb  = $roleUserBb === 'Admin';
+            $isOwnerBb  = Auth::check() && Auth::user()->isOwner();
+            $isAdminBb  = Auth::check() && Auth::user()->isAdmin();
+            $isDevBb    = Auth::check() && Auth::user()->isDeveloper();
             $pendingBbCount = \App\Models\BebanBelanja::where('approval', 'Pending')->count();
         @endphp
 
@@ -1192,7 +1193,7 @@
                                 $bbApproval = $item->approval ?: 'Lock';
                                 $isBbUnlocked = $bbApproval === 'Unlock';
                                 $isBbPending  = $bbApproval === 'Pending';
-                                $canManageBb  = !$isAdminBb || $isBbUnlocked;
+                                $canManageBb  = $isOwnerBb || !$isAdminBb || $isBbUnlocked;
                             @endphp
                             <tr>
                                 <td class="text-center text-muted font-num" style="font-size: 12px;">{{ $bebanList->firstItem() + $index }}</td>
@@ -1347,8 +1348,9 @@
                                                     <i class="ri-delete-bin-line"></i>
                                                 </button>
                                             </form>
-                                        @else
-                                            {{-- ADMIN SAAT TERKUNCI: REQUEST KE OWNER --}}
+                                        @endif
+                                        @if(!$canManageBb || ($isDevBb && !$isBbUnlocked))
+                                            {{-- ADMIN / DEVELOPER SAAT TERKUNCI: REQUEST KE OWNER --}}
                                             @if($isBbPending)
                                                 <span class="badge py-1 px-2 fs-11 text-nowrap" style="background: rgba(245, 158, 11, 0.12); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.3);" title="Permintaan buka kunci sedang menunggu persetujuan Owner">
                                                     <i class="ri-time-line"></i> Menunggu Owner

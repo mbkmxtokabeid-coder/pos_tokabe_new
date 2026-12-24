@@ -4,8 +4,8 @@
     $r = $reminder ?? [];
     $shouldRemind = !empty($r['should_remind']);
     $userRole = Auth::user()->role ?? null;
-    $isPemilik = $userRole === 'Pemilik';
-    $isAdmin = $userRole === 'Admin';
+    $isPemilik = Auth::check() && Auth::user()->isOwner();
+    $isAdmin = Auth::check() && Auth::user()->isAdmin();
 @endphp
 
 @if($shouldRemind && ($isAdmin || $isPemilik))

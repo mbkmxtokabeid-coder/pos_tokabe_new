@@ -1526,7 +1526,7 @@ class PenjualanTokabeController extends Controller
 
     public function delete($id)
     {
-        if (!auth()->check() || auth()->user()->role !== 'Pemilik') {
+        if (!auth()->check() || !auth()->user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang dapat menghapus invoice.');
             return redirect()->back();
         }
@@ -1651,8 +1651,8 @@ class PenjualanTokabeController extends Controller
         } catch (\Throwable $e) {
             $kategoriInvoices = collect();
         }
-        $isOwner = Auth::check() && Auth::user()->role === 'Pemilik';
-        $isAdmin = Auth::check() && Auth::user()->role === 'Admin';
+        $isOwner = Auth::check() && Auth::user()->isOwner();
+        $isAdmin = Auth::check() && Auth::user()->isAdmin();
         $isLocked = ($inv->approval !== 'Unlock') && !$isOwner;
         $latestApprovalRequest = $inv->latestApprovalRequest;
 
@@ -2047,7 +2047,7 @@ class PenjualanTokabeController extends Controller
 
     public function unlock($id)
     {
-        if (!auth()->check() || auth()->user()->role !== 'Pemilik') {
+        if (!auth()->check() || !auth()->user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang dapat menyetujui unlock invoice.');
             return redirect('list-invoice/tokabe');
         }
@@ -2084,7 +2084,7 @@ class PenjualanTokabeController extends Controller
 
     public function lock($id)
     {
-        if (!auth()->check() || auth()->user()->role !== 'Pemilik') {
+        if (!auth()->check() || !auth()->user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang dapat me-lock invoice.');
             return redirect('list-invoice/tokabe');
         }
@@ -2142,7 +2142,7 @@ class PenjualanTokabeController extends Controller
 
     public function deletePage($id)
     {
-        if (!auth()->check() || auth()->user()->role !== 'Pemilik') {
+        if (!auth()->check() || !auth()->user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang dapat mengakses halaman konfirmasi penghapusan invoice.');
             return redirect()->back();
         }
@@ -2160,7 +2160,7 @@ class PenjualanTokabeController extends Controller
 
     public function statusLunas($id)
     {
-        if (!auth()->check() || auth()->user()->role !== 'Pemilik') {
+        if (!auth()->check() || !auth()->user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang dapat menyetujui pelunasan invoice.');
             return redirect('list-invoice/tokabe');
         }
@@ -2186,7 +2186,7 @@ class PenjualanTokabeController extends Controller
 
     public function storeStatusBatal(Request $request, $id)
     {
-        if (!auth()->check() || auth()->user()->role !== 'Pemilik') {
+        if (!auth()->check() || !auth()->user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang dapat membatalkan invoice.');
             return redirect('list-invoice/tokabe');
         }
@@ -2819,7 +2819,7 @@ class PenjualanTokabeController extends Controller
      */
     public function executeBulkOwnerAction(Request $request)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             return response()->json(['status' => 'error', 'message' => 'Hanya Pemilik (Owner) yang dapat menjalankan aksi langsung ini.'], 403);
         }
 

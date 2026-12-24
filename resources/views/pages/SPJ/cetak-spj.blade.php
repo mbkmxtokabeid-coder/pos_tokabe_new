@@ -510,7 +510,6 @@
                         <div class="hdr-right">
                             <h1 class="hdr-title">SPJ</h1>
                             <div class="hdr-sub-title">Surat Perintah Jalan</div>
-                            <div class="hdr-no-box">NO. {{ $spj->nomor_spj }}</div>
                         </div>
                     </div>
 
@@ -612,7 +611,7 @@
                                 <div class="sig-date">Medan, {{ $currentDateIndo ?? $current_date }}</div>
                                 <div class="sig-role">Kurir / Petugas</div>
                                 <div class="sig-space"></div>
-                                <div class="sig-name">{{ $spj->nama_kurir ?: '-' }}</div>
+                                <div class="sig-name">&nbsp;</div>
                                 <div class="sig-company">PT. Total Karya Berkah</div>
                             </div>
                         </div>

@@ -566,10 +566,10 @@
                         @forelse ($pembelian as $item)
                             @php
                                 $roleUser     = Auth::user()->role ?? '';
-                                $isOwner      = $roleUser === 'Pemilik';
-                                $isAdmin      = $roleUser === 'Admin';
+                                $isOwner      = Auth::check() && Auth::user()->isOwner();
+                                $isAdmin      = Auth::check() && Auth::user()->isAdmin();
                                 $isUnlocked   = $item->approval === 'Unlock';
-                                $canManage    = !$isAdmin || $isUnlocked;
+                                $canManage    = $isOwner || $isUnlocked;
 
                                 // Nomor WhatsApp Tujuan Terpusat (+62 811-6029-999)
                                 $waTarget = '628116029999';
@@ -874,7 +874,7 @@
                     </div>
 
                     {{-- Notice Role --}}
-                    @if((Auth::user()->role ?? null) === 'Admin')
+                    @if(Auth::check() && Auth::user()->isAdmin())
                         <div class="alert alert-info py-2 px-3 fs-12 mb-3" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); color: #38BDF8; border-radius: 8px;">
                             <i class="ri-information-line me-1"></i>Sebagai <strong>Admin</strong>, termin ini akan dikirim sebagai pengajuan dan membutuhkan <strong>Approval Pemilik</strong> sebelum kas terpotong.
                         </div>
@@ -915,7 +915,7 @@
                         <i class="ri-close-line me-1"></i>Batal
                     </button>
                     <button type="submit" class="btn btn-submit-modal" id="btn_submit_cicilan">
-                        @if((Auth::user()->role ?? null) === 'Pemilik')
+                        @if(Auth::check() && Auth::user()->isOwner())
                             <i class="ri-check-line me-1"></i>Simpan Pembayaran
                         @else
                             <i class="ri-send-plane-line me-1"></i>Simpan & Ajukan Termin

@@ -13,7 +13,7 @@ class UserController extends Controller
 {
   public function index()
   {
-    $users = User::orderByDesc('created_at')->get();
+    $users = User::where('role', '!=', 'Developer')->orderByDesc('created_at')->get();
     return view('pages.user.daftar-user', compact('users'));
   }
 
@@ -145,7 +145,7 @@ class UserController extends Controller
   function updateProfile(Request $request, $id)
   {
     $authUser = Auth::user();
-    if (!$authUser || ($authUser->id != $id && $authUser->role !== 'Pemilik')) {
+    if (!$authUser || ($authUser->id != $id && !$authUser->isOwner())) {
       Alert::error('Akses Ditolak', 'Anda tidak memiliki hak untuk mengubah profil ini.');
       return redirect('/profile');
     }

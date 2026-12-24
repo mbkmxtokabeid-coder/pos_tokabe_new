@@ -18,7 +18,7 @@ class Magang
     public function handle(Request $request, Closure $next)
     {
         // Tambahkan role lain agar saat route web.php tertimpa (override), 
-        $allowedRoles = ['admin', 'pemilik'];
+        $allowedRoles = ['admin', 'pemilik', 'developer'];
 
         if (Auth::check() && in_array(strtolower(Auth::user()->role), $allowedRoles)) {
             return $next($request);

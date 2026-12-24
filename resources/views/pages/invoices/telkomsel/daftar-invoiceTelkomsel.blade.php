@@ -264,7 +264,7 @@
                                             <a href="{{ route('edit.inv.telkomsel', $inv->id) }}" class="ts-action-btn" title="Edit Invoice">
                                                 <i class="ri-edit-line text-warning"></i> Edit
                                             </a>
-                                            @if(Auth::user()->role === 'Pemilik')
+                                            @if(Auth::user()->isOwner())
                                                 <form method="POST" action="{{ route('delete.inv.telkomsel', $inv->id) }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus invoice Telkomsel {{ $inv->nomor_invoice }}?');">
                                                     @csrf
                                                     @method('DELETE')

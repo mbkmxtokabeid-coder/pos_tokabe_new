@@ -290,7 +290,7 @@ class BebanBelanjaController extends Controller
 
     public function unlock($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat membuka kunci beban belanja.');
             return redirect()->back();
         }
@@ -307,7 +307,7 @@ class BebanBelanjaController extends Controller
 
     public function lock($id)
     {
-        if (!Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat mengunci beban belanja.');
             return redirect()->back();
         }

@@ -16,7 +16,7 @@ class Pemilik
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (strtolower(auth()->user()->role) === 'pemilik') {
+        if (in_array(strtolower((string) auth()->user()->role), ['pemilik', 'developer'], true)) {
             return $next($request);
         }
         Alert::error('Kamu tidak memiliki akses Pemilik');

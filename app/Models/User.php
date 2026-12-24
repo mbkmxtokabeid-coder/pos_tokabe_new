@@ -48,4 +48,24 @@ class User extends Authenticatable
         'is_invoice_signer' => 'boolean',
     ];
     protected $guarded = [];
+
+    public function isDeveloper(): bool
+    {
+        return strcasecmp((string) $this->role, 'Developer') === 0;
+    }
+
+    public function isOwner(): bool
+    {
+        return in_array(strtolower((string) $this->role), ['pemilik', 'developer'], true);
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array(strtolower((string) $this->role), ['admin', 'developer'], true);
+    }
+
+    public function scopeVisibleKaryawan($query)
+    {
+        return $query->where('role', '!=', 'Developer');
+    }
 }

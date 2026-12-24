@@ -16,7 +16,7 @@ class Admin
      */
     public function handle(Request $request, Closure $next)
     {
-        $allowedRoles = ['admin', 'pemilik'];
+        $allowedRoles = ['admin', 'pemilik', 'developer'];
         if (in_array(strtolower(auth()->user()->role), $allowedRoles)) {
             return $next($request);
         }

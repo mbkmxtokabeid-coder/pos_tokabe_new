@@ -16,6 +16,10 @@ class RoleMiddleware
         }
 
         $userRole = Auth::user()->role;
+        if (strcasecmp((string) $userRole, 'Developer') === 0) {
+            return $next($request);
+        }
+
         $hasRole = false;
         foreach ($roles as $r) {
             if (strcasecmp($userRole, trim($r)) === 0) {

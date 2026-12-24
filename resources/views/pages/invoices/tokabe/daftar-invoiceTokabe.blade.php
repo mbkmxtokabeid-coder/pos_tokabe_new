@@ -1551,7 +1551,7 @@
           </div>
       </div>
 
-      @if (Auth::user()->role === 'Pemilik' || Auth::user()->role === 'Admin')
+      @if (Auth::user()->role === 'Pemilik' || Auth::user()->role === 'Admin' || Auth::user()->role === 'Developer')
        <!-- Filter Bar Terhubung untuk Semua Card — Mengikuti DESIGN.md §12.1 Card Surface & §14 Badge -->
        <div class="row mb-4">
            <div class="col-12">
@@ -1907,7 +1907,8 @@
                   </div>
 
                   @php
-                      $isOwnerBulk = Auth::check() && Auth::user()->role === 'Pemilik';
+                      $isOwnerBulk = Auth::check() && Auth::user()->isOwner();
+                      $isAdminBulk = Auth::check() && Auth::user()->isAdmin();
                       $invoiceBulkMeta = [];
                       foreach ($penjualan as $invMeta) {
                           $isTelkMeta = !empty($invMeta->is_telkomsel);
@@ -1956,7 +1957,8 @@
                                   <option value="owner_batal">Batalkan Invoice</option>
                                   <option value="owner_hapus">Hapus Invoice</option>
                               </optgroup>
-                              @else
+                              @endif
+                              @if($isAdminBulk)
                               <optgroup label="Request ke WA Owner">
                                   <option value="edit">Request Edit / Unlock</option>
                                   <option value="pelunasan">Request Pelunasan</option>
@@ -2198,14 +2200,14 @@
 
                                               $roleTkb    = Auth::user()->role;
 
-                                              $isOwnerTkb = $roleTkb === 'Pemilik';
+                                              $isOwnerTkb = Auth::user()->isOwner();
 
-                                              $isAdminTkb = $roleTkb === 'Admin';
+                                              $isAdminTkb = Auth::user()->isAdmin();
 
 
 
-                                              // Nomor WA Tujuan Terpusat (+62 811-5239-999)
-                                              $waTargetTkb = '628115239999';
+                                              // Nomor WA Tujuan Terpusat (+62 811-6029-999)
+                                              $waTargetTkb = '628116029999';
 
                                               // Pesan Request Edit
                                               $msgEditTkb = urlencode("Halo, saya ingin mengajukan permintaan perubahan data (Edit) untuk invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman approval:\n" . url("/tokabe-approval/{$inv->id}"));
@@ -2293,7 +2295,7 @@
 
 
 
-                                              $canManageTkb = !$isAdminTkb || $inv->approval === 'Unlock';
+                                              $canManageTkb = $isOwnerTkb || !$isAdminTkb || $inv->approval === 'Unlock';
 
                                           @endphp
 

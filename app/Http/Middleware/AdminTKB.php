@@ -17,7 +17,7 @@ class AdminTKB
     public function handle(Request $request, Closure $next): Response
     {
 
-        if (auth()->user()->role === 'Pemilik' || auth()->user()->role === 'Admin') {
+        if (in_array(auth()->user()->role, ['Pemilik', 'Admin', 'Developer'], true)) {
             return $next($request);
         }
         Alert::error('Kamu tidak memiliki akses Admin');

@@ -298,8 +298,8 @@ class InvoiceTelkomselController extends Controller
         $jamJual = Carbon::parse($inv->tgl_penjualan)->format('H:i');
         $tglSelesai = $inv->tgl_selesai ? Carbon::parse($inv->tgl_selesai)->format('Y-m-d') : $tglJual;
 
-        $isOwner = Auth::check() && Auth::user()->role === 'Pemilik';
-        $isAdmin = Auth::check() && Auth::user()->role === 'Admin';
+        $isOwner = Auth::check() && Auth::user()->isOwner();
+        $isAdmin = Auth::check() && Auth::user()->isAdmin();
         $isUnlocked = $inv->approval === 'Unlock';
         $isLocked = ! $isUnlocked && ! $isOwner;
         $latestApprovalRequest = $inv->latestApprovalRequest;

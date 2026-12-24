@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\BebanBelanjaController;
 use App\Http\Controllers\BudgetController;
@@ -315,6 +316,10 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/welcomeTKB', [HomeTKBController::class, 'index']);
             Route::get('/dashboard-tkb/barang-chart-data', [HomeTKBController::class, 'getBarangDataAjax'])->name('dashboard.barang.chart.data');
             Route::get('/dashboard-tkb/payment-chart-data', [HomeTKBController::class, 'getPaymentChartDataAjax'])->name('dashboard.payment.chart.data');
+
+            // ROUTE LOG ACTIVITY (KHUSUS PEMILIK / OWNER)
+            Route::get('/log-activity', [ActivityLogController::class, 'index'])->middleware('role:Pemilik')->name('activity-log.index');
+            Route::post('/log-activity/clear', [ActivityLogController::class, 'clear'])->middleware('role:Pemilik')->name('activity-log.clear');
 
         });
 

@@ -37,7 +37,7 @@ class SplController extends Controller
         $totalSpl = $splList->count();
         $splBulanIni = Spl::whereYear('tanggal', date('Y'))->whereMonth('tanggal', date('m'))->count();
         $pendingRequestsCount = $splList->where('request_status', 'pending')->count();
-        $isOwner = Auth::check() && Auth::user()->role === 'Pemilik';
+        $isOwner = Auth::check() && Auth::user()->isOwner();
 
         return view('pages.SPL.daftar-spl', compact('splList', 'totalSpl', 'splBulanIni', 'pendingRequestsCount', 'isOwner'));
     }
@@ -50,7 +50,7 @@ class SplController extends Controller
         $defaultHal = self::DEFAULT_HAL;
         $defaultKepadaYth = self::DEFAULT_KEPADA_YTH;
         $defaultIsiSurat = $this->buildDefaultIsiSuratHtml();
-        $karyawan = User::where('status', 'Aktif')->orderBy('nama')->get();
+        $karyawan = User::where('status', 'Aktif')->where('role', '!=', 'Developer')->orderBy('nama')->get();
 
         return view('pages.SPL.tambah-spl', compact(
             'today',
@@ -110,7 +110,7 @@ class SplController extends Controller
     public function edit($id)
     {
         $spl = Spl::findOrFail($id);
-        $isOwner = Auth::check() && Auth::user()->role === 'Pemilik';
+        $isOwner = Auth::check() && Auth::user()->isOwner();
 
         if (! $isOwner) {
             if ($spl->approval === 'Unlock' && $spl->approved_at && Carbon::parse($spl->approved_at)->lt(now()->subHours(6))) {
@@ -126,7 +126,7 @@ class SplController extends Controller
             }
         }
 
-        $karyawan = User::where('status', 'Aktif')
+        $karyawan = User::where('status', 'Aktif')->where('role', '!=', 'Developer')
             ->orWhere('id', $spl->penandatangan_id)
             ->orderBy('nama')
             ->get();
@@ -138,7 +138,7 @@ class SplController extends Controller
     public function update(Request $request, $id)
     {
         $spl = Spl::findOrFail($id);
-        $isOwner = Auth::check() && Auth::user()->role === 'Pemilik';
+        $isOwner = Auth::check() && Auth::user()->isOwner();
 
         if (! $isOwner) {
             $canEdit = ($spl->approval === 'Unlock' && $spl->request_status === 'approved' && $spl->request_type === 'edit');
@@ -200,7 +200,7 @@ class SplController extends Controller
     public function cancel(Request $request, $id)
     {
         $spl = Spl::findOrFail($id);
-        $isOwner = Auth::check() && Auth::user()->role === 'Pemilik';
+        $isOwner = Auth::check() && Auth::user()->isOwner();
 
         if (! $isOwner) {
             $canCancel = ($spl->approval === 'Unlock' && $spl->request_status === 'approved' && $spl->request_type === 'cancel');
@@ -302,7 +302,7 @@ class SplController extends Controller
 
     public function approvalPage($id)
     {
-        if (! Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (! Auth::check() || ! Auth::user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Halaman persetujuan SPL hanya dapat diakses oleh Pemilik (Owner).');
 
             return redirect()->route('spl.index');
@@ -315,7 +315,7 @@ class SplController extends Controller
 
     public function approveRequest(Request $request, $id)
     {
-        if (! Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (! Auth::check() || ! Auth::user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menyetujui permintaan.');
 
             return redirect()->route('spl.index');
@@ -353,7 +353,7 @@ class SplController extends Controller
 
     public function rejectRequest($id)
     {
-        if (! Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (! Auth::check() || ! Auth::user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menolak permintaan.');
 
             return redirect()->route('spl.index');
@@ -374,7 +374,7 @@ class SplController extends Controller
 
     public function lockSpl($id)
     {
-        if (! Auth::check() || Auth::user()->role !== 'Pemilik') {
+        if (! Auth::check() || ! Auth::user()->isOwner()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat mengunci SPL.');
 
             return redirect()->route('spl.index');

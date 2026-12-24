@@ -433,6 +433,7 @@
                                                 </li>
 
                                                 @if(!$isBatal)
+                                                    @php $isDevSpl = Auth::check() && Auth::user()->isDeveloper(); @endphp
                                                     @if($isOwner)
                                                         <li>
                                                             <a class="dropdown-item" href="{{ route('spl.edit', $item->id) }}">
@@ -449,8 +450,12 @@
                                                                 </button>
                                                             </form>
                                                         </li>
-                                                    @else
-                                                        @if($isUnlockedEdit)
+                                                    @endif
+                                                    @if(!$isOwner || $isDevSpl)
+                                                        @if($isDevSpl)
+                                                            <li><hr class="dropdown-divider"></li>
+                                                        @endif
+                                                        @if($isUnlockedEdit && !$isDevSpl)
                                                             <li>
                                                                 <a class="dropdown-item" href="{{ route('spl.edit', $item->id) }}">
                                                                     <i class="ri-edit-line text-success fs-15 me-2"></i>Edit SPL
@@ -485,7 +490,7 @@
 </div>
 
 {{-- MODAL REQUEST BATAL KE OWNER VIA WHATSAPP (WAJIB ALASAN) --}}
-@if(!$isOwner)
+@if(!$isOwner || (Auth::check() && Auth::user()->isDeveloper()))
 <div class="modal fade" id="modalRequestCancelSpl" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content" style="background: #161B22; border: 1px solid #30363D; color: #F1F5F9;">
@@ -586,7 +591,7 @@
         });
     }
 
-    @if(!$isOwner)
+    @if(!$isOwner || (Auth::check() && Auth::user()->isDeveloper()))
     let cancelModalInstance = null;
 
     function sendSplRequest(splId, reqType, reason) {
