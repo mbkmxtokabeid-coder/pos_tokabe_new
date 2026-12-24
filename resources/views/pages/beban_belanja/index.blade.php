@@ -857,6 +857,87 @@
         color: var(--bb-text-disabled);
         opacity: 0.4;
     }
+
+    /* ============================================================== */
+    /* MOBILE RESPONSIVE POLISH (Beban Belanja <= 767.98px)           */
+    /* ============================================================== */
+    .bb-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .kpi-card__value {
+        font-size: clamp(18px, 5vw, 22px);
+        word-break: break-word;
+    }
+
+    @media (max-width: 767.98px) {
+        .bb-page-title {
+            font-size: 20px;
+        }
+        .bb-header-actions {
+            width: 100%;
+        }
+        .bb-header-actions .bb-btn {
+            flex: 1 1 calc(50% - 4px);
+            min-width: 0;
+            height: auto;
+            min-height: 40px;
+            padding: 8px 12px;
+            font-size: 13px;
+            white-space: normal;
+            text-align: center;
+        }
+        .bb-header-actions .bb-btn--primary {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+        .kpi-card__body {
+            padding: 14px 16px;
+            min-height: auto;
+        }
+        .bb-filter-card {
+            padding: 12px;
+        }
+        .bb-filter-card .bb-search-input-group {
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+        }
+        .bb-filter-card .bb-search-input-group .bb-input-search-group {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+        }
+        .bb-filter-card .bb-search-input-group .bb-btn {
+            flex-shrink: 0;
+            padding: 0 12px;
+        }
+        .bb-table-card__header {
+            padding: 14px !important;
+            gap: 8px;
+        }
+        .bb-table-card__meta {
+            flex-wrap: wrap;
+            gap: 4px 8px;
+        }
+        .bb-pagination {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 12px !important;
+            gap: 10px;
+        }
+        .bb-modal-header,
+        .bb-modal-body,
+        .bb-modal-footer {
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+        }
+        .bb-modal-footer {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    }
 </style>
 @endsection
 
@@ -877,8 +958,8 @@
                     <p class="bb-page-subtitle">Pencatatan pengeluaran operasional, utilitas toko, dan perlengkapan harian Tokabe.</p>
                 </div>
             </div>
-            <div class="col-sm-auto">
-                <div class="d-flex align-items-center gap-2">
+            <div class="col-12 col-lg-auto">
+                <div class="bb-header-actions">
                     <button type="button" class="bb-btn bb-btn--secondary" data-bs-toggle="modal" data-bs-target="#modalKelolaKategori" title="Kelola Kategori Beban Belanja">
                         <i class="ri-price-tag-3-line"></i>
                         <span>Kategori Beban</span>
@@ -1034,7 +1115,7 @@
                     <!-- Search Box -->
                     <div class="col-lg-3 col-md-6 col-sm-12 ms-auto">
                         <label class="bb-field-label">Cari Deskripsi / Penyedia</label>
-                        <div class="input-group">
+                        <div class="input-group bb-search-input-group">
                             <div class="bb-input-search-group flex-grow-1">
                                 <i class="ri-search-line search-icon"></i>
                                 <input type="text" name="search" class="form-control bb-form-control" placeholder="Cari kata kunci..." value="{{ request('search') }}">

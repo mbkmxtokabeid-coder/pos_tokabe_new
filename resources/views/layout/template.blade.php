@@ -1563,7 +1563,8 @@
               max-width: 100% !important;
               min-width: 0 !important;
           }
-          .card-header.d-flex {
+          .card-header.d-flex,
+          .card-footer.d-flex {
               flex-wrap: wrap !important;
               gap: 10px !important;
           }
