@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pembelian;
 use App\Models\PenjualanTokabe;
 use App\Models\SptMasa;
+use App\Models\SptMasaBuktiPotong;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -73,7 +74,7 @@ class SptMasaController extends Controller
         $filterStatus = $request->query('status', 'all');
         $search = trim((string) $request->query('search', ''));
 
-        $query = SptMasa::with(['creator', 'requester', 'approver']);
+        $query = SptMasa::with(['creator', 'requester', 'approver', 'buktiPotong']);
 
         if ($filterBulan !== 'all' && $filterBulan !== '') {
             $query->where('masa_pajak_bulan', (int) $filterBulan);
@@ -101,7 +102,11 @@ class SptMasaController extends Controller
                     ->orWhere('nomor_billing', 'LIKE', "%{$search}%")
                     ->orWhere('jenis_pajak', 'LIKE', "%{$search}%")
                     ->orWhere('ntpn', 'LIKE', "%{$search}%")
-                    ->orWhere('keterangan', 'LIKE', "%{$search}%");
+                    ->orWhere('keterangan', 'LIKE', "%{$search}%")
+                    ->orWhereHas('buktiPotong', function ($bq) use ($search) {
+                        $bq->where('nomor_bpu', 'LIKE', "%{$search}%")
+                            ->orWhere('nama_lawan_transaksi', 'LIKE', "%{$search}%");
+                    });
             });
         }
 
@@ -1416,5 +1421,159 @@ class SptMasaController extends Controller
             'File lampiran untuk ' . ($spt->nomor_spt ?: 'SPT Masa') . ' tidak ditemukan di server. Silakan unggah ulang dokumen melalui menu Edit.'
         );
         return redirect()->route('spt-masa.index');
+    }
+
+    /**
+     * Upload satu atau banyak Bukti Potong Unifikasi (BPU) sekaligus di bawah 1 Kode Billing SPT Masa.
+     * Nomor BPU otomatis diekstrak dari nama file jika tidak diisi manual.
+     */
+    public function storeBuktiPotong(Request $request, $id)
+    {
+        $spt = SptMasa::findOrFail($id);
+
+        $request->validate([
+            'files'                  => ['required', 'array', 'min:1'],
+            'files.*'                => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'nomor_bpu'              => ['nullable', 'array'],
+            'nomor_bpu.*'            => ['nullable', 'string', 'max:100'],
+            'nama_lawan_transaksi'   => ['nullable', 'array'],
+            'nama_lawan_transaksi.*' => ['nullable', 'string', 'max:255'],
+            'dpp'                    => ['nullable', 'array'],
+            'nominal_pph'            => ['nullable', 'array'],
+            'keterangan'             => ['nullable', 'array'],
+            'keterangan.*'           => ['nullable', 'string', 'max:255'],
+        ], [
+            'files.required'   => 'Pilih minimal 1 file Bukti Potong (PDF/gambar).',
+            'files.*.mimes'    => 'File Bukti Potong harus berupa PDF, JPG, PNG, atau WEBP.',
+            'files.*.max'      => 'Ukuran tiap file Bukti Potong maksimal 10 MB.',
+        ]);
+
+        $uploadDir = public_path('uploads/spt_masa_bpu');
+        if (!File::isDirectory($uploadDir)) {
+            File::makeDirectory($uploadDir, 0755, true);
+        }
+
+        $savedCount = 0;
+        $skippedNumbers = [];
+        $files = $request->file('files', []);
+        $manualNumbers = $request->input('nomor_bpu', []);
+        $lawanList = $request->input('nama_lawan_transaksi', []);
+        $dppList = $request->input('dpp', []);
+        $pphList = $request->input('nominal_pph', []);
+        $ketList = $request->input('keterangan', []);
+
+        foreach ($files as $idx => $file) {
+            if (!$file || !$file->isValid()) {
+                continue;
+            }
+
+            $origName = $file->getClientOriginalName();
+            $rawNomor = trim((string) ($manualNumbers[$idx] ?? ''));
+            $nomorBpu = $rawNomor !== ''
+                ? strtoupper($rawNomor)
+                : SptMasaBuktiPotong::extractNomorBpuFromFilename($origName);
+
+            if ($nomorBpu === '') {
+                $nomorBpu = 'BPU-' . strtoupper(substr(md5($origName . microtime(true)), 0, 8));
+            }
+
+            $exists = SptMasaBuktiPotong::where('spt_masa_id', $spt->id)
+                ->where('nomor_bpu', $nomorBpu)
+                ->exists();
+
+            if ($exists) {
+                $skippedNumbers[] = $nomorBpu;
+                continue;
+            }
+
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+            $safeBpu = preg_replace('/[^A-Za-z0-9\-_]/', '_', $nomorBpu);
+            $storedName = 'bpu_' . $spt->id . '_' . $safeBpu . '_' . time() . '_' . $idx . '.' . $ext;
+            $file->move($uploadDir, $storedName);
+
+            $dppClean = (int) preg_replace('/[^0-9]/', '', (string) ($dppList[$idx] ?? '0'));
+            $pphClean = (int) preg_replace('/[^0-9]/', '', (string) ($pphList[$idx] ?? '0'));
+
+            SptMasaBuktiPotong::create([
+                'spt_masa_id'          => $spt->id,
+                'nomor_bpu'            => $nomorBpu,
+                'nama_lawan_transaksi' => trim((string) ($lawanList[$idx] ?? '')) ?: null,
+                'dpp'                  => $dppClean,
+                'nominal_pph'          => $pphClean,
+                'file_path'            => 'uploads/spt_masa_bpu/' . $storedName,
+                'original_name'        => $origName,
+                'keterangan'           => trim((string) ($ketList[$idx] ?? '')) ?: null,
+                'uploaded_by'          => Auth::id(),
+            ]);
+
+            $savedCount++;
+        }
+
+        if ($savedCount > 0 && empty($skippedNumbers)) {
+            Alert::success('Berhasil', "{$savedCount} Bukti Potong (BPU) berhasil disimpan pada Billing " . ($spt->nomor_billing ?: $spt->nomor_spt) . '.');
+        } elseif ($savedCount > 0 && !empty($skippedNumbers)) {
+            Alert::warning('Sebagian Disimpan', "{$savedCount} BPU berhasil disimpan. Dilewati karena Nomor BPU sudah ada: " . implode(', ', $skippedNumbers));
+        } else {
+            Alert::error('Duplikat Nomor BPU', 'Semua file dilewati karena Nomor BPU sudah terdaftar pada Kode Billing ini: ' . implode(', ', $skippedNumbers));
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Tampilkan file PDF/gambar Bukti Potong (BPU) secara inline.
+     */
+    public function dokumenBuktiPotong($bpuId)
+    {
+        $bpu = SptMasaBuktiPotong::findOrFail($bpuId);
+
+        if (empty($bpu->file_path)) {
+            Alert::warning('Dokumen Tidak Tersedia', 'Bukti Potong ini belum memiliki file lampiran.');
+            return redirect()->back();
+        }
+
+        $relativePath = ltrim(str_replace('\\', '/', $bpu->file_path), '/');
+        if ($relativePath === '' || str_contains($relativePath, '..')) {
+            abort(404);
+        }
+
+        $candidates = array_unique([
+            public_path($relativePath),
+            base_path('public/' . $relativePath),
+            storage_path('app/public/' . $relativePath),
+        ]);
+
+        foreach ($candidates as $fullPath) {
+            if (File::isFile($fullPath)) {
+                $safeName = str_replace('"', '', $bpu->original_name ?: basename($fullPath));
+                return response()->file($fullPath, [
+                    'Content-Disposition' => 'inline; filename="' . $safeName . '"',
+                ]);
+            }
+        }
+
+        Alert::warning('File Tidak Ditemukan', "File untuk BPU {$bpu->nomor_bpu} tidak ditemukan di server.");
+        return redirect()->back();
+    }
+
+    /**
+     * Hapus 1 Bukti Potong (BPU) dari daftar Kode Billing.
+     */
+    public function destroyBuktiPotong($bpuId)
+    {
+        $bpu = SptMasaBuktiPotong::findOrFail($bpuId);
+        $nomor = $bpu->nomor_bpu;
+
+        if (!empty($bpu->file_path)) {
+            $fullPath = public_path(ltrim(str_replace('\\', '/', $bpu->file_path), '/'));
+            if (File::isFile($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        $bpu->delete();
+
+        Alert::success('Dihapus', "Bukti Potong (BPU) {$nomor} berhasil dihapus.");
+        return redirect()->back();
     }
 }

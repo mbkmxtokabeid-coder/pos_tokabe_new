@@ -1050,6 +1050,32 @@
 
                                     {{-- 4. JENIS & RINGKASAN SPT --}}
                                     <td>
+                                        @php
+                                            $bpuList = $item->buktiPotong ?? collect();
+                                            $bpuCount = $bpuList->count();
+                                            $isPph23Row = stripos((string) $item->jenis_pajak, '23') !== false || stripos((string) $item->jenis_pajak, 'Unifikasi') !== false;
+                                            $bpuPayload = [
+                                                'id'            => $item->id,
+                                                'nomor_spt'     => $item->nomor_spt,
+                                                'masa'          => $item->masa_pajak_label,
+                                                'jenis_pajak'   => $item->jenis_pajak,
+                                                'nomor_billing' => $item->nomor_billing ?: '-',
+                                                'nominal_pajak' => (int) ($item->nominal_pajak ?? 0),
+                                                'store_url'     => route('spt-masa.bpu.store', $item->id),
+                                                'items'         => $bpuList->map(function ($b) {
+                                                    return [
+                                                        'id'                   => $b->id,
+                                                        'nomor_bpu'            => $b->nomor_bpu,
+                                                        'nama_lawan_transaksi' => $b->nama_lawan_transaksi ?: '-',
+                                                        'dpp'                  => (int) ($b->dpp ?? 0),
+                                                        'nominal_pph'          => (int) ($b->nominal_pph ?? 0),
+                                                        'original_name'        => $b->original_name ?: basename((string) $b->file_path),
+                                                        'dokumen_url'          => route('spt-masa.bpu.dokumen', $b->id),
+                                                        'delete_url'           => route('spt-masa.bpu.destroy', $b->id),
+                                                    ];
+                                                })->values()->all(),
+                                            ];
+                                        @endphp
                                         <div class="fw-semibold text-white">{{ $item->jenis_pajak }}</div>
                                         @if($item->nomor_billing)
                                             <small class="text-muted fs-11 d-block">Billing: <span class="text-white num-tabular">{{ $item->nomor_billing }}</span></small>
@@ -1058,6 +1084,18 @@
                                             <span class="badge mt-1 py-0.5 px-1.5 fs-10" style="background: rgba(16, 185, 129, 0.12); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.25);">
                                                 NTPN: {{ $item->ntpn }}
                                             </span>
+                                        @endif
+                                        @if($isPph23Row || $bpuCount > 0)
+                                            <div class="mt-1">
+                                                <button type="button"
+                                                    class="badge border-0 py-1 px-2 fs-10 fw-semibold d-inline-flex align-items-center gap-1"
+                                                    style="cursor: pointer; background: {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.16)' : 'rgba(148, 163, 184, 0.14)' }}; color: {{ $bpuCount > 0 ? '#A5B4FC' : '#CBD5E1' }}; border: 1px solid {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.35)' : 'rgba(148, 163, 184, 0.3)' }} !important;"
+                                                    onclick='openModalBpu(@json($bpuPayload))'
+                                                    title="Kelola daftar Bukti Potong Unifikasi (BPU) untuk Kode Billing ini">
+                                                    <i class="ri-file-copy-2-line"></i>
+                                                    {{ $bpuCount > 0 ? ($bpuCount . ' Bukti Potong (BPU)') : '+ Upload BPU' }}
+                                                </button>
+                                            </div>
                                         @endif
                                         @if($item->keterangan)
                                             <small class="d-block text-muted fs-11 text-truncate" style="max-width: 220px;" title="{{ $item->keterangan }}">
@@ -1099,6 +1137,16 @@
                                                 <span class="text-white fw-semibold num-tabular">Rp {{ number_format($item->nominal_pajak, 0, ',', '.') }}</span>
                                                 @if($bpCodeMatch)
                                                     <small style="color: #A5B4FC;" class="ms-1">({{ $bpCodeMatch }})</small>
+                                                @endif
+                                                @if($isPph23Row || $bpuCount > 0)
+                                                    <button type="button"
+                                                        class="badge border-0 ms-1 py-1 px-2 fs-10 fw-semibold d-inline-flex align-items-center gap-1"
+                                                        style="cursor: pointer; background: {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.2)' : 'rgba(56, 189, 248, 0.14)' }}; color: {{ $bpuCount > 0 ? '#A5B4FC' : '#38BDF8' }}; border: 1px solid {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.4)' : 'rgba(56, 189, 248, 0.35)' }} !important;"
+                                                        onclick='openModalBpu(@json($bpuPayload))'
+                                                        title="Upload / lihat daftar Bukti Potong (BPU)">
+                                                        <i class="ri-file-copy-2-line"></i>
+                                                        {{ $bpuCount > 0 ? ($bpuCount . ' BPU') : '+ Upload BPU' }}
+                                                    </button>
                                                 @endif
                                             </div>
                                         @endif
@@ -1265,6 +1313,14 @@
                                                         <span>Dokumen SPT</span>
                                                     </a>
                                                 @endif
+
+                                                {{-- 2B. BUKTI POTONG UNIFIKASI (MULTI-BPU PER KODE BILLING) --}}
+                                                <button type="button" class="spt-dropdown-item w-100 text-start" onclick='closeAllSptActionMenus(); openModalBpu(@json($bpuPayload));'>
+                                                    <span class="spt-item-icon-box" style="background: rgba(99, 102, 241, 0.16); color: #A5B4FC;">
+                                                        <i class="ri-file-copy-2-line"></i>
+                                                    </span>
+                                                    <span>Bukti Potong / BPU ({{ $bpuCount }})</span>
+                                                </button>
 
                                                 {{-- 3. KUNCI / BUKA AKSES / REQUEST WA --}}
                                                 @if($isOwnerSpt)
@@ -2487,6 +2543,123 @@
                     </div>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+
+{{-- MODAL KELOLA MULTI-BUKTI POTONG UNIFIKASI (BPU) PER KODE BILLING --}}
+<div class="modal fade modal-spt-custom" id="modalKelolaBpu" tabindex="-1" aria-labelledby="modalKelolaBpuLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <div class="modal-content" style="background-color: #161B22; border: 1px solid #282E37; border-radius: 14px; color: #F1F5F9;">
+            <div class="modal-header py-3 px-4" style="background-color: #181E26; border-bottom: 1px solid #232A35;">
+                <div class="d-flex align-items-center gap-2.5">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style="background: rgba(99, 102, 241, 0.16); color: #A5B4FC; width: 38px; height: 38px; border: 1px solid rgba(99, 102, 241, 0.3);">
+                        <i class="ri-file-copy-2-line fs-18"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fs-16 fw-semibold text-white mb-0" id="modalKelolaBpuLabel">
+                            Bukti Potong Unifikasi (BPU)
+                        </h5>
+                        <small class="text-muted fs-12" id="bpu_modal_subtitle">1 Kode Billing dapat memiliki banyak Bukti Potong</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-4">
+                {{-- Info Ringkas Kode Billing --}}
+                <div class="row g-2 mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="p-2.5 rounded" style="background: #12161D; border: 1px solid #282E37;">
+                            <div class="fs-11 text-muted text-uppercase fw-semibold">Jenis & Masa</div>
+                            <div class="fs-13 fw-bold text-white" id="bpu_info_jenis">-</div>
+                            <div class="fs-11 text-muted" id="bpu_info_masa">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2.5 rounded" style="background: #12161D; border: 1px solid #282E37;">
+                            <div class="fs-11 text-muted text-uppercase fw-semibold">Kode Billing</div>
+                            <div class="fs-13 fw-bold text-info font-monospace" id="bpu_info_billing">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2.5 rounded" style="background: #12161D; border: 1px solid #282E37;">
+                            <div class="fs-11 text-muted text-uppercase fw-semibold">Nominal Kode Billing</div>
+                            <div class="fs-13 fw-bold text-white" id="bpu_info_nominal">Rp 0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-2.5 rounded" style="background: #12161D; border: 1px solid #282E37;">
+                            <div class="fs-11 text-muted text-uppercase fw-semibold">Total BPU Tersimpan</div>
+                            <div class="fs-13 fw-bold text-success" id="bpu_info_count">0 BPU</div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Form Upload Multi-BPU --}}
+                <form id="formUploadBpu" method="POST" enctype="multipart/form-data" class="mb-4 p-3 rounded" style="background: #12161D; border: 1px solid #282E37;">
+                    @csrf
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <div>
+                            <h6 class="text-white fw-semibold fs-13 mb-0"><i class="ri-upload-cloud-2-line text-primary me-1"></i>Tambah / Upload Banyak Bukti Potong (PDF)</h6>
+                            <small class="text-muted fs-11">Pilih beberapa file PDF BPU sekaligus (mis. <code>..._BPU_2609DHQWB.pdf</code>). Nomor BPU otomatis terbaca dari nama file.</small>
+                        </div>
+                        <label for="bpu_files_input" class="btn btn-sm btn-primary fw-semibold mb-0" style="cursor: pointer;">
+                            <i class="ri-folder-open-line me-1"></i>Pilih File BPU (Bisa Banyak)
+                        </label>
+                        <input type="file" id="bpu_files_input" name="files[]" class="d-none" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="previewSelectedBpuFiles(this)">
+                    </div>
+
+                    <div id="bpu_upload_preview_wrap" class="d-none mt-3">
+                        <div class="table-responsive rounded border" style="border-color: #282E37 !important;">
+                            <table class="table table-sm align-middle mb-0" style="color: #CBD5E1; font-size: 12.5px;">
+                                <thead style="background: #181E26; font-size: 11px; text-transform: uppercase;">
+                                    <tr>
+                                        <th style="width: 36px;" class="text-center">#</th>
+                                        <th style="width: 185px;">Nomor BPU <span class="text-danger">*</span></th>
+                                        <th>File PDF</th>
+                                        <th style="width: 210px;">Lawan Transaksi (Opsional)</th>
+                                        <th style="width: 140px;">Nominal PPh (Opsional)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bpu_upload_preview_body"></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="submit" class="btn btn-sm btn-success fw-semibold px-3">
+                                <i class="ri-save-3-line me-1"></i>Simpan Semua BPU
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                {{-- Tabel Daftar BPU Tersimpan --}}
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h6 class="text-white fw-semibold fs-13 mb-0"><i class="ri-list-check-2 text-info me-1"></i>Daftar Bukti Potong (BPU) Tersimpan</h6>
+                    <small class="text-muted fs-11" id="bpu_sum_compare"></small>
+                </div>
+                <div class="table-responsive rounded border" style="border-color: #282E37 !important;">
+                    <table class="table table-hover align-middle mb-0" style="color: #CBD5E1; font-size: 13px;">
+                        <thead style="background: #181E26; font-size: 11px; text-transform: uppercase;">
+                            <tr>
+                                <th class="text-center" style="width: 45px;">No</th>
+                                <th>Nomor BPU</th>
+                                <th>Lawan Transaksi</th>
+                                <th class="text-end">Nominal PPh</th>
+                                <th>Nama File</th>
+                                <th class="text-center" style="width: 165px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bpu_saved_tbody">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Belum ada Bukti Potong (BPU) yang diunggah.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2 px-4" style="background-color: #181E26; border-top: 1px solid #232A35;">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+            </div>
         </div>
     </div>
 </div>
@@ -4354,6 +4527,128 @@
             if (waWin) waWin.close();
             if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Error', text: 'Terjadi kesalahan koneksi saat mengirim request.' });
             else alert('Terjadi kesalahan koneksi saat mengirim request.');
+        }
+    };
+
+    function extractNomorBpuFromFilename(filename) {
+        const base = String(filename || '').replace(/\.[^/.]+$/, '').trim();
+        const mBpu = base.match(/(?:^|[_\-\s])BPU[_\-\s]+([A-Za-z0-9\-]{4,})$/i);
+        if (mBpu) return mBpu[1].toUpperCase();
+        const mLast = base.match(/_([A-Za-z0-9]{6,20})$/);
+        if (mLast) return mLast[1].toUpperCase();
+        return base.replace(/[^A-Za-z0-9\-_]/g, '').slice(0, 100).toUpperCase();
+    }
+
+    function escapeBpuHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    window.previewSelectedBpuFiles = function (input) {
+        const wrap = document.getElementById('bpu_upload_preview_wrap');
+        const tbody = document.getElementById('bpu_upload_preview_body');
+        if (!wrap || !tbody) return;
+
+        const files = Array.from(input.files || []);
+        if (files.length === 0) {
+            wrap.classList.add('d-none');
+            tbody.innerHTML = '';
+            return;
+        }
+
+        tbody.innerHTML = files.map(function (file, idx) {
+            const autoNomor = extractNomorBpuFromFilename(file.name);
+            return `
+                <tr>
+                    <td class="text-center text-muted">${idx + 1}</td>
+                    <td>
+                        <input type="text" name="nomor_bpu[${idx}]" class="form-control form-control-sm font-monospace fw-bold text-info"
+                               value="${escapeBpuHtml(autoNomor)}" required placeholder="Nomor BPU">
+                    </td>
+                    <td class="fs-12 text-truncate" style="max-width: 240px;" title="${escapeBpuHtml(file.name)}">
+                        <i class="ri-file-pdf-line text-danger me-1"></i>${escapeBpuHtml(file.name)}
+                    </td>
+                    <td>
+                        <input type="text" name="nama_lawan_transaksi[${idx}]" class="form-control form-control-sm" placeholder="Nama vendor / lawan">
+                    </td>
+                    <td>
+                        <input type="text" name="nominal_pph[${idx}]" class="form-control form-control-sm text-end" placeholder="0">
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        wrap.classList.remove('d-none');
+    };
+
+    window.openModalBpu = function (payload) {
+        if (!payload) return;
+        const form = document.getElementById('formUploadBpu');
+        if (form) form.action = payload.store_url;
+
+        const fileInput = document.getElementById('bpu_files_input');
+        if (fileInput) fileInput.value = '';
+        const previewWrap = document.getElementById('bpu_upload_preview_wrap');
+        if (previewWrap) previewWrap.classList.add('d-none');
+        const previewBody = document.getElementById('bpu_upload_preview_body');
+        if (previewBody) previewBody.innerHTML = '';
+
+        document.getElementById('bpu_info_jenis').textContent = payload.jenis_pajak || '-';
+        document.getElementById('bpu_info_masa').textContent = (payload.masa || '-') + ' • ' + (payload.nomor_spt || '');
+        document.getElementById('bpu_info_billing').textContent = payload.nomor_billing || '-';
+        document.getElementById('bpu_info_nominal').textContent = 'Rp ' + Number(payload.nominal_pajak || 0).toLocaleString('id-ID');
+
+        const items = Array.isArray(payload.items) ? payload.items : [];
+        document.getElementById('bpu_info_count').textContent = items.length + ' BPU';
+
+        const totalPphBpu = items.reduce((acc, it) => acc + Number(it.nominal_pph || 0), 0);
+        const compareEl = document.getElementById('bpu_sum_compare');
+        if (compareEl) {
+            compareEl.textContent = totalPphBpu > 0
+                ? ('Total PPh BPU tercatat: Rp ' + totalPphBpu.toLocaleString('id-ID'))
+                : '';
+        }
+
+        const tbody = document.getElementById('bpu_saved_tbody');
+        if (tbody) {
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada Bukti Potong (BPU) yang diunggah untuk Kode Billing ini.</td></tr>';
+            } else {
+                tbody.innerHTML = items.map(function (it, idx) {
+                    const pphText = Number(it.nominal_pph || 0) > 0 ? ('Rp ' + Number(it.nominal_pph).toLocaleString('id-ID')) : '-';
+                    return `
+                        <tr>
+                            <td class="text-center text-muted">${idx + 1}</td>
+                            <td><span class="badge font-monospace fs-12 px-2 py-1" style="background: rgba(99,102,241,0.16); color: #A5B4FC; border: 1px solid rgba(99,102,241,0.35);">${escapeBpuHtml(it.nomor_bpu)}</span></td>
+                            <td>${escapeBpuHtml(it.nama_lawan_transaksi || '-')}</td>
+                            <td class="text-end font-monospace">${pphText}</td>
+                            <td class="fs-12 text-muted text-truncate" style="max-width: 240px;" title="${escapeBpuHtml(it.original_name)}">${escapeBpuHtml(it.original_name)}</td>
+                            <td class="text-center">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="${it.dokumen_url}" target="_blank" class="btn btn-sm btn-outline-info py-1 px-2 fs-11">
+                                        <i class="ri-file-pdf-line me-1"></i>Lihat PDF
+                                    </a>
+                                    <form method="POST" action="${it.delete_url}" class="d-inline" onsubmit="return confirm('Hapus Bukti Potong ${escapeBpuHtml(it.nomor_bpu)}?')">
+                                        <input type="hidden" name="_token" value="${SPT_CSRF_TOKEN}">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2 fs-11" title="Hapus BPU">
+                                            <i class="ri-delete-bin-line"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        const modalEl = document.getElementById('modalKelolaBpu');
+        if (modalEl) {
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
     };
 </script>

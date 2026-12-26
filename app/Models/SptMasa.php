@@ -78,6 +78,11 @@ class SptMasa extends Model
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    public function buktiPotong()
+    {
+        return $this->hasMany(SptMasaBuktiPotong::class, 'spt_masa_id')->orderBy('nomor_bpu');
+    }
+
     public function getMasaPajakLabelAttribute(): string
     {
         $bulanNama = [
