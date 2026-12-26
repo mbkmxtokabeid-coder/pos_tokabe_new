@@ -599,15 +599,16 @@ class SptMasaController extends Controller
                 $status = 'Nihil';
                 $tglBayar = null;
             } else {
-                // Kurang Bayar
+                // Kurang Bayar — hormati status yang dipilih Admin
                 $status = $request->input('status', 'Belum Dibayar');
                 $tglBayar = $request->input('tgl_bayar') ?: null;
                 if ($status === 'Lunas' && !$tglBayar) {
                     $tglBayar = now()->toDateString();
-                } elseif ($tglBayar && $status !== 'Lunas') {
-                    $status = 'Lunas';
-                } elseif ($status !== 'Lunas' && Carbon::today()->gt(Carbon::parse($request->tgl_jatuh_tempo))) {
-                    $status = 'Terlambat';
+                } elseif ($status !== 'Lunas') {
+                    $tglBayar = null;
+                    if (Carbon::today()->gt(Carbon::parse($request->tgl_jatuh_tempo))) {
+                        $status = 'Terlambat';
+                    }
                 }
             }
         } else {
@@ -629,10 +630,11 @@ class SptMasaController extends Controller
 
                 if ($status === 'Lunas' && !$tglBayar) {
                     $tglBayar = now()->toDateString();
-                } elseif ($tglBayar && $status !== 'Lunas') {
-                    $status = 'Lunas';
-                } elseif ($status !== 'Lunas' && Carbon::today()->gt(Carbon::parse($request->tgl_jatuh_tempo))) {
-                    $status = 'Terlambat';
+                } elseif ($status !== 'Lunas') {
+                    $tglBayar = null;
+                    if (Carbon::today()->gt(Carbon::parse($request->tgl_jatuh_tempo))) {
+                        $status = 'Terlambat';
+                    }
                 }
             }
         }

@@ -1138,7 +1138,7 @@
                                                     <button type="button"
                                                         class="badge border-0 ms-1 py-1 px-2 fs-10 fw-semibold d-inline-flex align-items-center gap-1"
                                                         style="cursor: pointer; background: {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.2)' : 'rgba(56, 189, 248, 0.14)' }}; color: {{ $bpuCount > 0 ? '#A5B4FC' : '#38BDF8' }}; border: 1px solid {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.4)' : 'rgba(56, 189, 248, 0.35)' }} !important;"
-                                                        onclick='openModalBpu(@json($bpuPayload))'
+                                                        onclick="openModalBpu({{ Js::from($bpuPayload) }})"
                                                         title="Upload / lihat daftar Bukti Potong (BPU)">
                                                         <i class="ri-file-copy-2-line"></i>
                                                         {{ $bpuCount > 0 ? ($bpuCount . ' BPU') : '+ Upload BPU' }}
@@ -1311,7 +1311,7 @@
                                                 @endif
 
                                                 {{-- 2B. BUKTI POTONG UNIFIKASI (MULTI-BPU PER KODE BILLING) --}}
-                                                <button type="button" class="spt-dropdown-item w-100 text-start" onclick='closeAllSptActionMenus(); openModalBpu(@json($bpuPayload));'>
+                                                <button type="button" class="spt-dropdown-item w-100 text-start" onclick="closeAllSptActionMenus(); openModalBpu({{ Js::from($bpuPayload) }});">
                                                     <span class="spt-item-icon-box" style="background: rgba(99, 102, 241, 0.16); color: #A5B4FC;">
                                                         <i class="ri-file-copy-2-line"></i>
                                                     </span>
@@ -3226,16 +3226,13 @@
             const elTglBayar = document.getElementById(`${prefix}_tgl_bayar`);
             if (elTglBayar && data.tglBayar) elTglBayar.value = data.tglBayar;
 
-            if (data.ntpn || data.tglBayar || data.isBppuOrEbupot) {
-                if (elTglBayar && !elTglBayar.value && data.tglLapor) {
-                    elTglBayar.value = data.tglLapor;
+            // Jangan ubah status menjadi Lunas secara otomatis saat upload BPU/BPPU — biarkan admin yang menentukan status pembayaran
+            if (data.ntpn && !data.isBppuOrEbupot) {
+                if (elTglBayar && !elTglBayar.value && data.tglBayar) {
+                    elTglBayar.value = data.tglBayar;
                 }
-                if (prefix === 'add' && typeof setAddPaymentStatus === 'function') {
-                    setAddPaymentStatus('Lunas');
-                } else if (prefix === 'edit') {
-                    const elStatus = document.getElementById('edit_status');
-                    if (elStatus) elStatus.value = 'Lunas';
-                }
+            } else if (data.isBppuOrEbupot) {
+                if (elTglBayar) elTglBayar.value = '';
             }
 
             const elKet = document.getElementById(`${prefix}_keterangan`);
@@ -3636,6 +3633,8 @@
         });
         if (statusVal === 'Lunas' && tglBayar && !tglBayar.value) {
             tglBayar.value = '{{ date("Y-m-d") }}';
+        } else if (statusVal !== 'Lunas' && tglBayar) {
+            tglBayar.value = '';
         }
     }
 
@@ -3812,36 +3811,45 @@
     }
 
     // =========================================================================
-    // SPT TABLE ACTION HAMBURGER DROPDOWN CONTROLLER
+    // SPT TABLE ACTION HAMBURGER DROPDOWN CONTROLLER (PORTAL TO BODY — ANTI CLIPPING)
     // =========================================================================
-    function toggleSptActionMenu(btn, event) {
+    let activeSptPortalMenu = null;
+    let activeSptPortalParent = null;
+
+    window.toggleSptActionMenu = function(btn, event) {
         if (event) {
             event.stopPropagation();
             event.preventDefault();
         }
         const container = btn.closest('.spt-action-dropdown');
         if (!container) return;
-        const menu = container.querySelector('.spt-dropdown-menu');
-        if (!menu) return;
 
-        const isAlreadyOpen = menu.classList.contains('show');
+        // Jika menu sedang terbuka di portal untuk tombol ini, tutup saja
+        const isAlreadyOpen = btn.classList.contains('active') && activeSptPortalParent === container;
 
         // Close any currently open menus
         closeAllSptActionMenus();
 
+        const menu = container.querySelector('.spt-dropdown-menu');
+        if (!menu) return;
+
         if (!isAlreadyOpen) {
+            // Pindahkan sementara ke document.body agar tidak terpotong overflow/transform tabel
+            activeSptPortalMenu = menu;
+            activeSptPortalParent = container;
+            document.body.appendChild(menu);
+
             menu.classList.add('show');
             btn.classList.add('active');
             btn.setAttribute('aria-expanded', 'true');
 
-            // Floating viewport positioning (immune to table overflow / card clipping)
             const rect = btn.getBoundingClientRect();
             menu.style.position = 'fixed';
-            menu.style.right = (window.innerWidth - rect.right) + 'px';
+            menu.style.right = Math.max(10, window.innerWidth - rect.right) + 'px';
             menu.style.left = 'auto';
             menu.style.zIndex = '99999';
 
-            const menuHeight = menu.offsetHeight || 190;
+            const menuHeight = menu.offsetHeight || 220;
             const spaceBelow = window.innerHeight - rect.bottom;
 
             if (spaceBelow < menuHeight && rect.top > menuHeight) {
@@ -3852,9 +3860,14 @@
                 menu.style.bottom = 'auto';
             }
         }
-    }
+    };
 
-    function closeAllSptActionMenus() {
+    window.closeAllSptActionMenus = function() {
+        if (activeSptPortalMenu && activeSptPortalParent) {
+            activeSptPortalParent.appendChild(activeSptPortalMenu);
+            activeSptPortalMenu = null;
+            activeSptPortalParent = null;
+        }
         document.querySelectorAll('.spt-dropdown-menu.show').forEach(function(m) {
             m.classList.remove('show');
             m.style.position = '';
@@ -3868,7 +3881,7 @@
             b.classList.remove('active');
             b.setAttribute('aria-expanded', 'false');
         });
-    }
+    };
 
     document.addEventListener('click', function(e) {
         if (!e.target.closest('.spt-action-dropdown') && !e.target.closest('.spt-dropdown-menu')) {
@@ -3882,7 +3895,11 @@
         }
     });
 
-    window.addEventListener('scroll', closeAllSptActionMenus, true);
+    window.addEventListener('scroll', function(e) {
+        // Jangan tutup jika scroll berasal dari dalam menu dropdown sendiri
+        if (e.target && e.target.closest && e.target.closest('.spt-dropdown-menu')) return;
+        closeAllSptActionMenus();
+    }, true);
     window.addEventListener('resize', closeAllSptActionMenus);
 
     document.addEventListener('DOMContentLoaded', function() {
