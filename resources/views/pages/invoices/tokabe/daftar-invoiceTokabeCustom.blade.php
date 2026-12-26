@@ -1484,16 +1484,16 @@
                       <!-- Quick Status Filters -->
                       <div class="d-flex flex-wrap align-items-center gap-2">
                           <button type="button" class="filter-tab-pill active" onclick="filterCustomTableStatus('')">
-                              <i class="ri-apps-line"></i> Semua ({{ $penjualan->count() }})
+                              <i class="ri-apps-line"></i> Semua ({{ $statusTabCounts['all'] ?? 0 }})
                           </button>
                           <button type="button" class="filter-tab-pill" onclick="filterCustomTableStatus('Lunas')">
-                              <i class="ri-checkbox-circle-fill text-success"></i> Lunas ({{ $penjualan->where('status', 'Lunas')->count() }})
+                              <i class="ri-checkbox-circle-fill text-success"></i> Lunas ({{ $statusTabCounts['lunas'] ?? 0 }})
                           </button>
                           <button type="button" class="filter-tab-pill" onclick="filterCustomTableStatus('Belum Lunas')">
-                              <i class="ri-time-fill text-warning"></i> Belum Lunas ({{ $penjualan->where('status', 'Belum Lunas')->count() }})
+                              <i class="ri-time-fill text-warning"></i> Belum Lunas ({{ $statusTabCounts['belum_lunas'] ?? 0 }})
                           </button>
                           <button type="button" class="filter-tab-pill" onclick="filterCustomTableStatus('Batal')">
-                              <i class="ri-close-circle-fill text-danger"></i> Batal ({{ $penjualan->where('status', 'Batal')->count() }})
+                              <i class="ri-close-circle-fill text-danger"></i> Batal ({{ $statusTabCounts['batal'] ?? 0 }})
                           </button>
                       </div>
 
@@ -1514,7 +1514,7 @@
                   </div>
 
                   <div class="card-body p-0" style="overflow-x: auto; width: 100%; max-width: 100%;">
-                      @if($penjualan->isEmpty())
+                      @if(($totalPenjualanCount ?? 0) === 0)
                           <div class="text-center py-5 px-3">
                               <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(139, 92, 246, 0.12); color: #A78BFA; display: inline-flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 16px;">
                                   <i class="ri-file-edit-line"></i>
@@ -1803,8 +1803,7 @@
 
                                                   {{-- KIRIM WA CUSTOMER --}}
                                                   <li>
-                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="https://wa.me/{{ $no_hp_cust }}?text={{ urlencode($pesan_cust) }}" target="_blank">
-                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="https://web.whatsapp.com/send?phone={{ $no_hp_cust }}&text={{ urlencode($pesan_cust) }}" target="_blank">
+                                                      <a class="dropdown-item" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text-primary,#F1F5F9);" href="https://web.whatsapp.com/send?phone={{ $no_hp_cust }}&text={{ urlencode($pesan_cust) }}" target="_blank" rel="noopener noreferrer">
                                                           <i class="ri-whatsapp-line" style="font-size:16px;color:var(--success,#10B981);flex-shrink:0;"></i>Kirim Invoice (WA)
                                                       </a>
                                                   </li>
@@ -1846,13 +1845,11 @@
                                                   {{-- === ADMIN: Pengajuan Edit & Unlock via WA (+62 811-6029-999) jika status Terkunci === --}}
                                                   @if($isAdminTkb && $inv->approval !== 'Unlock')
                                                   <li>
-                                                      <a class="dropdown-item invoice-request invoice-request--edit" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--warning-text,#FCD34D);font-weight:500;" href="https://wa.me/{{ $waTargetTkb }}?text={{ $msgEditTkb }}" target="_blank" rel="noopener noreferrer">
                                                       <a class="dropdown-item invoice-request invoice-request--edit" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--warning-text,#FCD34D);font-weight:500;" href="https://web.whatsapp.com/send?phone={{ $waTargetTkb }}&text={{ $msgEditTkb }}" target="_blank" rel="noopener noreferrer">
                                                           <i class="ri-whatsapp-line" style="font-size:16px;color:var(--success,#10B981);flex-shrink:0;"></i>Request Edit (WA)
                                                       </a>
                                                   </li>
                                                   <li>
-                                                      <a class="dropdown-item invoice-request invoice-request--unlock" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--warning-text,#FCD34D);font-weight:500;" href="https://wa.me/{{ $waTargetTkb }}?text={{ $msgUnlockTkb }}" target="_blank" rel="noopener noreferrer">
                                                       <a class="dropdown-item invoice-request invoice-request--unlock" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--warning-text,#FCD34D);font-weight:500;" href="https://web.whatsapp.com/send?phone={{ $waTargetTkb }}&text={{ $msgUnlockTkb }}" target="_blank" rel="noopener noreferrer">
                                                           <i class="ri-whatsapp-line" style="font-size:16px;color:var(--success,#10B981);flex-shrink:0;"></i>Request Unlock (WA)
                                                       </a>
@@ -1862,7 +1859,6 @@
                                                   {{-- === ADMIN: Request Pelunasan via WA (+62 811-6029-999) === --}}
                                                   @if($isAdminTkb && $inv->status !== 'Lunas' && $inv->status !== 'Batal')
                                                   <li>
-                                                      <a class="dropdown-item invoice-request invoice-request--settlement" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--success,#10B981);font-weight:500;" href="https://wa.me/{{ $waTargetTkb }}?text={{ $msgLunasTkb }}" target="_blank" rel="noopener noreferrer">
                                                       <a class="dropdown-item invoice-request invoice-request--settlement" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--success,#10B981);font-weight:500;" href="https://web.whatsapp.com/send?phone={{ $waTargetTkb }}&text={{ $msgLunasTkb }}" target="_blank" rel="noopener noreferrer">
                                                           <i class="ri-whatsapp-line" style="font-size:16px;color:var(--success,#10B981);flex-shrink:0;"></i>Request Pelunasan (WA)
                                                       </a>
@@ -1872,7 +1868,6 @@
                                                   {{-- === ADMIN: Request Batal via WA (+62 811-6029-999) === --}}
                                                   @if($isAdminTkb && $inv->status !== 'Batal')
                                                   <li>
-                                                      <a class="dropdown-item invoice-request invoice-request--cancel" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--danger,#EF4444);font-weight:500;" href="https://wa.me/{{ $waTargetTkb }}?text={{ $msgBatalTkb }}" target="_blank" rel="noopener noreferrer">
                                                       <a class="dropdown-item invoice-request invoice-request--cancel" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--danger,#EF4444);font-weight:500;" href="https://web.whatsapp.com/send?phone={{ $waTargetTkb }}&text={{ $msgBatalTkb }}" target="_blank" rel="noopener noreferrer">
                                                           <i class="ri-whatsapp-line" style="font-size:16px;color:var(--success,#10B981);flex-shrink:0;"></i>Request Batal (WA)
                                                       </a>
@@ -1882,7 +1877,6 @@
                                                   {{-- === ADMIN: Request Hapus via WA (+62 811-6029-999) === --}}
                                                   @if($isAdminTkb)
                                                   <li>
-                                                      <a class="dropdown-item invoice-request invoice-request--delete" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--danger,#EF4444);font-weight:500;" href="https://wa.me/{{ $waTargetTkb }}?text={{ $msgHapusTkb }}" target="_blank" rel="noopener noreferrer">
                                                       <a class="dropdown-item invoice-request invoice-request--delete" style="display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--danger,#EF4444);font-weight:500;" href="https://web.whatsapp.com/send?phone={{ $waTargetTkb }}&text={{ $msgHapusTkb }}" target="_blank" rel="noopener noreferrer">
                                                           <i class="ri-whatsapp-line" style="font-size:16px;color:var(--success,#10B981);flex-shrink:0;"></i>Request Hapus (WA)
                                                       </a>
@@ -1944,6 +1938,8 @@
 
 <script>
     let customDataTable = null;
+    let activeCustomStatusFilter = '';
+    let activeCustomRekeningFilter = '';
     let currentCustomCardMode = 'date';
     let isCustomCardLoading = false;
     let allCustomExpanded = false;
@@ -1965,7 +1961,27 @@
                 ? Number(savedCustomListState.length)
                 : 25;
 
+            const initialCustomTargetPage = (!Number.isNaN(customQueryListPage) && customQueryListPage >= 1)
+                ? customQueryListPage - 1
+                : (Number.isInteger(savedCustomListState.page) && savedCustomListState.page >= 0 ? savedCustomListState.page : 0);
+            const initialCustomDisplayStart = (initialCustomPageLength > 0 && initialCustomTargetPage > 0)
+                ? initialCustomTargetPage * initialCustomPageLength
+                : 0;
+
             customDataTable = $('#scroll-horizontal-custom').DataTable({
+                processing: true,
+                serverSide: true,
+                deferRender: true,
+                searchDelay: 350,
+                ajax: {
+                    url: "{{ route('invoice.tokabe.custom.datatable') }}",
+                    type: 'GET',
+                    data: function (d) {
+                        d.status_filter = activeCustomStatusFilter;
+                        d.rekening_filter = activeCustomRekeningFilter;
+                    }
+                },
+                displayStart: initialCustomDisplayStart,
                 autoWidth: false,
                 scrollX: false,
                 ordering: true,
@@ -1975,15 +1991,18 @@
                     { orderable: false, targets: [0, 3, 6, 8, 14] },
                     { width: '240px', targets: 7, className: 'text-center' },
                     { width: '260px', targets: 8 },
-                    { width: '80px', targets: 14, className: 'text-center' }
+                    { width: '80px', targets: 14, className: 'text-center' },
+                    { className: 'text-center', targets: [0, 5, 11, 12] },
+                    { className: 'text-end', targets: [9, 10] }
                 ],
                 dom: "<'dataTables_controls_top'lf><'table-responsive mb-0't><'dataTables_controls_bottom'ip>",
                 pageLength: initialCustomPageLength,
                 lengthMenu: [
                     [10, 25, 50, 100, -1],
-                    [10, 25, 50, 100, "Semua"]
+                    [10, 25, 50, 100, "Semua (Maks 500)"]
                 ],
                 language: {
+                    processing: "Memuat data invoice custom...",
                     lengthMenu: "Tampilkan _MENU_ data",
                     search: "Cari:",
                     searchPlaceholder: "Nomor invoice, pelanggan...",
@@ -1997,6 +2016,9 @@
                         next: "Berikutnya",
                         previous: "Sebelumnya"
                     }
+                },
+                createdRow: function (row) {
+                    $(row).css('border-bottom', '1px solid var(--border-subtle,#1E293B)');
                 }
             });
 
@@ -2012,21 +2034,7 @@
                 } catch (e) {}
             }
 
-            const initialCustomTargetPage = (!Number.isNaN(customQueryListPage) && customQueryListPage >= 1)
-                ? customQueryListPage - 1
-                : (Number.isInteger(savedCustomListState.page) && savedCustomListState.page >= 0 ? savedCustomListState.page : 0);
-
-            if (initialCustomTargetPage > 0) {
-                const customPageInfoInit = customDataTable.page.info();
-                const maxCustomPage = Math.max(0, (customPageInfoInit ? customPageInfoInit.pages : 1) - 1);
-                const clampedCustomPage = Math.min(initialCustomTargetPage, maxCustomPage);
-                if (clampedCustomPage > 0) {
-                    customDataTable.page(clampedCustomPage).draw('page');
-                }
-            }
-            saveCustomInvoiceListState();
-
-            customDataTable.on('page.dt length.dt', function() {
+            customDataTable.on('page.dt length.dt draw.dt', function() {
                 saveCustomInvoiceListState();
             });
 
@@ -2090,28 +2098,23 @@
         row.find('.row-expand-indicator').toggleClass('expanded', !isExp);
     }
 
-    // Quick Status Filter Tabs
+    // Quick Status Filter Tabs (Server-Side)
     function filterCustomTableStatus(status) {
         $('.filter-tab-pill').removeClass('active');
-        $(event.currentTarget).addClass('active');
+        if (typeof event !== 'undefined' && event && event.currentTarget) {
+            $(event.currentTarget).addClass('active');
+        }
 
+        activeCustomStatusFilter = status || '';
         if (customDataTable) {
-            if (status) {
-                customDataTable.column(5).search('^' + status + '$', true, false).draw();
-            } else {
-                customDataTable.column(5).search('').draw();
-            }
+            customDataTable.ajax.reload();
         }
     }
 
     function filterCustomTableRekeningTujuan(rekening) {
+        activeCustomRekeningFilter = rekening || '';
         if (customDataTable) {
-            if (rekening) {
-                const escaped = $.fn.dataTable.util.escapeRegex(rekening);
-                customDataTable.column(12).search('^' + escaped + '$', true, false).draw();
-            } else {
-                customDataTable.column(12).search('').draw();
-            }
+            customDataTable.ajax.reload();
         }
     }
 

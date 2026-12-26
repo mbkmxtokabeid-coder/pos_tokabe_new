@@ -213,6 +213,10 @@ $(document).ready(function () {
         return false;
     }
 
+    if (window.__tkbSubmittingInvoice) return false;
+    window.__tkbSubmittingInvoice = true;
+    $('#simpan').prop('disabled', true);
+
     // Temporarily enable inputs so serialize captures values
     $('#input-ppn, #input-pph').prop('disabled', false);
     var formData = $(this).serialize();
@@ -243,9 +247,14 @@ $(document).ready(function () {
             // Redirect ke /list-invoice/tokabe (pertahankan nomor halaman list sebelumnya)
             window.location.href = "{{ route('list_invoice_tokabe', array_filter(['list_page' => request()->query('list_page')])) }}";
           });
+        } else {
+          window.__tkbSubmittingInvoice = false;
+          $('#simpan').prop('disabled', false);
         }
       },
       error: function (xhr, status, error) {
+        window.__tkbSubmittingInvoice = false;
+        $('#simpan').prop('disabled', false);
         $("#loading-spinner").hide();
         $('#loading-overlay').hide();
 

@@ -116,7 +116,7 @@ class InvoiceTelkomselController extends Controller
             'tlp' => 'nullable|string|max:50',
             'adm' => 'required|integer|exists:users,id',
             'tgl_jual' => 'required|date',
-            'tgl_selesai' => 'required|date',
+            'tgl_selesai' => 'required|date|after_or_equal:tgl_jual',
             'jns_pem' => 'required|in:PO,Transfer DP,Transfer Lunas,Cash Belum Lunas',
             'no_rek' => 'nullable|string|max:100',
             'ppn' => 'nullable|numeric|min:0|max:100',
@@ -138,6 +138,7 @@ class InvoiceTelkomselController extends Controller
             'adm.required' => 'Nama Admin wajib dipilih.',
             'tgl_jual.required' => 'Invoice Date wajib dipilih.',
             'tgl_selesai.required' => 'Delivery Date wajib dipilih.',
+            'tgl_selesai.after_or_equal' => 'Delivery Date tidak boleh lebih awal dari Invoice Date.',
             'deskripsi_item.required' => 'Minimal harus ada 1 baris item.',
             'deskripsi_item.*.required' => 'Deskripsi item wajib diisi.',
             'amount.*.required' => 'Amount IDR wajib diisi.',
@@ -199,6 +200,12 @@ class InvoiceTelkomselController extends Controller
             $jenisPembayaran = $request->jns_pem;
             $dp = (float) preg_replace('/[^0-9]/', '', (string) $request->input('dp', 0));
             $isLunas = in_array($jenisPembayaran, ['Transfer Lunas', 'Cash Lunas']);
+            if (!$isLunas && $dp > $netAmount) {
+                DB::rollBack();
+                Alert::error('DP Melebihi Tagihan', 'Nominal DP tidak boleh melebihi total tagihan (Rp ' . number_format($netAmount, 0, ',', '.') . ').');
+
+                return redirect()->back()->withInput();
+            }
             $status = $isLunas ? 'Lunas' : 'Belum Lunas';
             $sisaPembayaran = $isLunas ? 0 : max(0, $netAmount - $dp);
 
@@ -214,7 +221,7 @@ class InvoiceTelkomselController extends Controller
                 'no_telepon' => trim((string) ($request->tlp ?: '08362263838')),
                 'npwp' => trim($request->npwp),
                 'no_faktur_pajak' => trim((string) $request->input('no_faktur_pajak', '')) ?: null,
-                'faktur_pajak_status' => trim((string) $request->input('no_faktur_pajak', '')) !== '' ? 'Selesai' : 'Belum Diisi',
+                'faktur_pajak_status' => trim((string) $request->input('no_faktur_pajak', '')) !== '' ? 'Lengkap' : 'Belum Diisi',
                 'no_po' => trim($request->no_po),
                 'no_bast' => trim($request->no_bast),
                 'reference_buyer' => trim((string) $request->input('reference_buyer', '')),
@@ -238,7 +245,6 @@ class InvoiceTelkomselController extends Controller
                 'sisa_pembayaran' => $sisaPembayaran,
                 'status' => $status,
                 'approval' => 'Lock',
-                'faktur_pajak_status' => 'Belum Diisi',
                 'is_custom' => 0,
                 'is_telkomsel' => true,
             ]);
@@ -273,6 +279,12 @@ class InvoiceTelkomselController extends Controller
         $inv = PenjualanTokabe::with(['penjualanBarang', 'latestApprovalRequest'])
             ->where('is_telkomsel', true)
             ->findOrFail($id);
+
+        if ($inv->status === 'Batal') {
+            Alert::error('Tidak Dapat Diedit', 'Invoice Telkomsel yang sudah dibatalkan tidak dapat diedit kembali.');
+
+            return redirect()->route('list_invoice_tokabe');
+        }
 
         // Auto-lock jika sudah lewat 6 jam sejak di-unlock
         if ($inv->approval === 'Unlock' && $inv->approved_at && Carbon::parse($inv->approved_at)->lt(now()->subHours(6))) {
@@ -323,6 +335,12 @@ class InvoiceTelkomselController extends Controller
         $listPage = (int) $request->input('list_page', 0);
         $listPageParams = $listPage > 1 ? ['list_page' => $listPage] : [];
 
+        if ($penjualan->status === 'Batal') {
+            Alert::error('Tidak Dapat Diedit', 'Invoice Telkomsel yang sudah dibatalkan tidak dapat diedit kembali.');
+
+            return redirect()->route('list_invoice_tokabe', $listPageParams);
+        }
+
         if (Auth::check() && Auth::user()->role === 'Admin' && $penjualan->approval !== 'Unlock') {
             Alert::error('Akses Ditolak', 'Invoice Telkomsel berstatus Terkunci. Silakan ajukan permintaan Unlock/Edit melalui WhatsApp terlebih dahulu.');
 
@@ -343,7 +361,7 @@ class InvoiceTelkomselController extends Controller
             'tlp' => 'nullable|string|max:50',
             'adm' => 'required|integer|exists:users,id',
             'tgl_jual' => 'required|date',
-            'tgl_selesai' => 'required|date',
+            'tgl_selesai' => 'required|date|after_or_equal:tgl_jual',
             'jns_pem' => 'required|in:PO,Transfer DP,Transfer Lunas,Cash Belum Lunas',
             'no_rek' => 'nullable|string|max:100',
             'ppn' => 'nullable|numeric|min:0|max:100',
@@ -408,6 +426,12 @@ class InvoiceTelkomselController extends Controller
             $jenisPembayaran = $request->jns_pem;
             $dp = (float) preg_replace('/[^0-9]/', '', (string) $request->input('dp', 0));
             $isLunas = in_array($jenisPembayaran, ['Transfer Lunas', 'Cash Lunas']);
+            if (!$isLunas && $dp > $netAmount) {
+                DB::rollBack();
+                Alert::error('DP Melebihi Tagihan', 'Nominal DP tidak boleh melebihi total tagihan (Rp ' . number_format($netAmount, 0, ',', '.') . ').');
+
+                return redirect()->back()->withInput();
+            }
             $status = $isLunas ? 'Lunas' : 'Belum Lunas';
             $sisaPembayaran = $isLunas ? 0 : max(0, $netAmount - $dp);
 

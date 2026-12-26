@@ -110,8 +110,10 @@ Route::group(['middleware' => ['auth']], function () {
 
             // TOKABE
             Route::get('/list-invoice/tokabe', [PenjualanTokabeController::class, 'listInvoiceTokabe'])->name('list_invoice_tokabe');
+            Route::get('/list-invoice/tokabe/datatable', [PenjualanTokabeController::class, 'datatableTokabe'])->name('invoice.tokabe.datatable');
             Route::get('/list-invoice/tokabe/cards-data', [PenjualanTokabeController::class, 'getCardsData'])->name('invoice.tokabe.cards_data');
             Route::get('/list-invoice/custom', [PenjualanTokabeController::class, 'listInvoiceTokabeCustom'])->name('list_invoice_tokabe_custom');
+            Route::get('/list-invoice/custom/datatable', [PenjualanTokabeController::class, 'datatableTokabeCustom'])->name('invoice.tokabe.custom.datatable');
             Route::get('/list-invoice/custom/cards-data', [PenjualanTokabeController::class, 'getCustomCardsData'])->name('invoice.tokabe.custom.cards_data');
             Route::get('/addInvoiceTokabe', [PenjualanTokabeController::class, 'addInvoice'])->name('add.inv.tkb');
             Route::post('/addInvoiceTokabe', [PenjualanTokabeController::class, 'storeInvoiceTokabe'])->name('storeInvoice.Tokabe');
@@ -120,8 +122,9 @@ Route::group(['middleware' => ['auth']], function () {
             Route::delete('/deleteInvoiceTokabe/{id}', [PenjualanTokabeController::class, 'delete'])->middleware('role:Pemilik')->name('delete.invoiceTokabe');
             Route::get('editInvoiceTokabe/{id}/edit', [PenjualanTokabeController::class, 'editInvoice'])->name('edit.inv.tkb');
             Route::put('update-InvoiceTokabe/{id}', [PenjualanTokabeController::class, 'updateInvoice'])->name('update-invoiceTokabe');
-            Route::get('/ubah-status/{status}/{id}', [PenjualanTokabeController::class, 'ubahStatus'])->name('ubahStatus.tkb');
+            Route::post('/ubah-status/{status}/{id}', [PenjualanTokabeController::class, 'ubahStatus'])->middleware('role:Pemilik')->name('ubahStatus.tkb');
             Route::get('/cetakTKB/{id}', [PenjualanTokabeController::class, 'cetakInvoiceTKB'])->name('cetak.inv.tkb');
+            Route::get('/cetakTKB-bulk', [PenjualanTokabeController::class, 'cetakBulkInvoiceTKB'])->name('cetak.inv.tkb.bulk');
 
             // ROUTE KHUSUS INVOICE TELKOMSEL
             Route::get('/list-invoice/telkomsel', [InvoiceTelkomselController::class, 'index'])->name('list_invoice_telkomsel');

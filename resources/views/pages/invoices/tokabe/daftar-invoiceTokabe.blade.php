@@ -1877,16 +1877,16 @@
                       <!-- Quick Status Filters -->
                       <div class="d-flex flex-wrap align-items-center gap-2">
                           <button type="button" class="filter-tab-pill active" onclick="filterTableStatus(this, '')">
-                              <i class="ri-apps-line"></i> Semua ({{ $penjualan->count() }})
+                              <i class="ri-apps-line"></i> Semua ({{ $statusTabCounts['all'] ?? 0 }})
                           </button>
                           <button type="button" class="filter-tab-pill" onclick="filterTableStatus(this, 'Lunas')">
-                              <i class="ri-checkbox-circle-fill text-success"></i> Lunas ({{ $penjualan->where('status', 'Lunas')->count() }})
+                              <i class="ri-checkbox-circle-fill text-success"></i> Lunas ({{ $statusTabCounts['lunas'] ?? 0 }})
                           </button>
                           <button type="button" class="filter-tab-pill" onclick="filterTableStatus(this, 'Belum Lunas')">
-                              <i class="ri-time-fill text-warning"></i> Belum Lunas ({{ $penjualan->where('status', 'Belum Lunas')->count() }})
+                              <i class="ri-time-fill text-warning"></i> Belum Lunas ({{ $statusTabCounts['belum_lunas'] ?? 0 }})
                           </button>
                           <button type="button" class="filter-tab-pill" onclick="filterTableStatus(this, 'Batal')">
-                              <i class="ri-close-circle-fill text-danger"></i> Batal ({{ $penjualan->where('status', 'Batal')->count() }})
+                              <i class="ri-close-circle-fill text-danger"></i> Batal ({{ $statusTabCounts['batal'] ?? 0 }})
                           </button>
                       </div>
 
@@ -2522,11 +2522,13 @@
 <script>
 
     let invoiceTable = null;
+    let activeStatusFilter = '';
+    let activeRekeningFilter = '';
     const hasBulkCheckboxCol = true;
     const colOffset = 1;
     const invoiceBulkMetaMap = @json($invoiceBulkMeta ?? []);
 
-    // Quick Status Filter Tabs
+    // Quick Status Filter Tabs (Server-Side)
     function filterTableStatus(btnOrStatus, maybeStatus) {
         let btn, status;
         if (typeof btnOrStatus === 'string') {
@@ -2539,23 +2541,16 @@
         $('.filter-tab-pill').removeClass('active');
         if (btn) $(btn).addClass('active');
 
+        activeStatusFilter = status || '';
         if (invoiceTable) {
-            if (status) {
-                invoiceTable.column(5 + colOffset).search('^' + status + '$', true, false).draw();
-            } else {
-                invoiceTable.column(5 + colOffset).search('').draw();
-            }
+            invoiceTable.ajax.reload();
         }
     }
 
     function filterTableRekeningTujuan(rekening) {
+        activeRekeningFilter = rekening || '';
         if (invoiceTable) {
-            if (rekening) {
-                const escaped = $.fn.dataTable.util.escapeRegex(rekening);
-                invoiceTable.column(13 + colOffset).search('^' + escaped + '$', true, false).draw();
-            } else {
-                invoiceTable.column(13 + colOffset).search('').draw();
-            }
+            invoiceTable.ajax.reload();
         }
     }
 
@@ -2858,15 +2853,19 @@
             return;
         }
 
-        // 1. CETAK LANGSUNG (ASLI / COPY) — BUKA TAB SESUAI INVOICE TANPA REQUEST OWNER
+        // 1. CETAK LANGSUNG (ASLI / COPY) — BUKA 1 TAB GABUNGAN AGAR TIDAK DIBLOKIR POP-UP BLOCKER BROWSER
         if (actionType === 'cetak_asli' || actionType === 'cetak_copy') {
-            const key = actionType === 'cetak_copy' ? 'cetak_copy' : 'cetak_asli';
-            ids.forEach((id) => {
-                const meta = invoiceBulkMetaMap[String(id)];
+            const printType = actionType === 'cetak_copy' ? 'copy' : 'asli';
+            if (ids.length === 1) {
+                const key = printType === 'copy' ? 'cetak_copy' : 'cetak_asli';
+                const meta = invoiceBulkMetaMap[String(ids[0])];
                 if (meta && meta[key]) {
                     window.open(meta[key], '_blank', 'noopener,noreferrer');
+                    return;
                 }
-            });
+            }
+            const bulkUrl = "{{ route('cetak.inv.tkb.bulk') }}" + '?type=' + encodeURIComponent(printType) + '&ids=' + encodeURIComponent(ids.join(','));
+            window.open(bulkUrl, '_blank', 'noopener,noreferrer');
             return;
         }
 
@@ -3015,20 +3014,45 @@
             ? Number(savedListState.length)
             : 25;
 
+        const initialTargetPage = (!Number.isNaN(queryListPage) && queryListPage >= 1)
+            ? queryListPage - 1
+            : (Number.isInteger(savedListState.page) && savedListState.page >= 0 ? savedListState.page : 0);
+        const initialDisplayStart = (initialPageLength > 0 && initialTargetPage > 0)
+            ? initialTargetPage * initialPageLength
+            : 0;
+
         invoiceTable = $('#scroll-horizontal').DataTable({
+            processing: true,
+            serverSide: true,
+            deferRender: true,
+            searchDelay: 350,
+            ajax: {
+                url: "{{ route('invoice.tokabe.datatable') }}",
+                type: 'GET',
+                data: function (d) {
+                    d.status_filter = activeStatusFilter;
+                    d.rekening_filter = activeRekeningFilter;
+                }
+            },
+            displayStart: initialDisplayStart,
             autoWidth: false,
             scrollX: false,
             ordering: true,
             bSort: true,
             order: [[4 + colOffset, 'desc']],
-            columnDefs: baseColumnDefs,
+            columnDefs: [
+                ...baseColumnDefs,
+                { className: 'text-center', targets: [1, 6, 8, 9, 13, 14] },
+                { className: 'text-end', targets: [11, 12] }
+            ],
             dom: "<'dataTables_controls_top'lf><'table-responsive mb-0't><'dataTables_controls_bottom'ip>",
             pageLength: initialPageLength,
             lengthMenu: [
                 [10, 25, 50, 100, -1],
-                [10, 25, 50, 100, "Semua"]
+                [10, 25, 50, 100, "Semua (Maks 500)"]
             ],
             language: {
+                processing: "Memuat data invoice...",
                 lengthMenu: "Tampilkan _MENU_ data",
                 search: "Cari:",
                 searchPlaceholder: "Nomor invoice, pelanggan...",
@@ -3042,6 +3066,16 @@
                     next: "Berikutnya",
                     previous: "Sebelumnya"
                 }
+            },
+            createdRow: function (row) {
+                $(row).css('border-bottom', '1px solid var(--border-subtle,#1E293B)');
+                $('td:eq(0)', row).addClass('text-center bulk-check-cell');
+            }
+        });
+
+        invoiceTable.on('xhr.dt', function (e, settings, json) {
+            if (json && json.bulkMeta) {
+                Object.assign(invoiceBulkMetaMap, json.bulkMeta);
             }
         });
 
@@ -3057,22 +3091,15 @@
             } catch (e) {}
         }
 
-        const initialTargetPage = (!Number.isNaN(queryListPage) && queryListPage >= 1)
-            ? queryListPage - 1
-            : (Number.isInteger(savedListState.page) && savedListState.page >= 0 ? savedListState.page : 0);
-
-        if (initialTargetPage > 0) {
-            const pageInfoInit = invoiceTable.page.info();
-            const maxPage = Math.max(0, (pageInfoInit ? pageInfoInit.pages : 1) - 1);
-            const clampedPage = Math.min(initialTargetPage, maxPage);
-            if (clampedPage > 0) {
-                invoiceTable.page(clampedPage).draw('page');
-            }
-        }
-        saveInvoiceListState();
-
-        invoiceTable.on('page.dt length.dt', function() {
+        invoiceTable.on('page.dt length.dt draw.dt', function() {
             saveInvoiceListState();
+            // Pulihkan status centang checkbox bulk pada halaman aktif
+            $('#scroll-horizontal tbody .invoice-bulk-checkbox').each(function () {
+                this.checked = selectedInvoiceIds.has(String(this.value));
+            });
+            const allVisible = $('#scroll-horizontal tbody .invoice-bulk-checkbox');
+            const allChecked = allVisible.length > 0 && allVisible.filter(':checked').length === allVisible.length;
+            $('#check-all-invoices').prop('checked', allChecked);
         });
 
         // Bawa nomor halaman aktif saat membuka halaman Edit / Tambah Invoice

@@ -103,14 +103,28 @@ class PenjualanTokabeController extends Controller
         extract($cardStats);
 
         // =========================================================================
-        // 4. DATA INVOICE TOKABE (Eager load user & penjualanBarang cegah N+1)
+        // 4. DATA INVOICE TOKABE (Dimuat via Server-Side DataTables agar super ringan)
         // =========================================================================
-        $penjualan = PenjualanTokabe::with(['user:id,nama', 'penjualanBarang:id,penjualan_id,deskripsi_item'])
-            ->where(function($q) {
+        $penjualan = collect();
+        $tabStatsRow = DB::table('penjualan_tokabe')
+            ->whereNull('deleted_at')
+            ->where(function ($q) {
                 $q->where('is_custom', 0)->orWhereNull('is_custom');
             })
-            ->orderByDesc('tgl_penjualan')
-            ->get();
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN status = 'Lunas' THEN 1 ELSE 0 END) as lunas,
+                SUM(CASE WHEN status = 'Belum Lunas' THEN 1 ELSE 0 END) as belum_lunas,
+                SUM(CASE WHEN status = 'Batal' THEN 1 ELSE 0 END) as batal
+            ")
+            ->first();
+        $totalPenjualanCount = (int) ($tabStatsRow->total ?? 0);
+        $statusTabCounts = [
+            'all'         => $totalPenjualanCount,
+            'lunas'       => (int) ($tabStatsRow->lunas ?? 0),
+            'belum_lunas' => (int) ($tabStatsRow->belum_lunas ?? 0),
+            'batal'       => (int) ($tabStatsRow->batal ?? 0),
+        ];
 
         // Perhitungan PPN & PPh Tahun Ini (Query kolom relevan saja)
         $dataPajak = DB::table('penjualan_tokabe')
@@ -179,24 +193,7 @@ class PenjualanTokabeController extends Controller
             }
         }
         
-        $activeRekening = $rekenings->firstWhere('status', 'Aktif');
-        foreach ($penjualan as $inv) {
-            $inv->formatted_tgl_penjualan = Carbon::parse($inv->tgl_penjualan)->format('d M Y');
-            $inv->formatted_tgl_update = Carbon::parse($inv->updated_at)->addHour(7)->format('d M Y H:i');
-            $inv->formatted_total_pembayaran = number_format($inv->total_pembayaran, 0, ',', ',');
-            $inv->formatted_dp = number_format($inv->dp, 0, ',', ',');
-            if ($inv->dp == null) {
-                $inv->dp = 0;
-            }
-            $rekInfo = $this->resolveRekeningInfo($inv->no_rek, $rekenings, $activeRekening);
-            $inv->rekening_bank = $rekInfo['bank'];
-            $inv->rekening_nomor = $rekInfo['nomor'];
-            $inv->rekening_atas_nama = $rekInfo['atas_nama'];
-            $inv->rekening_label = $rekInfo['label'];
-            $inv->rekening_formatted = $rekInfo['formatted'];
-        }
-
-        $rekeningFilterOptions = $this->buildRekeningFilterOptions($penjualan, $rekenings);
+        $rekeningFilterOptions = $this->buildRekeningFilterOptionsFromDb(false, $rekenings);
 
         $availableYears = DB::table('penjualan_tokabe')
             ->whereNull('deleted_at')
@@ -219,12 +216,339 @@ class PenjualanTokabeController extends Controller
         }
 
         return view('pages.invoices.tokabe.daftar-invoiceTokabe', compact(
-            'invoices', 'perusahaan', 'penjualan', 'rekenings', 'rekeningFilterOptions', 'jlhInvoice', 'lunas', 'belumLunas', 'batal', 
+            'invoices', 'perusahaan', 'penjualan', 'totalPenjualanCount', 'statusTabCounts', 'rekenings', 'rekeningFilterOptions', 'jlhInvoice', 'lunas', 'belumLunas', 'batal', 
             'totalLunasThn', 'jumlahBatal', 'jumlahInvoice', 'jumlahBBPerTahun', 'jumlahBBPerBulan', 
             'jumlahPerBulan', 'jumlahPerTahun', 'belumLunasMonth', 'totalTerbayarBulan', 'countTerbayarBulan', 'terbayarBulanCount',
             'ppnTotal', 'ppnTotalCount', 'ppn01', 'ppn01Count', 'ppn02', 'ppn02Count',
             'ppn03', 'ppn03Count', 'ppn04', 'ppn04Count', 'pphTotal', 'pphTotalCount', 'availableYears'
         ));
+    }
+
+    public function datatableTokabe(Request $request)
+    {
+        return $this->buildInvoiceDatatableResponse($request, false);
+    }
+
+    public function datatableTokabeCustom(Request $request)
+    {
+        return $this->buildInvoiceDatatableResponse($request, true);
+    }
+
+    private function buildInvoiceDatatableResponse(Request $request, bool $isCustom)
+    {
+        $draw = (int) $request->input('draw', 1);
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 25);
+        $searchValue = trim((string) $request->input('search.value', ''));
+        $statusFilter = trim((string) $request->input('status_filter', ''));
+        $rekeningFilter = trim((string) $request->input('rekening_filter', ''));
+
+        $rekenings = Rekening::all()->keyBy('id');
+        $activeRekening = $rekenings->firstWhere('status', 'Aktif');
+
+        $baseQuery = PenjualanTokabe::query();
+        if ($isCustom) {
+            $baseQuery->where('is_custom', 1);
+        } else {
+            $baseQuery->where(function ($q) {
+                $q->where('is_custom', 0)->orWhereNull('is_custom');
+            });
+        }
+
+        $recordsTotal = (clone $baseQuery)->count();
+
+        $filteredQuery = clone $baseQuery;
+
+        if ($statusFilter !== '') {
+            $filteredQuery->where('status', $statusFilter);
+        }
+
+        if ($rekeningFilter !== '') {
+            $distinctNoreks = (clone $baseQuery)->select('no_rek')->distinct()->pluck('no_rek');
+            $matchedNoreks = [];
+            $matchNullOrEmpty = false;
+            foreach ($distinctNoreks as $nr) {
+                $info = $this->resolveRekeningInfo($nr, $rekenings, $activeRekening);
+                if ($info['label'] === $rekeningFilter) {
+                    if ($nr === null || $nr === '') {
+                        $matchNullOrEmpty = true;
+                    } else {
+                        $matchedNoreks[] = $nr;
+                    }
+                }
+            }
+
+            if (empty($matchedNoreks) && !$matchNullOrEmpty) {
+                $filteredQuery->whereRaw('1 = 0');
+            } else {
+                $filteredQuery->where(function ($q) use ($matchedNoreks, $matchNullOrEmpty) {
+                    if (!empty($matchedNoreks)) {
+                        $q->whereIn('no_rek', $matchedNoreks);
+                    }
+                    if ($matchNullOrEmpty) {
+                        $q->orWhereNull('no_rek')->orWhere('no_rek', '');
+                    }
+                });
+            }
+        }
+
+        if ($searchValue !== '') {
+            $filteredQuery->where(function ($q) use ($searchValue) {
+                $like = '%' . $searchValue . '%';
+                $q->where('nomor_invoice', 'LIKE', $like)
+                    ->orWhere('customer', 'LIKE', $like)
+                    ->orWhere('perusahaan', 'LIKE', $like)
+                    ->orWhere('no_telepon', 'LIKE', $like)
+                    ->orWhere('no_faktur_pajak', 'LIKE', $like)
+                    ->orWhere('jenis_pembayaran', 'LIKE', $like)
+                    ->orWhere('alasan_batal', 'LIKE', $like)
+                    ->orWhere('status', 'LIKE', $like)
+                    ->orWhereHas('user', function ($uq) use ($like) {
+                        $uq->where('nama', 'LIKE', $like);
+                    })
+                    ->orWhereHas('penjualanBarang', function ($bq) use ($like) {
+                        $bq->where('deskripsi_item', 'LIKE', $like);
+                    });
+            });
+        }
+
+        $recordsFiltered = (clone $filteredQuery)->count();
+
+        // Mapping kolom sort DataTables ke kolom database
+        $orderColIdx = (int) $request->input('order.0.column', $isCustom ? 4 : 5);
+        $orderDir = strtolower((string) $request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $columnMap = $isCustom
+            ? [
+                1 => 'nomor_invoice',
+                2 => 'customer',
+                4 => 'tgl_penjualan',
+                5 => 'status',
+                7 => 'approval',
+                9 => 'dp',
+                10 => 'total_pembayaran',
+                11 => 'jenis_pembayaran',
+                12 => 'no_rek',
+                13 => 'admin',
+            ]
+            : [
+                2 => 'nomor_invoice',
+                3 => 'customer',
+                5 => 'tgl_penjualan',
+                6 => 'status',
+                8 => 'approval',
+                9 => 'no_faktur_pajak',
+                11 => 'dp',
+                12 => 'total_pembayaran',
+                13 => 'jenis_pembayaran',
+                14 => 'no_rek',
+                15 => 'admin',
+            ];
+
+        $orderColumn = $columnMap[$orderColIdx] ?? 'tgl_penjualan';
+        $filteredQuery->orderBy($orderColumn, $orderDir)->orderByDesc('id');
+
+        if ($length > 0) {
+            $filteredQuery->skip($start)->take(min($length, 500));
+        } else {
+            // Batasi "Semua" maksimal 500 baris per respon agar server & browser tetap responsif
+            $filteredQuery->skip($start)->take(500);
+        }
+
+        $rows = $filteredQuery
+            ->with(['user:id,nama', 'penjualanBarang:id,penjualan_id,deskripsi_item'])
+            ->get();
+
+        $data = [];
+        $bulkMeta = [];
+        foreach ($rows as $idx => $inv) {
+            if (!$isCustom) {
+                $isTelkMeta = !empty($inv->is_telkomsel);
+                $bulkMeta[(string) $inv->id] = [
+                    'nomor'      => $inv->nomor_invoice,
+                    'cetak_asli' => $isTelkMeta
+                        ? route('cetak.inv.telkomsel', ['id' => $inv->id, 'type' => 'asli'])
+                        : route('cetak.inv.tkb', ['id' => $inv->id, 'type' => 'asli']),
+                    'cetak_copy' => $isTelkMeta
+                        ? route('cetak.inv.telkomsel', ['id' => $inv->id, 'type' => 'copy'])
+                        : route('cetak.inv.tkb', ['id' => $inv->id, 'type' => 'copy']),
+                    'pdf_asli'   => $isTelkMeta
+                        ? route('download.inv.telkomsel.pdf', ['id' => $inv->id, 'paper' => 'a4', 'orientation' => 'portrait', 'type' => 'asli'])
+                        : route('download.inv.tkb.pdf', ['id' => $inv->id, 'paper' => 'a4', 'orientation' => 'portrait', 'type' => 'asli']),
+                    'pdf_copy'   => $isTelkMeta
+                        ? route('download.inv.telkomsel.pdf', ['id' => $inv->id, 'paper' => 'a4', 'orientation' => 'portrait', 'type' => 'copy'])
+                        : route('download.inv.tkb.pdf', ['id' => $inv->id, 'paper' => 'a4', 'orientation' => 'portrait', 'type' => 'copy']),
+                    'approval'   => route('tokabe.approval.page', $inv->id),
+                ];
+            }
+            $rowNo = $start + $idx + 1;
+            $rekInfo = $this->resolveRekeningInfo($inv->no_rek, $rekenings, $activeRekening);
+            $tglFmt = Carbon::parse($inv->tgl_penjualan)->format('d M Y');
+            $updHtml = ($inv->updated_at != $inv->created_at)
+                ? '<br><span style="font-size:11px;color:var(--text-tertiary,#94A3B8);">Diperbarui: ' . e(Carbon::parse($inv->updated_at)->addHour(7)->format('d M Y H:i')) . '</span>'
+                : '';
+
+            $statusBadge = match ($inv->status) {
+                'Lunas'       => '<span class="badge badge--success badge-status--lunas">Lunas</span>',
+                'Belum Lunas' => '<span class="badge badge--warning badge-status--belum-lunas">Belum Lunas</span>',
+                'Batal'       => '<span class="badge badge--danger badge-status--batal">Batal</span>',
+                'Hapus'       => '<span class="badge badge--neutral badge-status--hapus">Hapus</span>',
+                default       => '<span class="badge badge--neutral">' . e($inv->status) . '</span>',
+            };
+
+            $alasanBatalHtml = ($inv->status === 'Batal' && !empty($inv->alasan_batal))
+                ? '<span class="badge badge--subtle text-danger" title="' . e($inv->alasan_batal) . '" style="max-width: 180px; display: inline-flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; font-weight: 500; font-size: 12px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 4px 8px;"><i class="ri-error-warning-line me-1" style="font-size: 13px;"></i><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' . e($inv->alasan_batal) . '</span></span>'
+                : '<span class="text-muted">-</span>';
+
+            $invoiceItems = $inv->penjualanBarang ?? collect();
+            $deskripsiCount = $invoiceItems->count();
+            $descHtml = '<div class="table-cell-collapsible"><ul class="list-unstyled mb-0">';
+            foreach ($invoiceItems->take(2) as $pb) {
+                $descHtml .= '<li title="' . e($pb->deskripsi_item) . '">- ' . e($pb->deskripsi_item) . '</li>';
+            }
+            $descHtml .= '</ul>';
+            if ($deskripsiCount > 2) {
+                $descHtml .= '<div class="description-extra-container"><ul class="list-unstyled mb-0">';
+                foreach ($invoiceItems->slice(2) as $pb) {
+                    $descHtml .= '<li title="' . e($pb->deskripsi_item) . '">- ' . e($pb->deskripsi_item) . '</li>';
+                }
+                $descHtml .= '</ul></div>';
+            }
+            $descHtml .= '</div>';
+            if ($deskripsiCount > 2) {
+                $more = $deskripsiCount - 2;
+                $descHtml .= $isCustom
+                    ? '<button type="button" class="btn btn-link p-0 text-info fw-medium" style="font-size: 11px; text-decoration: none;" onclick="toggleCustomRowExtra(this)">+' . $more . ' item lagi</button>'
+                    : '<button type="button" class="badge-more-items" aria-label="Tampilkan ' . $more . ' item deskripsi lainnya"><i class="ri-add-line" aria-hidden="true"></i>' . $more . ' item lagi</button>';
+            }
+
+            $payBadge = match ($inv->jenis_pembayaran) {
+                'Cash Lunas', 'Cash' => '<span class="badge badge-payment--cash-lunas">' . e($inv->jenis_pembayaran) . '</span>',
+                'Transfer Lunas'     => '<span class="badge badge-payment--transfer-lunas">' . e($inv->jenis_pembayaran) . '</span>',
+                'Cash Belum Lunas'   => '<span class="badge badge-payment--cash-belum-lunas">' . e($inv->jenis_pembayaran) . '</span>',
+                'Transfer DP'        => '<span class="badge badge-payment--transfer-dp">' . e($inv->jenis_pembayaran) . '</span>',
+                'PO'                 => '<span class="badge badge-payment--po">' . e($inv->jenis_pembayaran) . '</span>',
+                default              => '<span class="badge badge--neutral">' . e($inv->jenis_pembayaran) . '</span>',
+            };
+
+            $rekHtml = '<div class="d-inline-flex flex-column align-items-center" style="line-height: 1.25;" title="' . e($rekInfo['formatted']) . '"><span class="badge" style="background: rgba(59, 130, 246, 0.14); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.35); padding: 3px 10px; border-radius: 6px; font-weight: 600;"><i class="ri-bank-line"></i> ' . e($rekInfo['bank']) . '</span><small style="color: #94A3B8; font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums;">' . e($rekInfo['nomor']) . '</small></div>';
+
+            $adminHtml = '<span style="color:#CBD5E1;">' . e($inv->user ? $inv->user->nama : '-') . '</span>';
+            $actionHtml = view('pages.invoices.tokabe.partials.action-dropdown', [
+                'inv'       => $inv,
+                'rekenings' => $rekenings,
+                'isCustom'  => $isCustom,
+            ])->render();
+
+            if ($isCustom) {
+                $approvalHtml = !empty($inv->no_faktur_pajak)
+                    ? '<span class="badge badge--success badge--icon" title="Nomor Faktur: ' . e($inv->no_faktur_pajak) . '"><i class="ri-checkbox-circle-fill"></i> Faktur Pajak Lengkap (Selesai)</span><small class="d-block text-muted mt-1" style="font-size: 11px; font-family: monospace;">' . e($inv->no_faktur_pajak) . '</small>'
+                    : ($inv->approval === 'Unlock'
+                        ? '<span class="badge badge--info badge--icon" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);"><i class="ri-lock-unlock-line"></i> Akses Terbuka (Siap Diisi)</span>'
+                        : '<span class="badge badge--warning badge--icon"><i class="ri-alert-line"></i> Faktur Pajak Belum Diisi</span><small class="d-block text-warning mt-1" style="font-size: 11px; font-weight: 500; opacity: 0.9;"><i class="ri-lock-line me-1"></i>(Status: Terkunci)</small>');
+
+                $custHtml = '<div class="fw-semibold text-white" style="font-size: 13.5px;">' . e($inv->customer) . '</div>';
+                if (!empty($inv->perusahaan)) {
+                    $custHtml .= '<div style="font-size: 11.5px; color: #94A3B8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><i class="ri-building-line me-1"></i>' . e($inv->perusahaan) . '</div>';
+                }
+
+                $data[] = [
+                    '<span class="text-muted fw-semibold">' . $rowNo . '</span>',
+                    '<div class="d-flex align-items-center"><button type="button" class="row-expand-indicator" aria-label="Tampilkan rincian invoice" aria-expanded="false"><i class="ri-arrow-right-s-line"></i></button><span class="custom-invoice-tag"><i class="ri-hashtag"></i>' . e($inv->nomor_invoice) . '</span></div>',
+                    $custHtml,
+                    $inv->no_telepon ? '<span style="font-family: monospace; font-size: 13px; color: #CBD5E1; white-space: nowrap;">' . e($inv->no_telepon) . '</span>' : '<span class="text-muted">-</span>',
+                    '<span class="text-white">' . e($tglFmt) . '</span>' . $updHtml,
+                    $statusBadge,
+                    $alasanBatalHtml,
+                    $approvalHtml,
+                    $descHtml,
+                    '<span style="font-family: monospace; font-size: 13px; color: #CBD5E1;">Rp ' . number_format((float) ($inv->dp ?? 0), 0, ',', ',') . '</span>',
+                    '<span style="font-family: monospace; font-size: 13.5px; font-weight: 700; color: #34D399;">Rp ' . number_format((float) ($inv->total_pembayaran ?? 0), 0, ',', ',') . '</span>',
+                    $payBadge,
+                    $rekHtml,
+                    $adminHtml,
+                    $actionHtml,
+                ];
+            } else {
+                $approvalBadge = $inv->approval === 'Unlock'
+                    ? '<span class="badge badge--icon" style="background: rgba(16, 185, 129, 0.14); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3);"><i class="ri-lock-unlock-line"></i> Unlock</span>'
+                    : '<span class="badge badge--icon" style="background: rgba(148, 163, 184, 0.12); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.25);"><i class="ri-lock-line"></i> Lock</span>';
+
+                $fakturHtml = !empty($inv->no_faktur_pajak)
+                    ? '<span class="badge badge--success badge--icon" title="Nomor Faktur: ' . e($inv->no_faktur_pajak) . '"><i class="ri-checkbox-circle-fill"></i> Lengkap</span><small class="d-block text-muted mt-1" style="font-size: 11px; font-family: monospace;">' . e($inv->no_faktur_pajak) . '</small>'
+                    : '<span class="badge badge--warning badge--icon"><i class="ri-alert-line"></i> Belum Diisi</span>';
+
+                $data[] = [
+                    '<input type="checkbox" class="form-check-input invoice-bulk-checkbox" value="' . e($inv->id) . '" data-nomor="' . e($inv->nomor_invoice) . '" data-customer="' . e($inv->customer) . '" aria-label="Pilih invoice ' . e($inv->nomor_invoice) . '">',
+                    '<span class="text-muted fw-semibold">' . $rowNo . '</span>',
+                    '<div class="d-flex align-items-center"><button type="button" class="row-expand-indicator" aria-label="Tampilkan rincian invoice" aria-expanded="false"><i class="ri-arrow-right-s-line"></i></button><p class="fw-medium mb-0 ms-1">' . e($inv->nomor_invoice) . '</p></div>',
+                    '<span class="text-white fw-medium">' . e($inv->customer) . '</span>',
+                    '<span style="font-family: monospace; font-size: 13px; color: #CBD5E1;">' . e($inv->no_telepon ?: '-') . '</span>',
+                    '<span class="text-white">' . e($tglFmt) . '</span>' . $updHtml,
+                    $statusBadge,
+                    $alasanBatalHtml,
+                    $approvalBadge,
+                    $fakturHtml,
+                    $descHtml,
+                    '<span style="font-variant-numeric:tabular-nums; color:#CBD5E1;">Rp ' . number_format((float) ($inv->dp ?? 0), 0, ',', ',') . '</span>',
+                    '<span style="font-weight:600; font-variant-numeric:tabular-nums; color:#FFFFFF;">Rp ' . number_format((float) ($inv->total_pembayaran ?? 0), 0, ',', ',') . '</span>',
+                    $payBadge,
+                    $rekHtml,
+                    $adminHtml,
+                    $actionHtml,
+                ];
+            }
+        }
+
+        return response()->json([
+            'draw'            => $draw,
+            'recordsTotal'    => $recordsTotal,
+            'recordsFiltered' => $recordsFiltered,
+            'data'            => $data,
+            'bulkMeta'        => $bulkMeta,
+        ]);
+    }
+
+    private function buildRekeningFilterOptionsFromDb(bool $isCustom, $rekenings): array
+    {
+        $activeRekening = $rekenings->firstWhere('status', 'Aktif');
+        $query = DB::table('penjualan_tokabe')->whereNull('deleted_at');
+        if ($isCustom) {
+            $query->where('is_custom', 1);
+        } else {
+            $query->where(function ($q) {
+                $q->where('is_custom', 0)->orWhereNull('is_custom');
+            });
+        }
+
+        $grouped = $query->selectRaw('no_rek, COUNT(*) as cnt')->groupBy('no_rek')->get();
+        $counts = [];
+        foreach ($grouped as $g) {
+            $info = $this->resolveRekeningInfo($g->no_rek, $rekenings, $activeRekening);
+            $label = $info['label'] ?? '';
+            if ($label !== '') {
+                $counts[$label] = ($counts[$label] ?? 0) + (int) $g->cnt;
+            }
+        }
+
+        foreach ($rekenings as $rek) {
+            $label = "{$rek->nama_bank} - {$rek->nomor_rekening}";
+            if (!array_key_exists($label, $counts)) {
+                $counts[$label] = 0;
+            }
+        }
+
+        arsort($counts);
+
+        $options = [];
+        foreach ($counts as $label => $count) {
+            $options[] = [
+                'label' => $label,
+                'count' => $count,
+            ];
+        }
+
+        return $options;
     }
 
     public function getCardsData(Request $request)
@@ -585,29 +909,26 @@ class PenjualanTokabeController extends Controller
             }
         }
 
-        $penjualan = PenjualanTokabe::with(['user:id,nama', 'penjualanBarang:id,penjualan_id,deskripsi_item'])
+        $penjualan = collect();
+        $tabStatsRow = DB::table('penjualan_tokabe')
+            ->whereNull('deleted_at')
             ->where('is_custom', 1)
-            ->orderByDesc('tgl_penjualan')
-            ->get();
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN status = 'Lunas' THEN 1 ELSE 0 END) as lunas,
+                SUM(CASE WHEN status = 'Belum Lunas' THEN 1 ELSE 0 END) as belum_lunas,
+                SUM(CASE WHEN status = 'Batal' THEN 1 ELSE 0 END) as batal
+            ")
+            ->first();
+        $totalPenjualanCount = (int) ($tabStatsRow->total ?? 0);
+        $statusTabCounts = [
+            'all'         => $totalPenjualanCount,
+            'lunas'       => (int) ($tabStatsRow->lunas ?? 0),
+            'belum_lunas' => (int) ($tabStatsRow->belum_lunas ?? 0),
+            'batal'       => (int) ($tabStatsRow->batal ?? 0),
+        ];
 
-        $activeRekening = $rekenings->firstWhere('status', 'Aktif');
-        foreach ($penjualan as $inv) {
-            $inv->formatted_tgl_penjualan = Carbon::parse($inv->tgl_penjualan)->format('d M Y');
-            $inv->formatted_tgl_update = Carbon::parse($inv->updated_at)->addHour(7)->format('d M Y H:i');
-            $inv->formatted_total_pembayaran = number_format($inv->total_pembayaran, 0, ',', ',');
-            $inv->formatted_dp = number_format($inv->dp ?? 0, 0, ',', ',');
-            if ($inv->dp == null) {
-                $inv->dp = 0;
-            }
-            $rekInfo = $this->resolveRekeningInfo($inv->no_rek, $rekenings, $activeRekening);
-            $inv->rekening_bank = $rekInfo['bank'];
-            $inv->rekening_nomor = $rekInfo['nomor'];
-            $inv->rekening_atas_nama = $rekInfo['atas_nama'];
-            $inv->rekening_label = $rekInfo['label'];
-            $inv->rekening_formatted = $rekInfo['formatted'];
-        }
-
-        $rekeningFilterOptions = $this->buildRekeningFilterOptions($penjualan, $rekenings);
+        $rekeningFilterOptions = $this->buildRekeningFilterOptionsFromDb(true, $rekenings);
 
         $availableYears = DB::table('penjualan_tokabe')
             ->where('is_custom', 1)
@@ -628,7 +949,7 @@ class PenjualanTokabeController extends Controller
         }
 
         return view('pages.invoices.tokabe.daftar-invoiceTokabeCustom', compact(
-            'invoices', 'perusahaan', 'penjualan', 'rekenings', 'rekeningFilterOptions',
+            'invoices', 'perusahaan', 'penjualan', 'totalPenjualanCount', 'statusTabCounts', 'rekenings', 'rekeningFilterOptions',
             'jlhInvoice', 'lunas', 'belumLunas', 'batal', 
             'totalLunasThn', 'jumlahBatal', 'jumlahInvoice', 'jumlahBBPerTahun', 'jumlahBBPerBulan', 
             'totalTerbayarBulan', 'terbayarBulanCount',
@@ -962,7 +1283,7 @@ class PenjualanTokabeController extends Controller
         return view('pages.invoices.tokabe.addInvoiceCustom', compact('invoice', 'admin', 'order', 'no_invoice', 'hariIni', 'formatJam', 'kontak', 'jenisBarang', 'rekenings', 'defaultRekeningId', 'kategoriInvoices'));
     }
 
-    public function generateNoInvoice($tanggal = null)
+    public function generateNoInvoice($tanggal = null, bool $forUpdate = false)
     {
         $tanggal = $tanggal ? Carbon::parse($tanggal) : Carbon::now(new DateTimeZone('Asia/Jakarta'));
         $year = $tanggal->format('Y'); // Tahun
@@ -974,13 +1295,18 @@ class PenjualanTokabeController extends Controller
         // Ambil invoice Tokabe reguler terakhir di bulan dan tahun yang sama
         // Hanya mencari nomor dengan format standar: {angka 1-4 digit}/TKB/{romawiBulan}/{year}
         // dan mengabaikan invoice custom agar urutan nomor standar tidak terganggu
-        $lastInvoice = PenjualanTokabe::withTrashed()
+        $query = PenjualanTokabe::withTrashed()
             ->where(function ($q) {
                 $q->where('is_custom', 0)->orWhereNull('is_custom');
             })
             ->where('nomor_invoice', 'REGEXP', "^[0-9]{1,4}/TKB/{$romawiBulan}/{$year}$")
-            ->orderByRaw("CAST(SUBSTRING_INDEX(nomor_invoice, '/', 1) AS UNSIGNED) DESC")
-            ->value('nomor_invoice');
+            ->orderByRaw("CAST(SUBSTRING_INDEX(nomor_invoice, '/', 1) AS UNSIGNED) DESC");
+
+        if ($forUpdate) {
+            $query->lockForUpdate();
+        }
+
+        $lastInvoice = $query->value('nomor_invoice');
 
         $last_number = $lastInvoice ? ((int) explode('/', $lastInvoice)[0]) : 0;
 
@@ -991,6 +1317,47 @@ class PenjualanTokabeController extends Controller
         } while (PenjualanTokabe::withTrashed()->where('nomor_invoice', $candidateNumber)->exists());
 
         return $candidateNumber;
+    }
+
+    private function parseCurrencyInt($value): int
+    {
+        $clean = preg_replace('/[^0-9]/', '', (string) ($value ?? ''));
+        return $clean !== '' ? (int) $clean : 0;
+    }
+
+    private function parsePercentFloat($value): float
+    {
+        $raw = str_replace(',', '.', trim((string) ($value ?? '')));
+        $clean = preg_replace('/[^0-9.]/', '', $raw);
+        if ($clean === '' || !is_numeric($clean)) {
+            return 0.0;
+        }
+        return round((float) $clean, 2);
+    }
+
+    private function calculateSubmittedSubtotal(Request $request): int
+    {
+        $subtotal = 0;
+        $hasLine = false;
+        $keys = array_unique(array_merge(
+            array_keys((array) $request->input('item_id', [])),
+            array_keys((array) $request->input('barang_id', []))
+        ));
+
+        foreach ($keys as $key) {
+            $itemVal = $request->input("item_id.$key") ?? $request->input("barang_id.$key");
+            if (empty($itemVal)) {
+                continue;
+            }
+            $qty = (float) ($request->input("qty.$key") ?? 0);
+            $harga = $this->parseCurrencyInt($request->input("hrg.$key", 0));
+            if ($qty > 0 && $harga > 0) {
+                $subtotal += (int) round($qty * $harga);
+                $hasLine = true;
+            }
+        }
+
+        return $hasLine ? $subtotal : $this->parseCurrencyInt($request->tot_harga ?? '0');
     }
 
     private function convertToRoman($number)
@@ -1119,6 +1486,23 @@ class PenjualanTokabeController extends Controller
 
         $request->validate($rules, $messages);
 
+        // Validasi tanggal logis: target penyelesaian tidak boleh sebelum tanggal penjualan
+        try {
+            $tglJualOnly = Carbon::parse(trim(explode(' ', (string) $request->tgl_jual)[0]))->startOfDay();
+            $tglSelesaiOnly = Carbon::parse(trim(explode(' ', (string) $request->tgl_selesai)[0]))->startOfDay();
+            if ($tglSelesaiOnly->lt($tglJualOnly)) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Tanggal target penyelesaian tidak boleh lebih awal dari tanggal penjualan.'
+                ], 422);
+            }
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Format tanggal penjualan atau tanggal penyelesaian tidak valid.'
+            ], 422);
+        }
+
         if ($request->has('hrg') && is_array($request->hrg)) {
             foreach ($request->hrg as $idx => $hrgVal) {
                 $cleanHrg = intval(preg_replace('/[^0-9]/', '', (string)$hrgVal));
@@ -1217,39 +1601,41 @@ class PenjualanTokabeController extends Controller
     }
     $tanggalPenjualan = $tgl . ' ' . $jam;
     $item = count($request->input('item_id', $request->input('barang_id', [])));
-    $sisa = ($request->jns_pem == 'Cash Lunas' || $request->jns_pem == 'Transfer Lunas') ? 0 : $request->sisa_pem;
-    
-    // PEMBERSIHAN ANGKA MENGGUNAKAN PREG_REPLACE (Lebih kuat dari str_replace)
-    $tot_harga = intval(preg_replace('/[^0-9]/', '', $request->tot_harga ?? '0'));
-    $tot_pem = intval(preg_replace('/[^0-9]/', '', $request->tot_pem ?? '0'));
-    $sisa_pem = intval(preg_replace('/[^0-9]/', '', $sisa ?? '0'));
-    $dp = intval(preg_replace('/[^0-9]/', '', $request->dp ?? '0'));
+
+    // Hitung ulang subtotal dari baris item di server (mencegah selisih / manipulasi client)
+    $tot_harga = $this->calculateSubmittedSubtotal($request);
+    $dp = $this->parseCurrencyInt($request->dp ?? '0');
 
     $norek = $request->norek ?: 'TKB';
 
-    $existingPenjualan = PenjualanTokabe::where('nomor_invoice', $nmr_inv)
-        ->where('customer', $request->pelanggan)
-        ->first();
-
-    // Logika Pengambilan PPN & PPH (dan potongan lama jika ada)
+    // Logika Pengambilan PPN & PPH (mendukung tarif desimal seperti 1.1%, 2.5%, 11.5%)
     $ppnVal = null;
     $kodePpn = null;
     $pphVal = null;
 
     if ($request->has('ppn') || $request->has('pph')) {
-        $rawPpn = intval(preg_replace('/[^0-9]/', '', $request->input('ppn') ?? '0'));
+        $rawPpn = $this->parsePercentFloat($request->input('ppn') ?? '0');
+        if ($rawPpn > 100) {
+            return response()->json(['status' => 'error', 'message' => 'Persentase PPN tidak boleh lebih dari 100%.'], 422);
+        }
         if ($rawPpn > 0) {
             $ppnVal = $rawPpn;
             $kodePpn = $request->input('kode_ppn') ?? '01';
         }
-        $rawPph = intval(preg_replace('/[^0-9]/', '', $request->input('pph') ?? '0'));
+        $rawPph = $this->parsePercentFloat($request->input('pph') ?? '0');
+        if ($rawPph > 100) {
+            return response()->json(['status' => 'error', 'message' => 'Persentase PPh tidak boleh lebih dari 100%.'], 422);
+        }
         if ($rawPph > 0) {
             $pphVal = $rawPph;
         }
     } else {
         $jenisPotongan = $request->select_potongan ?? $request->input('select-potongan');
         $rawPotongan = $request->ptg ?? ($request->biaya_lain ?? $request->input('ptg'));
-        $nilai_potongan = intval(preg_replace('/[^0-9]/', '', $rawPotongan ?? '0'));
+        $nilai_potongan = $this->parsePercentFloat($rawPotongan ?? '0');
+        if ($nilai_potongan > 100) {
+            return response()->json(['status' => 'error', 'message' => 'Persentase pajak tidak boleh lebih dari 100%.'], 422);
+        }
         if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
             $ppnVal = $nilai_potongan;
             $kodePpn = $request->input('kode_ppn') ?? '01';
@@ -1263,7 +1649,7 @@ class PenjualanTokabeController extends Controller
         $layanan = 'Reguler';
     }
     $biayaExpress = $layanan === 'Express'
-        ? intval(preg_replace('/[^0-9]/', '', (string) ($request->has('biaya_express') ? $request->input('biaya_express') : '60000')))
+        ? max(0, $this->parseCurrencyInt($request->has('biaya_express') ? $request->input('biaya_express') : '60000'))
         : 0;
 
     $pengantaran = $request->input('pengantaran', 'Ambil di Tempat');
@@ -1271,18 +1657,21 @@ class PenjualanTokabeController extends Controller
         $pengantaran = 'Ambil di Tempat';
     }
     $ongkir = $pengantaran === 'Dikirim'
-        ? intval(preg_replace('/[^0-9]/', '', (string) ($request->input('ongkir') ?? '0')))
+        ? max(0, $this->parseCurrencyInt($request->input('ongkir') ?? '0'))
         : 0;
     $alamatPengiriman = $pengantaran === 'Dikirim'
         ? (trim((string) $request->input('alamat_pengiriman')) ?: null)
         : null;
 
-    $nominalPpn = $ppnVal ? round($tot_harga * ($ppnVal / 100)) : 0;
-    $nominalPph = $pphVal ? round($tot_harga * ($pphVal / 100)) : 0;
-    $expectedPem = max(0, $tot_harga + $nominalPpn - $nominalPph + $biayaExpress + $ongkir);
+    $nominalPpn = $ppnVal ? (int) round($tot_harga * ($ppnVal / 100)) : 0;
+    $nominalPph = $pphVal ? (int) round($tot_harga * ($pphVal / 100)) : 0;
+    $tot_pem = max(0, $tot_harga + $nominalPpn - $nominalPph + $biayaExpress + $ongkir);
 
-    if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
-        $tot_pem = $expectedPem;
+    if ($status !== 'Lunas' && $dp > $tot_pem) {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Nominal DP (Rp ' . number_format($dp, 0, ',', '.') . ') tidak boleh melebihi total tagihan (Rp ' . number_format($tot_pem, 0, ',', '.') . ').'
+        ], 422);
     }
 
     if ($status == 'Lunas') {
@@ -1290,6 +1679,21 @@ class PenjualanTokabeController extends Controller
     } else {
         $sisa_pem = max(0, $tot_pem - $dp);
     }
+
+    // Bungkus pembuatan invoice + generate nomor + potong stok dalam transaksi DB agar atomik
+    DB::transaction(function () use (
+        $request, $invoice, $kategoriInvoiceObj, $nmr_inv, $tanggalPenjualan, $layanan,
+        $biayaExpress, $pengantaran, $ongkir, $alamatPengiriman, $item, $dp, $norek,
+        $tot_harga, $status, $ppnVal, $kodePpn, $pphVal, $tot_pem, $sisa_pem
+    ) {
+        if (!$request->filled('nomor_invoice_custom') && !($kategoriInvoiceObj && $kategoriInvoiceObj->use_custom_format)) {
+            $nmr_inv = $this->generateNoInvoice($request->tgl_jual, true);
+        }
+
+        $existingPenjualan = PenjualanTokabe::where('nomor_invoice', $nmr_inv)
+            ->where('customer', $request->pelanggan)
+            ->lockForUpdate()
+            ->first();
 
     if ($existingPenjualan) {
         // Update Data
@@ -1474,8 +1878,9 @@ class PenjualanTokabeController extends Controller
         }
         $this->saveCatalogInvoiceItems($request, $penjualan);
     }
+    });
 
-    $this->clearTokabeCaches();
+    $this->clearTokabeCaches($tanggalPenjualan);
     return response()->json(['status' => 'success', 'message' => 'Data Sudah Berhasil Disimpan']);
 }
 
@@ -1587,6 +1992,12 @@ class PenjualanTokabeController extends Controller
             Alert::error('Error', 'Data invoice tidak ditemukan.');
             return redirect()->route('list_invoice_tokabe');
         }
+        if ($inv->status === 'Batal') {
+            Alert::error('Tidak Dapat Diedit', 'Invoice yang sudah dibatalkan tidak dapat diedit kembali.');
+            return $inv->is_custom == 1
+                ? redirect()->route('list_invoice_tokabe_custom')
+                : redirect()->route('list_invoice_tokabe');
+        }
         $invoice = Invoice::find($inv->invoice) ?? Invoice::first();
         $admin_now = User::find($inv->admin) ?? Auth::user();
         $admin = User::whereIn('role', ['Admin', 'Pemilik'])
@@ -1666,6 +2077,14 @@ class PenjualanTokabeController extends Controller
         $listPage = (int) $request->input('list_page', 0);
         $listPageParams = $listPage > 1 ? ['list_page' => $listPage] : [];
 
+        if ($penjualan->status === 'Batal') {
+            Alert::error('Tidak Dapat Diedit', 'Invoice yang sudah dibatalkan tidak dapat diedit kembali.');
+            if ($penjualan->is_custom == 1) {
+                return redirect()->route('list_invoice_tokabe_custom', $listPageParams);
+            }
+            return redirect()->route('list_invoice_tokabe', $listPageParams);
+        }
+
         if (Auth::check() && Auth::user()->role === 'Admin' && $penjualan->approval !== 'Unlock') {
             Alert::error('Akses Ditolak', 'Invoice berstatus Terkunci. Silakan ajukan permintaan Unlock/Edit melalui WhatsApp terlebih dahulu.');
             if ($penjualan->is_custom == 1) {
@@ -1720,7 +2139,17 @@ class PenjualanTokabeController extends Controller
             }
         }
         
-        $nmr_inv = $request->kode . $request->kodeUnik;
+        $nmr_inv = trim((string) ($request->kode . $request->kodeUnik));
+        if ($nmr_inv !== '' && $nmr_inv !== $penjualan->nomor_invoice) {
+            $isDuplicateInv = PenjualanTokabe::withTrashed()
+                ->where('nomor_invoice', $nmr_inv)
+                ->where('id', '!=', $penjualan->id)
+                ->exists();
+            if ($isDuplicateInv) {
+                Alert::error('Nomor Invoice Ganda', "Nomor invoice '{$nmr_inv}' sudah digunakan oleh invoice lain.");
+                return redirect()->back()->withInput();
+            }
+        }
 
         $status = ($request->jns_pem == 'Cash Lunas' || $request->jns_pem == 'Transfer Lunas') ? 'Lunas' : 'Belum Lunas';
         $tgl = !empty($request->tgl_jual) ? trim(explode(' ', $request->tgl_jual)[0]) : substr($penjualan->tgl_penjualan, 0, 10);
@@ -1729,18 +2158,26 @@ class PenjualanTokabeController extends Controller
             $jam .= ':00';
         }
         $tanggalPenjualan = $tgl . ' ' . $jam;
+
+        if (!empty($request->tgl_selesai)) {
+            try {
+                $tglJualCheck = Carbon::parse($tgl)->startOfDay();
+                $tglSelesaiCheck = Carbon::parse(trim(explode(' ', (string) $request->tgl_selesai)[0]))->startOfDay();
+                if ($tglSelesaiCheck->lt($tglJualCheck)) {
+                    Alert::error('Tanggal Tidak Valid', 'Tanggal target penyelesaian tidak boleh lebih awal dari tanggal penjualan.');
+                    return redirect()->back()->withInput();
+                }
+            } catch (\Throwable $e) {
+                Alert::error('Tanggal Tidak Valid', 'Format tanggal tidak valid.');
+                return redirect()->back()->withInput();
+            }
+        }
+
         $item = count($selectedItems);
 
-        $tot_harga = intval(preg_replace('/[^0-9]/', '', $request->tot_harga ?? '0'));
-        $tot_pem = intval(preg_replace('/[^0-9]/', '', $request->tot_pem ?? '0'));
-        $dp = intval(preg_replace('/[^0-9]/', '', $request->dp ?? '0'));
-        
-        $sisa_pemb = $request->sisa_pem;
-
-        if ($request->jns_pem == 'Cash Lunas' || $request->jns_pem == 'Transfer Lunas') {
-            $sisa_pemb = 0;
-        }
-        $sisa_pem = intval(preg_replace('/[^0-9]/', '', (string)$sisa_pemb));
+        // Hitung ulang subtotal dari baris item di server agar konsisten & bebas manipulasi
+        $tot_harga = $this->calculateSubmittedSubtotal($request);
+        $dp = $this->parseCurrencyInt($request->dp ?? '0');
 
         if(!$request->norek){
             $norek = 'TKB';
@@ -1748,52 +2185,37 @@ class PenjualanTokabeController extends Controller
             $norek = $request->norek;
         }
 
-        // 2. KEMBALIKAN (RESTORE) STOK BARANG SEBELUMNYA (HANYA JIKA BELUM BATAL)
-        $pjBarang = PenjualanJasaTokabe::where('penjualan_id', $id)->get();
-
-        if ($penjualan->status !== 'Batal') {
-            foreach ($pjBarang as $barang) {
-                $barangObj = Barang::find($barang->barang_id);
-                if ($barangObj) {
-                    $barangObj->stok += $barang->qty;
-                    $barangObj->save();
-                }
-                if (!empty($barang->material_id) && !empty($barang->material_qty)) {
-                    $mIds = json_decode($barang->material_id, true) ?: [];
-                    $mQtys = json_decode($barang->material_qty, true) ?: [];
-                    foreach ($mIds as $mIdx => $mId) {
-                        $matObj = Material::find($mId);
-                        $qtyToRestore = $mQtys[$mIdx] ?? 0;
-                        if ($matObj && $qtyToRestore > 0) {
-                            $matObj->increment('stok', $qtyToRestore);
-                        }
-                    }
-                }
-            }
-        }
-        
-        // HAPUS ITEM LAMA (Sekarang aman karena sudah divalidasi di atas)
-        $penjualan->penjualanBarang()->delete();
-
-        // Logika Pengambilan PPN & PPH (dan potongan lama jika ada)
+        // Logika Pengambilan PPN & PPH (mendukung tarif desimal seperti 1.1%, 2.5%, 11.5%)
         $ppnVal = null;
         $kodePpn = null;
         $pphVal = null;
 
         if ($request->has('ppn') || $request->has('pph')) {
-            $rawPpn = intval(preg_replace('/[^0-9]/', '', $request->input('ppn') ?? '0'));
+            $rawPpn = $this->parsePercentFloat($request->input('ppn') ?? '0');
+            if ($rawPpn > 100) {
+                Alert::error('Pajak Tidak Valid', 'Persentase PPN tidak boleh lebih dari 100%.');
+                return redirect()->back()->withInput();
+            }
             if ($rawPpn > 0) {
                 $ppnVal = $rawPpn;
                 $kodePpn = $request->input('kode_ppn') ?? '01';
             }
-            $rawPph = intval(preg_replace('/[^0-9]/', '', $request->input('pph') ?? '0'));
+            $rawPph = $this->parsePercentFloat($request->input('pph') ?? '0');
+            if ($rawPph > 100) {
+                Alert::error('Pajak Tidak Valid', 'Persentase PPh tidak boleh lebih dari 100%.');
+                return redirect()->back()->withInput();
+            }
             if ($rawPph > 0) {
                 $pphVal = $rawPph;
             }
         } else {
             $jenisPotongan = $request->select_potongan ?? $request->input('select-potongan');
             $rawPotongan = $request->biaya_lain ?? ($request->ptg ?? $request->input('biaya_lain'));
-            $nilai_potongan = intval(preg_replace('/[^0-9]/', '', $rawPotongan ?? '0'));
+            $nilai_potongan = $this->parsePercentFloat($rawPotongan ?? '0');
+            if ($nilai_potongan > 100) {
+                Alert::error('Pajak Tidak Valid', 'Persentase pajak tidak boleh lebih dari 100%.');
+                return redirect()->back()->withInput();
+            }
             if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
                 $ppnVal = $nilai_potongan;
                 $kodePpn = $request->input('kode_ppn') ?? '01';
@@ -1807,7 +2229,7 @@ class PenjualanTokabeController extends Controller
             $layanan = 'Reguler';
         }
         $biayaExpress = $layanan === 'Express'
-            ? intval(preg_replace('/[^0-9]/', '', (string) ($request->has('biaya_express') ? $request->input('biaya_express') : ($penjualan->biaya_express ?? '60000'))))
+            ? max(0, $this->parseCurrencyInt($request->has('biaya_express') ? $request->input('biaya_express') : ($penjualan->biaya_express ?? '60000')))
             : 0;
 
         $pengantaran = $request->input('pengantaran', $penjualan->pengantaran ?: 'Ambil di Tempat');
@@ -1815,18 +2237,19 @@ class PenjualanTokabeController extends Controller
             $pengantaran = 'Ambil di Tempat';
         }
         $ongkir = $pengantaran === 'Dikirim'
-            ? intval(preg_replace('/[^0-9]/', '', (string) ($request->input('ongkir') ?? '0')))
+            ? max(0, $this->parseCurrencyInt($request->input('ongkir') ?? '0'))
             : 0;
         $alamatPengiriman = $pengantaran === 'Dikirim'
             ? (trim((string) $request->input('alamat_pengiriman')) ?: null)
             : null;
 
-        $nominalPpn = $ppnVal ? round($tot_harga * ($ppnVal / 100)) : 0;
-        $nominalPph = $pphVal ? round($tot_harga * ($pphVal / 100)) : 0;
-        $expectedPem = max(0, $tot_harga + $nominalPpn - $nominalPph + $biayaExpress + $ongkir);
+        $nominalPpn = $ppnVal ? (int) round($tot_harga * ($ppnVal / 100)) : 0;
+        $nominalPph = $pphVal ? (int) round($tot_harga * ($pphVal / 100)) : 0;
+        $tot_pem = max(0, $tot_harga + $nominalPpn - $nominalPph + $biayaExpress + $ongkir);
 
-        if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
-            $tot_pem = $expectedPem;
+        if ($status !== 'Lunas' && $dp > $tot_pem) {
+            Alert::error('DP Melebihi Tagihan', 'Nominal DP (Rp ' . number_format($dp, 0, ',', '.') . ') tidak boleh melebihi total tagihan (Rp ' . number_format($tot_pem, 0, ',', '.') . ').');
+            return redirect()->back()->withInput();
         }
 
         if ($status == 'Lunas') {
@@ -1835,123 +2258,165 @@ class PenjualanTokabeController extends Controller
             $sisa_pem = max(0, $tot_pem - $dp);
         }
 
-        // 3. SIMPAN PENJUALAN
-        $penjualan->invoice = $request->input('inv', $penjualan->invoice ?? 5);
-        $penjualan->nomor_invoice = !empty(trim($nmr_inv)) ? $nmr_inv : $penjualan->nomor_invoice;
-        $penjualan->tgl_penjualan = (!empty($request->tgl_jual) || !empty($request->jam)) ? $tanggalPenjualan : $penjualan->tgl_penjualan;
-        $penjualan->customer = $request->input('pelanggan', $penjualan->customer);
-        $penjualan->perusahaan = $request->input('perusahaan', $penjualan->perusahaan);
-        $penjualan->no_telepon = $request->input('tlp', $penjualan->no_telepon);
-        $penjualan->admin = $request->input('adm', $penjualan->admin);
-        $penjualan->order_by = $request->input('order', $penjualan->order_by);
-        $penjualan->nama_sales = $request->input('sales', $penjualan->nama_sales);
-        $penjualan->tgl_selesai = $request->input('tgl_selesai', $penjualan->tgl_selesai);
-        $penjualan->layanan = $layanan;
-        $penjualan->biaya_express = $biayaExpress;
-        $penjualan->pengantaran = $pengantaran;
-        $penjualan->ongkir = $ongkir;
-        $penjualan->alamat_pengiriman = $alamatPengiriman;
-        $penjualan->jumlah_item = $item > 0 ? $item : $penjualan->jumlah_item;
-        $penjualan->dp = $dp;
-        $penjualan->jenis_pembayaran = $request->input('jns_pem', $penjualan->jenis_pembayaran);
-        $penjualan->no_rek = $norek;
-        $penjualan->total_harga = $tot_harga > 0 ? $tot_harga : $penjualan->total_harga;
-        $penjualan->status = !empty($request->jns_pem) ? $status : $penjualan->status;
-        
-        $penjualan->ppn = $ppnVal;
-        $penjualan->kode_ppn = $kodePpn;
-        $penjualan->pph = $pphVal;
-        $penjualan->diskon = null;
-        $penjualan->potongan = null;
-        
-        $penjualan->total_pembayaran = $tot_pem > 0 ? $tot_pem : $penjualan->total_pembayaran;
-        $penjualan->sisa_pembayaran = $sisa_pem;
-        $penjualan->npwp = $request->filled('npwp') ? trim($request->input('npwp')) : $penjualan->npwp;
-        if ($request->has('kategori_invoice_id')) {
-            $penjualan->kategori_invoice_id = $request->input('kategori_invoice_id') ?: null;
-        }
-        $penjualan->is_padi_umkm = 0;
+        $oldTglPenjualan = $penjualan->tgl_penjualan;
 
-        $fakturInput = trim((string)$request->input('no_faktur_pajak'));
-        if ($fakturInput !== '') {
-            $penjualan->no_faktur_pajak = $fakturInput;
-            $penjualan->faktur_pajak_status = 'Lengkap';
-        } else {
-            $penjualan->no_faktur_pajak = null;
-            $penjualan->faktur_pajak_status = 'Belum Diisi';
-        }
-        $penjualan->approval = 'Lock'; // Otomatis terkunci kembali secara permanen
-        $penjualan->approved_at = null;
-        $penjualan->save();
-        
-        // 4. TAMBAHKAN ITEM BARU & POTONG STOK
-        if (!empty($request->barang_id)) {
-            foreach ($request->barang_id as $key => $value) {
-                $hrg = $request->hrg[$key] ?? 0;
-                
-                $barang = Barang::find($value);
-                if ($barang && $barang->is_material_required == 1) {
-                    $matIds = [];
-                    $matQtys = [];
-                    $matPanjangs = [];
-                    $matLebars = [];
-                } else {
-                    $matIds = $request->material_id[$key] ?? [];
-                    $matQtys = $request->material_qty[$key] ?? [];
-                    $matPanjangs = $request->material_panjang[$key] ?? [];
-                    $matLebars = $request->material_lebar[$key] ?? [];
-                }
-                
-                $itemData = new PenjualanJasaTokabe();
-                $itemData->barang_id = $value;
-                $itemData->penjualan_id = $penjualan->id;
-                $itemData->deskripsi_item = $request->deskripsi_item[$key] ?? null;
-                $itemData->qty = $request->qty[$key];
-                $itemData->satuan = $request->satuan[$key];
-                $itemData->harga = intval(str_replace(',', '', $hrg));
-                $itemData->jumlah_harga = intval(str_replace(',', '', $request->jlh_hrg[$key] ?? '0'));
-                $itemData->material_id = !empty($matIds) ? json_encode(array_values($matIds)) : null;
-                $itemData->material_qty = !empty($matQtys) ? json_encode(array_values($matQtys)) : null;
-                $itemData->material_panjang = !empty($matPanjangs) ? json_encode(array_values($matPanjangs)) : null;
-                $itemData->material_lebar = !empty($matLebars) ? json_encode(array_values($matLebars)) : null;
-                
-                $itemData->save();
+        // 2-4. JALANKAN RESTORE STOK, UPDATE HEADER, DAN INSERT ITEM BARU SECARA ATOMIK
+        DB::transaction(function () use (
+            $request, $id, $nmr_inv, $tanggalPenjualan, $layanan, $biayaExpress,
+            $pengantaran, $ongkir, $alamatPengiriman, $item, $dp, $norek,
+            $tot_harga, $status, $ppnVal, $kodePpn, $pphVal, $tot_pem, $sisa_pem
+        ) {
+            $penjualan = PenjualanTokabe::lockForUpdate()->findOrFail($id);
 
-                // Potong Stok Barang Biasa
-                $barang = Barang::find($itemData->barang_id);
-                if ($barang) {
-                    $barang->stok -= $itemData->qty;
-                    $barang->save();
-                }
-                
-                if (!empty($matIds)) {
-                    foreach (array_values($matIds) as $mIndex => $mId) {
-                        $material = Material::find($mId);
-                        $mQty = array_values($matQtys)[$mIndex] ?? 0;
-                        if ($material && $mQty > 0) {
-                            $material->decrement('stok', $mQty);
+            // 2. KEMBALIKAN (RESTORE) STOK BARANG SEBELUMNYA (HANYA JIKA BELUM BATAL)
+            $pjBarang = PenjualanJasaTokabe::where('penjualan_id', $id)->get();
+
+            if ($penjualan->status !== 'Batal') {
+                foreach ($pjBarang as $barang) {
+                    $barangObj = Barang::find($barang->barang_id);
+                    if ($barangObj) {
+                        $barangObj->stok += $barang->qty;
+                        $barangObj->save();
+                    }
+                    if (!empty($barang->material_id) && !empty($barang->material_qty)) {
+                        $mIds = json_decode($barang->material_id, true) ?: [];
+                        $mQtys = json_decode($barang->material_qty, true) ?: [];
+                        foreach ($mIds as $mIdx => $mId) {
+                            $matObj = Material::find($mId);
+                            $qtyToRestore = $mQtys[$mIdx] ?? 0;
+                            if ($matObj && $qtyToRestore > 0) {
+                                $matObj->increment('stok', $qtyToRestore);
+                            }
                         }
                     }
                 }
             }
-        }
-        foreach ($request->input('item_id', []) as $key => $value) {
-            $catalogItem = Item::findOrFail($value);
-            $itemData = new PenjualanJasaTokabe();
-            $itemData->item_id = $catalogItem->id;
-            $itemData->barang_id = null;
-            $itemData->penjualan_id = $penjualan->id;
-            $itemData->deskripsi_item = $request->input("deskripsi_item.$key");
-            $itemData->qty = $request->input("qty.$key");
-            $itemData->satuan = $request->input("satuan.$key");
-            $itemData->harga = intval(str_replace(',', '', $request->input("hrg.$key", '0')));
-            $itemData->jumlah_harga = intval(str_replace(',', '', $request->input("jlh_hrg.$key", '0')));
-            $itemData->save();
-        }
-        
-        $penjualan->approval = 'Lock';
-        $penjualan->approved_at = null;
-        $penjualan->save();
+
+            // HAPUS ITEM LAMA (Aman di dalam transaksi)
+            $penjualan->penjualanBarang()->delete();
+
+            // 3. SIMPAN PENJUALAN
+            $penjualan->invoice = $request->input('inv', $penjualan->invoice ?? 5);
+            $penjualan->nomor_invoice = !empty($nmr_inv) ? $nmr_inv : $penjualan->nomor_invoice;
+            $penjualan->tgl_penjualan = (!empty($request->tgl_jual) || !empty($request->jam)) ? $tanggalPenjualan : $penjualan->tgl_penjualan;
+            $penjualan->customer = $request->input('pelanggan', $penjualan->customer);
+            $penjualan->perusahaan = $request->input('perusahaan', $penjualan->perusahaan);
+            $penjualan->no_telepon = $request->input('tlp', $penjualan->no_telepon);
+            $penjualan->admin = $request->input('adm', $penjualan->admin);
+            $penjualan->order_by = $request->input('order', $penjualan->order_by);
+            $penjualan->nama_sales = $request->input('sales', $penjualan->nama_sales);
+            $penjualan->tgl_selesai = $request->input('tgl_selesai', $penjualan->tgl_selesai);
+            $penjualan->layanan = $layanan;
+            $penjualan->biaya_express = $biayaExpress;
+            $penjualan->pengantaran = $pengantaran;
+            $penjualan->ongkir = $ongkir;
+            $penjualan->alamat_pengiriman = $alamatPengiriman;
+            $penjualan->jumlah_item = $item > 0 ? $item : $penjualan->jumlah_item;
+            $penjualan->dp = $dp;
+            $penjualan->jenis_pembayaran = $request->input('jns_pem', $penjualan->jenis_pembayaran);
+            $penjualan->no_rek = $norek;
+            $penjualan->total_harga = $tot_harga > 0 ? $tot_harga : $penjualan->total_harga;
+            $penjualan->status = !empty($request->jns_pem) ? $status : $penjualan->status;
+
+            $penjualan->ppn = $ppnVal;
+            $penjualan->kode_ppn = $kodePpn;
+            $penjualan->pph = $pphVal;
+            $penjualan->diskon = null;
+            $penjualan->potongan = null;
+
+            $penjualan->total_pembayaran = $tot_pem > 0 ? $tot_pem : $penjualan->total_pembayaran;
+            $penjualan->sisa_pembayaran = $sisa_pem;
+            $penjualan->npwp = $request->filled('npwp') ? trim($request->input('npwp')) : $penjualan->npwp;
+            if ($request->has('kategori_invoice_id')) {
+                $penjualan->kategori_invoice_id = $request->input('kategori_invoice_id') ?: null;
+            }
+            $penjualan->is_padi_umkm = 0;
+
+            $fakturInput = trim((string)$request->input('no_faktur_pajak'));
+            if ($fakturInput !== '') {
+                $penjualan->no_faktur_pajak = $fakturInput;
+                $penjualan->faktur_pajak_status = 'Lengkap';
+            } else {
+                $penjualan->no_faktur_pajak = null;
+                $penjualan->faktur_pajak_status = 'Belum Diisi';
+            }
+            $penjualan->approval = 'Lock'; // Otomatis terkunci kembali secara permanen
+            $penjualan->approved_at = null;
+            $penjualan->save();
+
+            // 4. TAMBAHKAN ITEM BARU & POTONG STOK
+            if (!empty($request->barang_id)) {
+                foreach ($request->barang_id as $key => $value) {
+                    $hrgClean = $this->parseCurrencyInt($request->hrg[$key] ?? 0);
+                    $qtyVal = (float) ($request->qty[$key] ?? 0);
+
+                    $barang = Barang::find($value);
+                    if ($barang && $barang->is_material_required == 1) {
+                        $matIds = [];
+                        $matQtys = [];
+                        $matPanjangs = [];
+                        $matLebars = [];
+                    } else {
+                        $matIds = $request->material_id[$key] ?? [];
+                        $matQtys = $request->material_qty[$key] ?? [];
+                        $matPanjangs = $request->material_panjang[$key] ?? [];
+                        $matLebars = $request->material_lebar[$key] ?? [];
+                    }
+
+                    $itemData = new PenjualanJasaTokabe();
+                    $itemData->barang_id = $value;
+                    $itemData->penjualan_id = $penjualan->id;
+                    $itemData->deskripsi_item = $request->deskripsi_item[$key] ?? null;
+                    $itemData->qty = $qtyVal;
+                    $itemData->satuan = $request->satuan[$key];
+                    $itemData->harga = $hrgClean;
+                    $itemData->jumlah_harga = (int) round($qtyVal * $hrgClean);
+                    $itemData->material_id = !empty($matIds) ? json_encode(array_values($matIds)) : null;
+                    $itemData->material_qty = !empty($matQtys) ? json_encode(array_values($matQtys)) : null;
+                    $itemData->material_panjang = !empty($matPanjangs) ? json_encode(array_values($matPanjangs)) : null;
+                    $itemData->material_lebar = !empty($matLebars) ? json_encode(array_values($matLebars)) : null;
+
+                    $itemData->save();
+
+                    // Potong Stok Barang Biasa
+                    $barang = Barang::find($itemData->barang_id);
+                    if ($barang) {
+                        $barang->stok -= $itemData->qty;
+                        $barang->save();
+                    }
+
+                    if (!empty($matIds)) {
+                        foreach (array_values($matIds) as $mIndex => $mId) {
+                            $material = Material::find($mId);
+                            $mQty = array_values($matQtys)[$mIndex] ?? 0;
+                            if ($material && $mQty > 0) {
+                                $material->decrement('stok', $mQty);
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach ($request->input('item_id', []) as $key => $value) {
+                $catalogItem = Item::findOrFail($value);
+                $hrgClean = $this->parseCurrencyInt($request->input("hrg.$key", '0'));
+                $qtyVal = (float) $request->input("qty.$key", 0);
+
+                $itemData = new PenjualanJasaTokabe();
+                $itemData->item_id = $catalogItem->id;
+                $itemData->barang_id = null;
+                $itemData->penjualan_id = $penjualan->id;
+                $itemData->deskripsi_item = $request->input("deskripsi_item.$key");
+                $itemData->qty = $qtyVal;
+                $itemData->satuan = $request->input("satuan.$key");
+                $itemData->harga = $hrgClean;
+                $itemData->jumlah_harga = (int) round($qtyVal * $hrgClean);
+                $itemData->save();
+            }
+        });
+
+        $penjualan->refresh();
+        $this->clearTokabeCaches($oldTglPenjualan);
         $this->clearTokabeCaches($penjualan->tgl_penjualan);
         
         Alert::success('Data Invoice Berhasil diUpdate');
@@ -1961,56 +2426,74 @@ class PenjualanTokabeController extends Controller
         return redirect()->route('list_invoice_tokabe', $listPageParams);
     }
     
-    function ubahStatus($status, $id)
+    public function ubahStatus($status, $id)
     {
-        $invoice = PenjualanTokabe::find($id);
-        if (!$invoice) {
-            return back()->with(['error' => 'Data tidak ditemukan!']);
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik yang dapat mengubah status invoice.');
+            return redirect()->route('list_invoice_tokabe');
         }
-        if ($status === 'batal') {
-            $penjBarang = PenjualanJasaTokabe::where('penjualan_id', $invoice->id)->get();
 
-            foreach ($penjBarang as $barang) {
-                $barangObj = Barang::find($barang->barang_id);
-                if ($barangObj) {
-                    $barangObj->stok += $barang->qty;
-                    $barangObj->save();
+        return DB::transaction(function () use ($status, $id) {
+            $invoice = PenjualanTokabe::lockForUpdate()->find($id);
+            if (!$invoice) {
+                return back()->with(['error' => 'Data tidak ditemukan!']);
+            }
+
+            if ($status === 'batal') {
+                if ($invoice->status === 'Batal') {
+                    return back()->with(['batal' => 'Invoice ini sudah berstatus Batal.']);
                 }
 
-                if ($barang->material_id && $barang->material_qty) {
-                    $matIds = json_decode($barang->material_id, true);
-                    $matQtys = json_decode($barang->material_qty, true);
+                $penjBarang = PenjualanJasaTokabe::where('penjualan_id', $invoice->id)->get();
 
-                    if (is_array($matIds)) {
-                        foreach ($matIds as $index => $matId) {
-                            $materialObj = null;
-                            if ($materialObj) {
-                                $materialObj->stok += (float) ($matQtys[$index] ?? 0);
-                                $materialObj->save();
+                foreach ($penjBarang as $barang) {
+                    $barangObj = Barang::find($barang->barang_id);
+                    if ($barangObj) {
+                        $barangObj->stok += $barang->qty;
+                        $barangObj->save();
+                    }
+
+                    if ($barang->material_id && $barang->material_qty) {
+                        $matIds = json_decode($barang->material_id, true);
+                        $matQtys = json_decode($barang->material_qty, true);
+
+                        if (is_array($matIds)) {
+                            foreach ($matIds as $index => $matId) {
+                                $materialObj = Material::find($matId);
+                                $qtyRestore = (float) ($matQtys[$index] ?? 0);
+                                if ($materialObj && $qtyRestore > 0) {
+                                    $materialObj->increment('stok', $qtyRestore);
+                                }
                             }
-                        }
-                    } else {
-                        // Fallback Format Lama
-                        $materialObj = null;
-                        if ($materialObj) {
-                            $materialObj->stok += (float) $barang->material_qty;
-                            $materialObj->save();
+                        } else {
+                            // Fallback Format Lama
+                            $materialObj = Material::find($barang->material_id);
+                            $qtyRestore = (float) $barang->material_qty;
+                            if ($materialObj && $qtyRestore > 0) {
+                                $materialObj->increment('stok', $qtyRestore);
+                            }
                         }
                     }
                 }
-            }
-            $invoice->status = 'Batal';
-            $invoice->save();
-            $this->clearTokabeCaches($invoice->tgl_penjualan);
 
-            return back()->with(['batal' => 'Invoice telah dibatalkan']);
-        } else {
+                $invoice->status = 'Batal';
+                $invoice->save();
+                $this->clearTokabeCaches($invoice->tgl_penjualan);
+
+                return back()->with(['batal' => 'Invoice telah dibatalkan']);
+            }
+
+            if ($invoice->status === 'Batal') {
+                return back()->with(['error' => 'Invoice yang sudah dibatalkan tidak dapat diubah menjadi Lunas.']);
+            }
+
             $invoice->status = 'Lunas';
             $invoice->sisa_pembayaran = 0;
             $invoice->save();
             $this->clearTokabeCaches($invoice->tgl_penjualan);
+
             return back()->with(['lunas' => 'Invoice sudah Lunas']);
-        }
+        });
     }
     
     public function requestEditFaktur(Request $request, $id)
@@ -2288,6 +2771,77 @@ class PenjualanTokabeController extends Controller
         }
 
         return view('pages.invoices.tokabe.downloadTKB', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'toko', 'totHargaMod', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'persen', 'type'));
+    }
+
+    public function cetakBulkInvoiceTKB(Request $request)
+    {
+        $type = strtolower((string) $request->query('type', 'asli'));
+        if (!in_array($type, ['asli', 'copy'], true)) {
+            $type = 'asli';
+        }
+
+        $rawIds = $request->query('ids', '');
+        $ids = is_array($rawIds) ? $rawIds : explode(',', (string) $rawIds);
+        $ids = array_values(array_unique(array_filter(array_map('trim', $ids), fn ($v) => $v !== '')));
+
+        if (empty($ids)) {
+            Alert::error('Tidak Ada Invoice', 'Pilih minimal 1 invoice untuk dicetak.');
+            return redirect()->route('list_invoice_tokabe');
+        }
+
+        $ids = array_slice($ids, 0, 100);
+        $records = PenjualanTokabe::with(['user', 'penjualanBarang', 'kategoriInvoice'])
+            ->whereIn('id', $ids)
+            ->get()
+            ->keyBy(fn ($item) => (string) $item->id);
+
+        Carbon::setLocale('id');
+
+        $sheets = [];
+        foreach ($ids as $id) {
+            $penjualan = $records->get((string) $id);
+            if (!$penjualan) {
+                continue;
+            }
+
+            $penjualan_barang = $penjualan->penjualanBarang ?? collect();
+            $barang = [];
+            $hargaMod = [];
+            $jumlahHarga = [];
+            foreach ($penjualan_barang as $item) {
+                $barang[] = $this->productForInvoiceLine($item);
+                $hargaMod[] = number_format($item->harga, 0, ',', '.');
+                $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
+            }
+
+            if ($penjualan->status == 'Lunas' && $penjualan->jenis_pembayaran != 'Cash Lunas' && $penjualan->jenis_pembayaran != 'Transfer Lunas') {
+                $sisaBayarMod = '0(Lunas)';
+            } else {
+                $sisaBayarMod = number_format($penjualan->sisa_pembayaran ?? 0, 0, ',', '.');
+            }
+
+            $sheets[] = [
+                'penjualan'        => $penjualan,
+                'penjualan_barang' => $penjualan_barang,
+                'barang'           => $barang,
+                'hargaMod'         => $hargaMod,
+                'jumlahHarga'      => $jumlahHarga,
+                'norek'            => $this->resolveNorek($penjualan->no_rek),
+                'sisaBayarMod'     => $sisaBayarMod,
+                'formatTanggal'    => Carbon::parse($penjualan->tgl_penjualan)->isoFormat('DD MMMM YYYY'),
+                'admin'            => optional($penjualan->user)->nama ?: (optional(Auth::user())->nama ?: 'Admin'),
+                'singlePrintUrl'   => !empty($penjualan->is_telkomsel)
+                    ? route('cetak.inv.telkomsel', ['id' => $penjualan->id, 'type' => $type])
+                    : route('cetak.inv.tkb', ['id' => $penjualan->id, 'type' => $type]),
+            ];
+        }
+
+        if (empty($sheets)) {
+            Alert::error('Data Tidak Ditemukan', 'Invoice yang dipilih tidak ditemukan.');
+            return redirect()->route('list_invoice_tokabe');
+        }
+
+        return view('pages.invoices.tokabe.cetak-bulk', compact('sheets', 'type'));
     }
 
     public function viewDownloadInvoiceTKB($id)
