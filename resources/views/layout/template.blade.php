@@ -2268,6 +2268,18 @@
                         </a>
                     </li>
                     @endif
+
+                    @if (Auth::user()->isDeveloper())
+                    <div class="sidebar-divider"></div>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link {{ Request::is('developer*') ? 'active' : '' }}" href="{{ route('developer.index') }}">
+                            <span class="icon-box"><i class="ri-terminal-box-line menu-icon" style="color: #C084FC;"></i></span>
+                            <span class="menu-text">Developer Panel</span>
+                            <span class="badge" style="background: rgba(168,85,247,0.2); color: #D8B4FE; border: 1px solid rgba(168,85,247,0.4); font-size: 9.5px;">DEV</span>
+                        </a>
+                    </li>
+                    @endif
                     @endif
                 </ul>
             </div>
@@ -2349,6 +2361,30 @@
         <!-- Start right Content here -->
         <!-- ============================================================== -->
         <div class="main-content">
+        @if(session()->has('impersonator_id') && Auth::check())
+            <div class="impersonate-global-banner" style="background: linear-gradient(90deg, #581C87 0%, #7E22CE 50%, #6D28D9 100%); border-bottom: 1px solid rgba(216,180,254,0.35); color: #FAF5FF; padding: 10px 20px; position: sticky; top: 0; z-index: 1040; box-shadow: 0 4px 14px rgba(88, 28, 135, 0.45);">
+                <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2 px-0">
+                    <div class="d-flex align-items-center gap-2 fs-13">
+                        <i class="ri-spy-line fs-18 text-warning"></i>
+                        <span>
+                            <strong>Mode Impersonate Aktif:</strong>
+                            Sedang masuk sebagai <strong>{{ Auth::user()->nama }}</strong>
+                            <span class="badge bg-dark bg-opacity-50 text-white ms-1">{{ Auth::user()->role }}</span>
+                            @if(Auth::user()->status !== 'Aktif')
+                                <span class="badge bg-danger ms-1">{{ Auth::user()->status }}</span>
+                            @endif
+                            <span class="opacity-75 ms-2 d-none d-md-inline">(Developer: {{ session('impersonator_name', 'Developer') }})</span>
+                        </span>
+                    </div>
+                    <form method="POST" action="{{ route('developer.impersonate.leave') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm fw-semibold" style="background: #FFFFFF; color: #581C87; border-radius: 7px; padding: 4px 12px;">
+                            <i class="ri-logout-box-r-line me-1"></i>Kembali ke Developer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
         @if(!Request::is('notifikasi*'))
             <x-spt-reminder-banner :reminder="$sptReminder ?? []" />
         @endif

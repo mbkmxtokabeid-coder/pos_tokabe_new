@@ -904,8 +904,9 @@
                     </div>
 
                     <div class="mb-2.5">
-                        <label for="cicilan_anggaran" class="form-label fs-13 text-white fw-medium">Sumber Kas / Anggaran <span class="text-danger">*</span></label>
-                        <select name="anggaran_id" id="cicilan_anggaran" class="form-select" required>
+                        <label for="cicilan_anggaran" class="form-label fs-13 text-white fw-medium">Sumber Kas / Anggaran <span class="text-muted fs-11">(Opsional)</span></label>
+                        <select name="anggaran_id" id="cicilan_anggaran" class="form-select">
+                            <option value="">-- Tanpa Anggaran --</option>
                             @foreach(($budgets ?? []) as $b)
                                 <option value="{{ $b->id }}">
                                     {{ $b->nama_budget }} &mdash; Sisa Kas: Rp {{ number_format($b->anggaran, 0, ',', '.') }}
@@ -1113,8 +1114,8 @@
         if (catatanInput) catatanInput.value = '';
 
         const anggaranSelect = document.getElementById('cicilan_anggaran');
-        if (anggaranSelect && defaultAnggaran) {
-            anggaranSelect.value = defaultAnggaran;
+        if (anggaranSelect) {
+            anggaranSelect.value = defaultAnggaran || '';
         }
 
         const modalEl = document.getElementById('modalBayarCicilan');

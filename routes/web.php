@@ -5,6 +5,7 @@ use App\Http\Controllers\BarangController;
 use App\Http\Controllers\BebanBelanjaController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DeveloperController;
 use App\Http\Controllers\HomeTKBController;
 use App\Http\Controllers\InvoiceTelkomselController;
 use App\Http\Controllers\ItemController;
@@ -45,7 +46,27 @@ Auth::routes();
 Route::redirect('/', '/welcomeTKB');
 
 Route::group(['middleware' => ['auth']], function () {
+    // KELUAR MODE IMPERSONATE (di luar middleware developer & status agar tetap dapat keluar dari akun Non Aktif/role lain)
+    Route::post('/developer/impersonate/leave', [DeveloperController::class, 'leaveImpersonate'])
+        ->name('developer.impersonate.leave');
+
     Route::group(['middleware' => ['status']], function () {
+
+        // ====================================================================
+        // ROUTE KHUSUS DEVELOPER (SUPERADMIN TEKNIS)
+        // ====================================================================
+        Route::group(['middleware' => ['developer'], 'prefix' => 'developer', 'as' => 'developer.'], function () {
+            Route::get('/', [DeveloperController::class, 'index'])->name('index');
+            Route::post('/artisan', [DeveloperController::class, 'runArtisan'])->name('artisan');
+            Route::post('/maintenance/toggle', [DeveloperController::class, 'toggleMaintenance'])->name('maintenance.toggle');
+            Route::get('/logs', [DeveloperController::class, 'logs'])->name('logs');
+            Route::get('/logs/download', [DeveloperController::class, 'downloadLog'])->name('logs.download');
+            Route::post('/logs/clear', [DeveloperController::class, 'clearLog'])->name('logs.clear');
+            Route::delete('/logs/delete', [DeveloperController::class, 'deleteLog'])->name('logs.delete');
+            Route::get('/database', [DeveloperController::class, 'database'])->name('database');
+            Route::get('/routes', [DeveloperController::class, 'routes'])->name('routes');
+            Route::post('/impersonate/{id}', [DeveloperController::class, 'startImpersonate'])->name('impersonate.start');
+        });
 
         // ====================================================================
         // ROUTE KHUSUS PEMILIK
@@ -314,7 +335,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/laporan-custom/export-year', [LaporanCustomController::class, 'exportByYear'])->name('laporan.custom.export_year');
 
             // ROUTE TOKABE DASHBOARD
-            Route::get('/welcomeTKB', [HomeTKBController::class, 'index']);
+            Route::get('/welcomeTKB', [HomeTKBController::class, 'index'])->name('dashboard.tkb');
             Route::get('/dashboard-tkb/barang-chart-data', [HomeTKBController::class, 'getBarangDataAjax'])->name('dashboard.barang.chart.data');
             Route::get('/dashboard-tkb/payment-chart-data', [HomeTKBController::class, 'getPaymentChartDataAjax'])->name('dashboard.payment.chart.data');
 
@@ -363,17 +384,17 @@ Route::get('/invoice-tkb/public-download/{id}', [PenjualanTokabeController::clas
     ->name('invoice_tkb.public_download')
     ->middleware('signed');
 
-// TEST ROUTE
+// TEST ROUTE (KHUSUS DEVELOPER)
 Route::get('/test', function () {
     return view('pages.laporan.pdf');
-});
+})->middleware(['auth', 'status', 'developer'])->name('developer.test');
 
-// ROUTE CLEAR CACHE HOSTINGER
+// ROUTE CLEAR CACHE HOSTINGER (KHUSUS DEVELOPER)
 Route::get('/clear-cache', function () {
     \Illuminate\Support\Facades\Artisan::call('view:clear');
     \Illuminate\Support\Facades\Artisan::call('route:clear');
     \Illuminate\Support\Facades\Artisan::call('config:clear');
     \Illuminate\Support\Facades\Artisan::call('cache:clear');
 
-    return response('<h3>Semua Cache Hostinger Berhasil Dibersihkan!</h3><p>Silakan kembali ke <a href="'.url('/welcomeTKB').'">Dashboard Tokabe</a>.</p>');
-})->middleware('auth');
+    return response('<h3>Semua Cache Hostinger Berhasil Dibersihkan!</h3><p>Silakan kembali ke <a href="'.route('developer.index').'">Developer Panel</a>.</p>');
+})->middleware(['auth', 'status', 'developer'])->name('developer.clear_cache');

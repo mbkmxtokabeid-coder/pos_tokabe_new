@@ -64,7 +64,7 @@ class PembelianController extends Controller
             'pph_persen'    => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tanggal'       => ['required', 'date'],
             'tanggal_jto'   => ['nullable', 'date'],
-            'anggaran'      => ['required', 'exists:budget,id'],
+            'anggaran'      => ['nullable', 'exists:budget,id'],
             'terbayar'      => ['nullable', 'numeric', 'min:0'],
             'status'        => ['required', 'in:Lunas,Cicil,Termin'],
             'items'         => ['required', 'array', 'min:1'],
@@ -101,6 +101,7 @@ class PembelianController extends Controller
             $sisa = $jumlahHarga - $terbayar;
 
             $tglJto = $request->tanggal_jto ?: $request->tanggal;
+            $anggaranId = $request->filled('anggaran') ? $request->anggaran : null;
 
             $pembelian = Pembelian::create([
                 'id_vendor'     => $request->id_vendor,
@@ -114,7 +115,7 @@ class PembelianController extends Controller
                 'tanggal_jto'   => $tglJto,
                 'tgl_jto'       => $tglJto,
                 'tgl_lunas'     => $status === 'Lunas' ? now()->toDateString() : null,
-                'anggaran'      => $request->anggaran,
+                'anggaran'      => $anggaranId,
                 'status'        => $status,
                 'jumlah_harga'  => $jumlahHarga,
                 'terbayar'      => $terbayar,
@@ -124,7 +125,7 @@ class PembelianController extends Controller
                 'approved_at'   => null,
             ]);
 
-            $this->adjustBudget($request->anggaran, -$terbayar);
+            $this->adjustBudget($anggaranId, -$terbayar);
             $this->adjustVendor($request->id_vendor, $jumlahHarga, $terbayar, $sisa);
 
             if ($status === 'Cicil' && $terbayar > 0) {
@@ -133,7 +134,7 @@ class PembelianController extends Controller
                     'cicilan_ke'      => 1,
                     'tanggal_bayar'   => $request->tanggal,
                     'jumlah_bayar'    => $terbayar,
-                    'anggaran_id'     => $request->anggaran,
+                    'anggaran_id'     => $anggaranId,
                     'status_approval' => 'Approved',
                     'catatan'         => 'Pembayaran Awal / DP (Termin 1)',
                     'user_id'         => Auth::id(),
@@ -210,7 +211,7 @@ class PembelianController extends Controller
             'pph_persen'    => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tanggal'       => ['required', 'date'],
             'tanggal_jto'   => ['nullable', 'date'],
-            'anggaran'      => ['required', 'exists:budget,id'],
+            'anggaran'      => ['nullable', 'exists:budget,id'],
             'terbayar'      => ['nullable', 'numeric', 'min:0'],
             'status'        => ['required', 'in:Lunas,Cicil,Termin'],
             'items'         => ['required', 'array', 'min:1'],
@@ -248,6 +249,7 @@ class PembelianController extends Controller
             $sisa = $jumlahHarga - $terbayar;
 
             $tglJto = $request->tanggal_jto ?: $request->tanggal;
+            $anggaranId = $request->filled('anggaran') ? $request->anggaran : null;
 
             // Kembalikan alokasi transaksi lama
             $this->adjustBudget($pembelian->anggaran, $pembelian->terbayar);
@@ -255,7 +257,7 @@ class PembelianController extends Controller
 
             $pembelian->update([
                 'id_vendor'     => $request->id_vendor,
-                'anggaran'      => $request->anggaran,
+                'anggaran'      => $anggaranId,
                 'nomor_inv'     => $request->nomor_inv,
                 'jenis_invoice' => $jenisInvoice,
                 'ppn_persen'    => $ppnPersen,
@@ -275,7 +277,7 @@ class PembelianController extends Controller
             ]);
 
             // Terapkan alokasi transaksi baru
-            $this->adjustBudget($request->anggaran, -$terbayar);
+            $this->adjustBudget($anggaranId, -$terbayar);
             $this->adjustVendor($request->id_vendor, $jumlahHarga, $terbayar, $sisa);
 
             if ($status === 'Cicil' && $terbayar > 0) {
@@ -284,7 +286,7 @@ class PembelianController extends Controller
                     'cicilan_ke'      => 1,
                     'tanggal_bayar'   => $request->tanggal,
                     'jumlah_bayar'    => $terbayar,
-                    'anggaran_id'     => $request->anggaran,
+                    'anggaran_id'     => $anggaranId,
                     'status_approval' => 'Approved',
                     'catatan'         => 'Pembayaran Awal / DP (Termin 1)',
                     'user_id'         => Auth::id(),
@@ -463,13 +465,12 @@ class PembelianController extends Controller
         $request->validate([
             'tanggal_bayar' => ['required', 'date'],
             'jumlah_bayar'  => ['required', 'numeric', 'min:1'],
-            'anggaran_id'   => ['required', 'exists:budget,id'],
+            'anggaran_id'   => ['nullable', 'exists:budget,id'],
             'catatan'       => ['nullable', 'string', 'max:255'],
         ], [
             'tanggal_bayar.required' => 'Tanggal pembayaran wajib diisi.',
             'jumlah_bayar.required'  => 'Nominal cicilan wajib diisi.',
             'jumlah_bayar.min'       => 'Nominal cicilan harus lebih dari 0.',
-            'anggaran_id.required'   => 'Sumber kas/anggaran wajib dipilih.',
         ]);
 
         $role = Auth::user()->role ?? null;
@@ -499,13 +500,14 @@ class PembelianController extends Controller
             }
 
             $cicilanKe = $approvedCount + 1;
+            $anggaranId = $request->filled('anggaran_id') ? $request->anggaran_id : null;
 
             if ($isOwner) {
                 $newTerbayar = $pembelian->terbayar + $jumlahBayar;
                 $newSisa = max(0, $pembelian->jumlah_harga - $newTerbayar);
                 $newStatus = ($newSisa <= 0) ? 'Lunas' : 'Cicil';
 
-                $this->adjustBudget($request->anggaran_id, -$jumlahBayar);
+                $this->adjustBudget($anggaranId, -$jumlahBayar);
                 $this->adjustVendor($pembelian->id_vendor, 0, $jumlahBayar, -$jumlahBayar);
 
                 $pembelian->update([
@@ -520,7 +522,7 @@ class PembelianController extends Controller
                     'cicilan_ke'      => $cicilanKe,
                     'tanggal_bayar'   => $request->tanggal_bayar,
                     'jumlah_bayar'    => $jumlahBayar,
-                    'anggaran_id'     => $request->anggaran_id,
+                    'anggaran_id'     => $anggaranId,
                     'status_approval' => 'Approved',
                     'catatan'         => $request->catatan,
                     'user_id'         => Auth::id(),
@@ -542,7 +544,7 @@ class PembelianController extends Controller
                     'cicilan_ke'      => $cicilanKe,
                     'tanggal_bayar'   => $request->tanggal_bayar,
                     'jumlah_bayar'    => $jumlahBayar,
-                    'anggaran_id'     => $request->anggaran_id,
+                    'anggaran_id'     => $anggaranId,
                     'status_approval' => 'Pending',
                     'catatan'         => $request->catatan,
                     'user_id'         => Auth::id(),

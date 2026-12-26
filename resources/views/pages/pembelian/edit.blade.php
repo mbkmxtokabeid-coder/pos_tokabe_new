@@ -289,10 +289,10 @@
             {{-- Kolom Kiri --}}
             <div class="col-lg-6">
               <div class="mb-3 row">
-                <label class="col-lg-4 col-form-label">Pakai Anggaran <span class="text-danger">*</span></label>
+                <label class="col-lg-4 col-form-label">Pakai Anggaran <span class="text-muted fs-11">(Opsional)</span></label>
                 <div class="col-lg-8">
-                  <select name="anggaran" class="form-select @error('anggaran') is-invalid @enderror" required>
-                    <option value="">-- Pilih Anggaran --</option>
+                  <select name="anggaran" class="form-select @error('anggaran') is-invalid @enderror">
+                    <option value="">-- Tanpa Anggaran --</option>
                     @foreach ($budgets as $b)
                       <option value="{{ $b->id }}" {{ old('anggaran', $pembelian->anggaran) == $b->id ? 'selected' : '' }}>
                         {{ $b->nama_budget }} &mdash; Sisa Kas: Rp {{ number_format($b->anggaran, 0, ',', '.') }}

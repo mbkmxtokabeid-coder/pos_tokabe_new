@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UserRequest extends FormRequest
 {
@@ -27,7 +29,7 @@ class UserRequest extends FormRequest
             'password' => 'required|min:5',
             're_password' => 'required|min:5|confirmed',
             'no_telp' => 'required|regex:/^[0-9\+\s]+$/|min:5',
-            'role' => 'required|in:Pemilik,Admin',
+            'role' => ['required', Rule::in(User::assignableRoles(auth()->user()))],
         ];
     }
     public function messages()
@@ -47,7 +49,7 @@ class UserRequest extends FormRequest
             'no_telp.regex' => 'Format nomor telepon tidak valid.',
             'no_telp.min' => 'Kolom nomor telepon minimal harus memiliki :min karakter.',
             'role.required' => 'Kolom role harus dipilih.',
-            'role.in' => 'Role yang dipilih harus Pemilik atau Admin.',
+            'role.in' => 'Role yang dipilih tidak valid untuk hak akses Anda.',
         ];
     }
 }

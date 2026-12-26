@@ -97,6 +97,18 @@
     }
 
     /* Role Badges */
+    .badge-role-developer {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background-color: rgba(168, 85, 247, 0.14) !important;
+        color: #D8B4FE !important;
+        border: 1px solid rgba(168, 85, 247, 0.35) !important;
+        font-weight: 600 !important;
+        padding: 4px 10px !important;
+        border-radius: 6px !important;
+        font-size: 11.5px !important;
+    }
     .badge-role-pemilik {
         display: inline-flex;
         align-items: center;
@@ -346,7 +358,9 @@
                     <td><span class="cell-karyawan">{{ $user->nama }}</span></td>
                     <td><span class="cell-email">{{ $user->email }}</span></td>
                     <td class="text-center">
-                      @if ($user->role == "Pemilik")
+                      @if ($user->role == "Developer")
+                        <span class="badge-role-developer"><i class="ri-code-s-slash-line"></i>{{ $user->role }}</span>
+                      @elseif ($user->role == "Pemilik")
                         <span class="badge-role-pemilik">{{ $user->role }}</span>
                       @elseif($user->role == "Admin")
                         <span class="badge-role-admin">{{ $user->role }}</span>
@@ -382,6 +396,12 @@
                       @endif
                     </td>
                     <td class="text-center">
+                      @php
+                        $actorIsDev = Auth::check() && Auth::user()->isDeveloper();
+                        $targetIsDev = $user->isDeveloper();
+                        $canManageTarget = !$targetIsDev || $actorIsDev;
+                      @endphp
+                      @if ($canManageTarget)
                       <div class="dropdown">
                         <button class="btn btn-action-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu Aksi">
                           <i class="ri-more-fill fs-16"></i>
@@ -404,21 +424,37 @@
                               </button>
                             </form>
                           </li>
-                          @if ($user->status == 'Aktif')
+                          @if (Auth::id() !== $user->id)
+                            @if ($user->status == 'Aktif')
+                            <li>
+                              <a class="dropdown-item" href="{{ route('user.status', $user->id) }}">
+                                <i class="ri-user-unfollow-line text-danger fs-15 me-2"></i>Non-aktifkan
+                              </a>
+                            </li>
+                            @else
+                            <li>
+                              <a class="dropdown-item" href="{{ route('user.status', $user->id) }}">
+                                <i class="ri-user-follow-line text-success fs-15 me-2"></i>Aktifkan
+                              </a>
+                            </li>
+                            @endif
+                          @endif
+                          @if ($actorIsDev && Auth::id() !== $user->id)
+                          <li><hr class="dropdown-divider border-secondary opacity-25 my-1"></li>
                           <li>
-                            <a class="dropdown-item" href="{{ route('user.status', $user->id) }}">
-                              <i class="ri-user-unfollow-line text-danger fs-15 me-2"></i>Non-aktifkan
-                            </a>
-                          </li>
-                          @else
-                          <li>
-                            <a class="dropdown-item" href="{{ route('user.status', $user->id) }}">
-                              <i class="ri-user-follow-line text-success fs-15 me-2"></i>Aktifkan
-                            </a>
+                            <form method="POST" action="{{ route('developer.impersonate.start', $user->id) }}" class="m-0">
+                              @csrf
+                              <button type="submit" class="dropdown-item w-100 border-0 bg-transparent text-start" style="color: #D8B4FE !important;">
+                                <i class="ri-spy-line fs-15 me-2" style="color: #C084FC;"></i>Login Sebagai User
+                              </button>
+                            </form>
                           </li>
                           @endif
                         </ul>
                       </div>
+                      @else
+                        <span class="text-muted fs-12" title="Akun Developer dilindungi"><i class="ri-shield-keyhole-line"></i></span>
+                      @endif
                     </td>
                   </tr>
                   @endforeach

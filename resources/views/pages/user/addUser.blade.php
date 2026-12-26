@@ -229,8 +229,9 @@
                   <label class="form-label-user" for="role">Role Akses <span class="text-danger">*</span></label>
                   <select name="role" id="role" class="form-select" required>
                     <option value="" selected disabled>Pilih Role</option>
-                    <option value="Pemilik" {{ old('role') == 'Pemilik' ? 'selected' : '' }}>Pemilik</option>
-                    <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
+                    @foreach(($roles ?? ['Pemilik', 'Admin']) as $role)
+                      <option value="{{ $role }}" {{ old('role') == $role ? 'selected' : '' }}>{{ $role }}</option>
+                    @endforeach
                   </select>
                   @error('role')
                     <span class="help-block error-help-block">{{ $message }}</span>

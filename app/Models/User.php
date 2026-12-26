@@ -54,14 +54,55 @@ class User extends Authenticatable
         return strcasecmp((string) $this->role, 'Developer') === 0;
     }
 
-    public function isOwner(): bool
+    public function isPemilikOrDev(): bool
     {
         return in_array(strtolower((string) $this->role), ['pemilik', 'developer'], true);
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->isPemilikOrDev();
     }
 
     public function isAdmin(): bool
     {
         return in_array(strtolower((string) $this->role), ['admin', 'developer'], true);
+    }
+
+    /**
+     * Cek apakah user memiliki salah satu role yang diberikan (case-insensitive).
+     *
+     * @param  string|array<int, string>  ...$roles
+     */
+    public function hasRole(...$roles): bool
+    {
+        $flat = [];
+        foreach ($roles as $r) {
+            if (is_array($r)) {
+                foreach ($r as $item) {
+                    $flat[] = strtolower(trim((string) $item));
+                }
+            } else {
+                $flat[] = strtolower(trim((string) $r));
+            }
+        }
+
+        return in_array(strtolower(trim((string) $this->role)), $flat, true);
+    }
+
+    /**
+     * Daftar role yang boleh ditetapkan oleh aktor saat membuat/mengubah user.
+     * Hanya Developer yang dapat menetapkan role Developer.
+     *
+     * @return array<int, string>
+     */
+    public static function assignableRoles(?self $actor = null): array
+    {
+        if ($actor && $actor->isDeveloper()) {
+            return ['Developer', 'Pemilik', 'Admin'];
+        }
+
+        return ['Pemilik', 'Admin'];
     }
 
     public function scopeVisibleKaryawan($query)

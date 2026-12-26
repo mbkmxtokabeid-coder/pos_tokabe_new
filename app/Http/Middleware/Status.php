@@ -2,11 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+use Symfony\Component\HttpFoundation\Response;
 
 class Status
 {
@@ -17,10 +18,27 @@ class Status
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->user()->status === 'Aktif') {
+        $user = Auth::user();
+        if ($user && $user->status === 'Aktif') {
             return $next($request);
         }
-        Auth::logout(); // Logout pengguna
+
+        // Izinkan akses akun Non Aktif khusus saat sedang di-impersonate oleh Developer yang aktif
+        $impersonatorId = $request->session()->get('impersonator_id');
+        if ($impersonatorId) {
+            $impersonator = User::find($impersonatorId);
+            if ($impersonator && $impersonator->isDeveloper() && $impersonator->status === 'Aktif') {
+                return $next($request);
+            }
+        }
+
+        $request->session()->forget([
+            'impersonator_id',
+            'impersonator_name',
+            'impersonator_email',
+            'impersonated_at',
+        ]);
+        Auth::logout();
 
         Session::flash('error', 'Kamu sudah tidak dapat mengakses');
         return redirect()->route('login');

@@ -66,6 +66,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'admin' => \App\Http\Middleware\Admin::class,
         'pemilik' => \App\Http\Middleware\Pemilik::class,
+        'developer' => \App\Http\Middleware\Developer::class,
         'Magang' => \App\Http\Middleware\Magang::class,
         'produksi' => \App\Http\Middleware\Produksi::class,
         'stockist' => \App\Http\Middleware\Stockist::class,

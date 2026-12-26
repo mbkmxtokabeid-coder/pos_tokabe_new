@@ -50,6 +50,12 @@ class LoginController extends Controller
     ]);
 
     if (auth()->attempt(['email' => $input['email'], 'password' => $input['password']])) {
+        $request->session()->forget([
+            'impersonator_id',
+            'impersonator_name',
+            'impersonator_email',
+            'impersonated_at',
+        ]);
         $request->session()->regenerate(); // regenerate session biar aman
 
         // Redirect ke halaman yang sebelumnya diminta (jika ada), atau ke default dashboard
@@ -58,6 +64,22 @@ class LoginController extends Controller
         return back()->with(['error' => 'Email-Address And Password Are Wrong!']);
     }
 }
+
+    public function logout(Request $request)
+    {
+        $request->session()->forget([
+            'impersonator_id',
+            'impersonator_name',
+            'impersonator_email',
+            'impersonated_at',
+        ]);
+
+        $this->guard()->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
 
 
     protected function defaultRedirect()

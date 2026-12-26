@@ -12,9 +12,6 @@ class ActivityLogController extends Controller
     public function index(Request $request)
     {
         $query = ActivityLog::query()
-            ->where(function ($q) {
-                $q->whereNull('user_role')->orWhere('user_role', '!=', 'Developer');
-            })
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 
@@ -63,8 +60,8 @@ class ActivityLogController extends Controller
             ->whereDate('created_at', $today)
             ->count();
 
-        // Opsi filter (sembunyikan akun Developer)
-        $users = User::where('role', '!=', 'Developer')->orderBy('nama')->get(['id', 'nama', 'role']);
+        // Opsi filter (termasuk akun Developer agar log Developer menyatu dengan Log Activity)
+        $users = User::orderBy('nama')->get(['id', 'nama', 'role']);
         $actions = ActivityLog::select('action')->distinct()->orderBy('action')->pluck('action');
         $modules = ActivityLog::select('module')->distinct()->orderBy('module')->pluck('module');
 
