@@ -1438,6 +1438,8 @@ class SptMasaController extends Controller
             'nomor_bpu.*'            => ['nullable', 'string', 'max:100'],
             'nama_lawan_transaksi'   => ['nullable', 'array'],
             'nama_lawan_transaksi.*' => ['nullable', 'string', 'max:255'],
+            'npwp_lawan'             => ['nullable', 'array'],
+            'npwp_lawan.*'           => ['nullable', 'string', 'max:50'],
             'dpp'                    => ['nullable', 'array'],
             'nominal_pph'            => ['nullable', 'array'],
             'keterangan'             => ['nullable', 'array'],
@@ -1458,6 +1460,7 @@ class SptMasaController extends Controller
         $files = $request->file('files', []);
         $manualNumbers = $request->input('nomor_bpu', []);
         $lawanList = $request->input('nama_lawan_transaksi', []);
+        $npwpList = $request->input('npwp_lawan', []);
         $dppList = $request->input('dpp', []);
         $pphList = $request->input('nominal_pph', []);
         $ketList = $request->input('keterangan', []);
@@ -1498,6 +1501,7 @@ class SptMasaController extends Controller
                 'spt_masa_id'          => $spt->id,
                 'nomor_bpu'            => $nomorBpu,
                 'nama_lawan_transaksi' => trim((string) ($lawanList[$idx] ?? '')) ?: null,
+                'npwp_lawan'           => trim((string) ($npwpList[$idx] ?? '')) ?: null,
                 'dpp'                  => $dppClean,
                 'nominal_pph'          => $pphClean,
                 'file_path'            => 'uploads/spt_masa_bpu/' . $storedName,
@@ -1507,6 +1511,18 @@ class SptMasaController extends Controller
             ]);
 
             $savedCount++;
+        }
+
+        // Opsional: sinkronkan total DPP & Nominal PPh pada Kode Billing dari jumlah semua BPU
+        if ($savedCount > 0 && $request->boolean('sync_total_to_spt')) {
+            $sumDpp = (int) $spt->buktiPotong()->sum('dpp');
+            $sumPph = (int) $spt->buktiPotong()->sum('nominal_pph');
+            if ($sumPph > 0 || $sumDpp > 0) {
+                $spt->update([
+                    'dpp'           => $sumDpp > 0 ? $sumDpp : $spt->dpp,
+                    'nominal_pajak' => $sumPph > 0 ? $sumPph : $spt->nominal_pajak,
+                ]);
+            }
         }
 
         if ($savedCount > 0 && empty($skippedNumbers)) {
@@ -1574,6 +1590,42 @@ class SptMasaController extends Controller
         $bpu->delete();
 
         Alert::success('Dihapus', "Bukti Potong (BPU) {$nomor} berhasil dihapus.");
+        return redirect()->back();
+    }
+
+    /**
+     * Sinkronkan Total DPP & Nominal PPh pada baris SPT Masa berdasarkan jumlah semua BPU tersimpan.
+     */
+    public function syncBuktiPotongTotal($id)
+    {
+        $spt = SptMasa::with('buktiPotong')->findOrFail($id);
+        $bpuList = $spt->buktiPotong;
+
+        if ($bpuList->isEmpty()) {
+            Alert::warning('Belum Ada BPU', 'Tidak ada Bukti Potong (BPU) untuk disinkronkan.');
+            return redirect()->back();
+        }
+
+        $sumDpp = (int) $bpuList->sum('dpp');
+        $sumPph = (int) $bpuList->sum('nominal_pph');
+
+        if ($sumDpp <= 0 && $sumPph <= 0) {
+            Alert::warning('Nominal Kosong', 'Seluruh BPU tersimpan belum memiliki nominal DPP/PPh.');
+            return redirect()->back();
+        }
+
+        $spt->update([
+            'dpp'           => $sumDpp > 0 ? $sumDpp : $spt->dpp,
+            'nominal_pajak' => $sumPph > 0 ? $sumPph : $spt->nominal_pajak,
+        ]);
+
+        Alert::success(
+            'Total Disinkronkan',
+            'DPP diperbarui menjadi Rp ' . number_format($spt->dpp, 0, ',', '.') .
+            ' dan PPh menjadi Rp ' . number_format($spt->nominal_pajak, 0, ',', '.') .
+            " (dari {$bpuList->count()} BPU)."
+        );
+
         return redirect()->back();
     }
 }

@@ -1062,6 +1062,7 @@
                                                 'nomor_billing' => $item->nomor_billing ?: '-',
                                                 'nominal_pajak' => (int) ($item->nominal_pajak ?? 0),
                                                 'store_url'     => route('spt-masa.bpu.store', $item->id),
+                                                'sync_url'      => route('spt-masa.bpu.sync', $item->id),
                                                 'items'         => $bpuList->map(function ($b) {
                                                     return [
                                                         'id'                   => $b->id,
@@ -1084,18 +1085,6 @@
                                             <span class="badge mt-1 py-0.5 px-1.5 fs-10" style="background: rgba(16, 185, 129, 0.12); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.25);">
                                                 NTPN: {{ $item->ntpn }}
                                             </span>
-                                        @endif
-                                        @if($isPph23Row || $bpuCount > 0)
-                                            <div class="mt-1">
-                                                <button type="button"
-                                                    class="badge border-0 py-1 px-2 fs-10 fw-semibold d-inline-flex align-items-center gap-1"
-                                                    style="cursor: pointer; background: {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.16)' : 'rgba(148, 163, 184, 0.14)' }}; color: {{ $bpuCount > 0 ? '#A5B4FC' : '#CBD5E1' }}; border: 1px solid {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.35)' : 'rgba(148, 163, 184, 0.3)' }} !important;"
-                                                    onclick='openModalBpu(@json($bpuPayload))'
-                                                    title="Kelola daftar Bukti Potong Unifikasi (BPU) untuk Kode Billing ini">
-                                                    <i class="ri-file-copy-2-line"></i>
-                                                    {{ $bpuCount > 0 ? ($bpuCount . ' Bukti Potong (BPU)') : '+ Upload BPU' }}
-                                                </button>
-                                            </div>
                                         @endif
                                         @if($item->keterangan)
                                             <small class="d-block text-muted fs-11 text-truncate" style="max-width: 220px;" title="{{ $item->keterangan }}">
@@ -1135,7 +1124,14 @@
                                             <div class="fs-12 mt-0.5">
                                                 <span class="text-muted">PPh Dipotong:</span>
                                                 <span class="text-white fw-semibold num-tabular">Rp {{ number_format($item->nominal_pajak, 0, ',', '.') }}</span>
-                                                @if($bpCodeMatch)
+                                                @if($bpuCount > 0)
+                                                    @php
+                                                        $firstBpuNo = optional($bpuList->first())->nomor_bpu;
+                                                    @endphp
+                                                    <small style="color: #A5B4FC;" class="ms-1">
+                                                        ({{ $firstBpuNo }}{{ $bpuCount > 1 ? ' +' . ($bpuCount - 1) . ' lainnya' : '' }})
+                                                    </small>
+                                                @elseif($bpCodeMatch)
                                                     <small style="color: #A5B4FC;" class="ms-1">({{ $bpCodeMatch }})</small>
                                                 @endif
                                                 @if($isPph23Row || $bpuCount > 0)
@@ -2610,21 +2606,39 @@
                     </div>
 
                     <div id="bpu_upload_preview_wrap" class="d-none mt-3">
+                        <div id="bpu_parse_status" class="fs-12 text-info mb-2 d-none">
+                            <i class="ri-loader-4-line me-1"></i>Membaca isi PDF BPPU secara otomatis (Nomor BPU, Lawan Transaksi, DPP, Nominal PPh)...
+                        </div>
                         <div class="table-responsive rounded border" style="border-color: #282E37 !important;">
                             <table class="table table-sm align-middle mb-0" style="color: #CBD5E1; font-size: 12.5px;">
                                 <thead style="background: #181E26; font-size: 11px; text-transform: uppercase;">
                                     <tr>
-                                        <th style="width: 36px;" class="text-center">#</th>
-                                        <th style="width: 185px;">Nomor BPU <span class="text-danger">*</span></th>
-                                        <th>File PDF</th>
-                                        <th style="width: 210px;">Lawan Transaksi (Opsional)</th>
-                                        <th style="width: 140px;">Nominal PPh (Opsional)</th>
+                                        <th style="width: 34px;" class="text-center">#</th>
+                                        <th style="width: 145px;">Nomor BPU <span class="text-danger">*</span></th>
+                                        <th style="width: 210px;">Lawan Transaksi</th>
+                                        <th style="width: 135px;">DPP (Rp)</th>
+                                        <th style="width: 130px;">Nominal PPh (Rp)</th>
+                                        <th>No. Dokumen / File</th>
                                     </tr>
                                 </thead>
                                 <tbody id="bpu_upload_preview_body"></tbody>
+                                <tfoot style="background: #181E26; border-top: 1px solid #282E37;">
+                                    <tr>
+                                        <td colspan="3" class="fw-semibold text-white text-end">Total Terbaca dari File:</td>
+                                        <td class="fw-bold text-white font-monospace text-end" id="bpu_preview_total_dpp">Rp 0</td>
+                                        <td class="fw-bold text-info font-monospace text-end" id="bpu_preview_total_pph">Rp 0</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
-                        <div class="d-flex justify-content-end mt-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="sync_total_to_spt" id="bpu_sync_total" value="1" checked>
+                                <label class="form-check-label fs-12 text-muted" for="bpu_sync_total">
+                                    Otomatis perbarui <strong>Total DPP &amp; Nominal PPh</strong> pada baris Kode Billing ini sesuai jumlah seluruh BPU
+                                </label>
+                            </div>
                             <button type="submit" class="btn btn-sm btn-success fw-semibold px-3">
                                 <i class="ri-save-3-line me-1"></i>Simpan Semua BPU
                             </button>
@@ -2633,9 +2647,17 @@
                 </form>
 
                 {{-- Tabel Daftar BPU Tersimpan --}}
-                <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                     <h6 class="text-white fw-semibold fs-13 mb-0"><i class="ri-list-check-2 text-info me-1"></i>Daftar Bukti Potong (BPU) Tersimpan</h6>
-                    <small class="text-muted fs-11" id="bpu_sum_compare"></small>
+                    <div class="d-flex align-items-center gap-2">
+                        <small class="text-muted fs-11" id="bpu_sum_compare"></small>
+                        <form id="formSyncBpuTotal" method="POST" class="d-none m-0">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-outline-info py-1 px-2 fs-11 fw-semibold" title="Perbarui DPP Pajak & PPh Dipotong di baris SPT sesuai total semua BPU">
+                                <i class="ri-refresh-line me-1"></i>Sinkronkan Total ke Baris SPT
+                            </button>
+                        </form>
+                    </div>
                 </div>
                 <div class="table-responsive rounded border" style="border-color: #282E37 !important;">
                     <table class="table table-hover align-middle mb-0" style="color: #CBD5E1; font-size: 13px;">
@@ -4547,9 +4569,80 @@
             .replace(/"/g, '&quot;');
     }
 
-    window.previewSelectedBpuFiles = function (input) {
+    async function parseCoretaxBpuPdf(file) {
+        const result = {
+            nomor_bpu: extractNomorBpuFromFilename(file.name),
+            nama_lawan: '',
+            npwp_lawan: '',
+            dpp: 0,
+            nominal_pph: 0,
+            no_dokumen: ''
+        };
+
+        if (!/\.pdf$/i.test(file.name)) return result;
+
+        try {
+            const pdfjs = await ensurePdfJsLoaded();
+            const buf = await file.arrayBuffer();
+            const pdf = await pdfjs.getDocument({ data: buf }).promise;
+            let fullText = '';
+            const maxPages = Math.min(pdf.numPages || 1, 2);
+            for (let p = 1; p <= maxPages; p++) {
+                const page = await pdf.getPage(p);
+                const tc = await page.getTextContent();
+                fullText += tc.items.map(it => it.str || '').join(' ') + '\n';
+            }
+
+            const norm = fullText.replace(/\s+/g, ' ').trim();
+
+            // Nomor BPU sebelum masa pajak (mis. "2609DHQWB 12-2026 TIDAK FINAL")
+            const mNomor = norm.match(/\b([A-Z0-9]{8,14})\s+\d{2}-\d{4}\s+(?:TIDAK\s+FINAL|FINAL)/i);
+            if (mNomor) result.nomor_bpu = mNomor[1].toUpperCase();
+
+            // A.1 NPWP / NIK
+            const mNpwp = norm.match(/A\.1\s+NPWP\s*\/\s*NIK\s*:\s*([0-9.\-]+)/i);
+            if (mNpwp) result.npwp_lawan = mNpwp[1].trim();
+
+            // A.2 NAMA lawan transaksi
+            const mNama = norm.match(/A\.2\s+NAMA\s*:\s*(.+?)\s+A\.3\s+NOMOR/i);
+            if (mNama) result.nama_lawan = mNama[1].trim();
+
+            // B.3 - B.7: Kode Objek Pajak (24-104-34) ... DPP TARIF PPH
+            const mTax = norm.match(/\b\d{2}-\d{3}-\d{2}\b[\s\S]*?(\d{1,3}(?:\.\d{3})+)\s+(\d+(?:[.,]\d+)?)\s+(\d{1,3}(?:\.\d{3})+)/);
+            if (mTax) {
+                result.dpp = parseInt(mTax[1].replace(/\./g, ''), 10) || 0;
+                result.nominal_pph = parseInt(mTax[3].replace(/\./g, ''), 10) || 0;
+            }
+
+            // B.9 Nomor Dokumen
+            const mDok = norm.match(/B\.9\s+Nomor\s+Dokumen\s*:\s*([^\s]+(?:\s+[^\s]+){0,3}?)(?:\s+B\.10|\s+Untuk\s+Instansi)/i);
+            if (mDok) result.no_dokumen = mDok[1].trim();
+        } catch (err) {
+            // Fallback ke ekstrak nama file jika PDF tidak terbaca
+        }
+
+        return result;
+    }
+
+    function recalcBpuPreviewTotals() {
+        let sumDpp = 0;
+        let sumPph = 0;
+        document.querySelectorAll('#bpu_upload_preview_body input[name^="dpp["]').forEach(function (el) {
+            sumDpp += parseInt((el.value || '').replace(/[^0-9]/g, ''), 10) || 0;
+        });
+        document.querySelectorAll('#bpu_upload_preview_body input[name^="nominal_pph["]').forEach(function (el) {
+            sumPph += parseInt((el.value || '').replace(/[^0-9]/g, ''), 10) || 0;
+        });
+        const elDpp = document.getElementById('bpu_preview_total_dpp');
+        const elPph = document.getElementById('bpu_preview_total_pph');
+        if (elDpp) elDpp.textContent = 'Rp ' + sumDpp.toLocaleString('id-ID');
+        if (elPph) elPph.textContent = 'Rp ' + sumPph.toLocaleString('id-ID');
+    }
+
+    window.previewSelectedBpuFiles = async function (input) {
         const wrap = document.getElementById('bpu_upload_preview_wrap');
         const tbody = document.getElementById('bpu_upload_preview_body');
+        const statusEl = document.getElementById('bpu_parse_status');
         if (!wrap || !tbody) return;
 
         const files = Array.from(input.files || []);
@@ -4559,29 +4652,49 @@
             return;
         }
 
+        wrap.classList.remove('d-none');
+        if (statusEl) statusEl.classList.remove('d-none');
+
+        const parsedList = await Promise.all(files.map(f => parseCoretaxBpuPdf(f)));
+
+        if (statusEl) statusEl.classList.add('d-none');
+
         tbody.innerHTML = files.map(function (file, idx) {
-            const autoNomor = extractNomorBpuFromFilename(file.name);
+            const parsed = parsedList[idx] || {};
+            const dppFmt = parsed.dpp > 0 ? parsed.dpp.toLocaleString('id-ID') : '';
+            const pphFmt = parsed.nominal_pph > 0 ? parsed.nominal_pph.toLocaleString('id-ID') : '';
             return `
                 <tr>
                     <td class="text-center text-muted">${idx + 1}</td>
                     <td>
                         <input type="text" name="nomor_bpu[${idx}]" class="form-control form-control-sm font-monospace fw-bold text-info"
-                               value="${escapeBpuHtml(autoNomor)}" required placeholder="Nomor BPU">
-                    </td>
-                    <td class="fs-12 text-truncate" style="max-width: 240px;" title="${escapeBpuHtml(file.name)}">
-                        <i class="ri-file-pdf-line text-danger me-1"></i>${escapeBpuHtml(file.name)}
+                               value="${escapeBpuHtml(parsed.nomor_bpu || '')}" required placeholder="Nomor BPU">
+                        <input type="hidden" name="npwp_lawan[${idx}]" value="${escapeBpuHtml(parsed.npwp_lawan || '')}">
                     </td>
                     <td>
-                        <input type="text" name="nama_lawan_transaksi[${idx}]" class="form-control form-control-sm" placeholder="Nama vendor / lawan">
+                        <input type="text" name="nama_lawan_transaksi[${idx}]" class="form-control form-control-sm"
+                               value="${escapeBpuHtml(parsed.nama_lawan || '')}" placeholder="Nama vendor / lawan">
                     </td>
                     <td>
-                        <input type="text" name="nominal_pph[${idx}]" class="form-control form-control-sm text-end" placeholder="0">
+                        <input type="text" name="dpp[${idx}]" class="form-control form-control-sm text-end font-monospace"
+                               value="${escapeBpuHtml(dppFmt)}" placeholder="0" oninput="recalcBpuPreviewTotals()">
+                    </td>
+                    <td>
+                        <input type="text" name="nominal_pph[${idx}]" class="form-control form-control-sm text-end font-monospace text-info fw-semibold"
+                               value="${escapeBpuHtml(pphFmt)}" placeholder="0" oninput="recalcBpuPreviewTotals()">
+                    </td>
+                    <td>
+                        <input type="text" name="keterangan[${idx}]" class="form-control form-control-sm mb-1"
+                               value="${escapeBpuHtml(parsed.no_dokumen || '')}" placeholder="No. dokumen / catatan">
+                        <div class="fs-11 text-muted text-truncate" style="max-width: 220px;" title="${escapeBpuHtml(file.name)}">
+                            <i class="ri-file-pdf-line text-danger me-1"></i>${escapeBpuHtml(file.name)}
+                        </div>
                     </td>
                 </tr>
             `;
         }).join('');
 
-        wrap.classList.remove('d-none');
+        recalcBpuPreviewTotals();
     };
 
     window.openModalBpu = function (payload) {
@@ -4605,11 +4718,17 @@
         document.getElementById('bpu_info_count').textContent = items.length + ' BPU';
 
         const totalPphBpu = items.reduce((acc, it) => acc + Number(it.nominal_pph || 0), 0);
+        const totalDppBpu = items.reduce((acc, it) => acc + Number(it.dpp || 0), 0);
         const compareEl = document.getElementById('bpu_sum_compare');
         if (compareEl) {
             compareEl.textContent = totalPphBpu > 0
-                ? ('Total PPh BPU tercatat: Rp ' + totalPphBpu.toLocaleString('id-ID'))
+                ? ('Total BPU: DPP Rp ' + totalDppBpu.toLocaleString('id-ID') + ' • PPh Rp ' + totalPphBpu.toLocaleString('id-ID'))
                 : '';
+        }
+        const syncForm = document.getElementById('formSyncBpuTotal');
+        if (syncForm) {
+            syncForm.action = payload.sync_url || '#';
+            syncForm.classList.toggle('d-none', !(items.length > 0 && (totalPphBpu > 0 || totalDppBpu > 0)));
         }
 
         const tbody = document.getElementById('bpu_saved_tbody');

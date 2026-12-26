@@ -216,6 +216,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/spt-masa/tarik-data-transaksi', [SptMasaController::class, 'tarikDataTransaksiAjax'])->name('spt-masa.tarik-data');
             Route::get('/spt-masa/{id}/dokumen', [SptMasaController::class, 'dokumen'])->name('spt-masa.dokumen');
             Route::post('/spt-masa/{id}/bukti-potong', [SptMasaController::class, 'storeBuktiPotong'])->name('spt-masa.bpu.store');
+            Route::post('/spt-masa/{id}/bukti-potong/sync', [SptMasaController::class, 'syncBuktiPotongTotal'])->name('spt-masa.bpu.sync');
             Route::get('/spt-masa/bukti-potong/{bpuId}/dokumen', [SptMasaController::class, 'dokumenBuktiPotong'])->name('spt-masa.bpu.dokumen');
             Route::delete('/spt-masa/bukti-potong/{bpuId}', [SptMasaController::class, 'destroyBuktiPotong'])->name('spt-masa.bpu.destroy');
             Route::post('/spt-masa', [SptMasaController::class, 'store'])->name('spt-masa.store');
