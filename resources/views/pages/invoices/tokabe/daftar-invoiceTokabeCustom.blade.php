@@ -1950,6 +1950,21 @@
 
     $(document).ready(function() {
         if ($('#scroll-horizontal-custom').length) {
+            const CUSTOM_LIST_STATE_KEY = 'tkb_custom_invoice_list_state';
+            const customUrlParams = new URLSearchParams(window.location.search);
+            const customQueryListPage = parseInt(customUrlParams.get('list_page') || '', 10);
+            let savedCustomListState = {};
+            try {
+                savedCustomListState = JSON.parse(sessionStorage.getItem(CUSTOM_LIST_STATE_KEY) || '{}') || {};
+            } catch (e) {
+                savedCustomListState = {};
+            }
+
+            const allowedCustomLengths = [10, 25, 50, 100, -1];
+            const initialCustomPageLength = allowedCustomLengths.includes(Number(savedCustomListState.length))
+                ? Number(savedCustomListState.length)
+                : 25;
+
             customDataTable = $('#scroll-horizontal-custom').DataTable({
                 autoWidth: false,
                 scrollX: false,
@@ -1963,7 +1978,7 @@
                     { width: '80px', targets: 14, className: 'text-center' }
                 ],
                 dom: "<'dataTables_controls_top'lf><'table-responsive mb-0't><'dataTables_controls_bottom'ip>",
-                pageLength: 25,
+                pageLength: initialCustomPageLength,
                 lengthMenu: [
                     [10, 25, 50, 100, -1],
                     [10, 25, 50, 100, "Semua"]
@@ -1983,6 +1998,55 @@
                         previous: "Sebelumnya"
                     }
                 }
+            });
+
+            function saveCustomInvoiceListState() {
+                if (!customDataTable) return;
+                const info = customDataTable.page.info();
+                if (!info) return;
+                try {
+                    sessionStorage.setItem(CUSTOM_LIST_STATE_KEY, JSON.stringify({
+                        page: info.page,
+                        length: info.length
+                    }));
+                } catch (e) {}
+            }
+
+            const initialCustomTargetPage = (!Number.isNaN(customQueryListPage) && customQueryListPage >= 1)
+                ? customQueryListPage - 1
+                : (Number.isInteger(savedCustomListState.page) && savedCustomListState.page >= 0 ? savedCustomListState.page : 0);
+
+            if (initialCustomTargetPage > 0) {
+                const customPageInfoInit = customDataTable.page.info();
+                const maxCustomPage = Math.max(0, (customPageInfoInit ? customPageInfoInit.pages : 1) - 1);
+                const clampedCustomPage = Math.min(initialCustomTargetPage, maxCustomPage);
+                if (clampedCustomPage > 0) {
+                    customDataTable.page(clampedCustomPage).draw('page');
+                }
+            }
+            saveCustomInvoiceListState();
+
+            customDataTable.on('page.dt length.dt', function() {
+                saveCustomInvoiceListState();
+            });
+
+            // Bawa nomor halaman aktif saat membuka halaman Edit / Tambah Invoice Custom
+            $(document).on('click', 'a[href*="editInvoiceTokabe"], a[href*="addInvoiceTokabeCustom"]', function() {
+                saveCustomInvoiceListState();
+                const info = customDataTable ? customDataTable.page.info() : null;
+                if (!info) return;
+                const currentPageNum = info.page + 1;
+                const rawHref = this.getAttribute('href');
+                if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) return;
+                try {
+                    const targetUrl = new URL(this.href, window.location.origin);
+                    if (currentPageNum > 1) {
+                        targetUrl.searchParams.set('list_page', String(currentPageNum));
+                    } else {
+                        targetUrl.searchParams.delete('list_page');
+                    }
+                    this.href = targetUrl.toString();
+                } catch (e) {}
             });
 
             // Nomor urut 1, 2, 3... selalu rapi berurutan saat sort/search dan paginasi

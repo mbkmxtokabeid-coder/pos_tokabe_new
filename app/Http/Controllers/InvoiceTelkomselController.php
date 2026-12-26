@@ -258,7 +258,8 @@ class InvoiceTelkomselController extends Controller
             DB::commit();
             Alert::success('Berhasil', "Invoice Telkomsel {$nomorInvoice} berhasil dibuat.");
 
-            return redirect()->route('list_invoice_tokabe');
+            $listPage = (int) $request->input('list_page', 0);
+            return redirect()->route('list_invoice_tokabe', $listPage > 1 ? ['list_page' => $listPage] : []);
         } catch (\Throwable $e) {
             DB::rollBack();
             Alert::error('Gagal Menyimpan', $e->getMessage());
@@ -319,10 +320,13 @@ class InvoiceTelkomselController extends Controller
     {
         $penjualan = PenjualanTokabe::where('is_telkomsel', true)->findOrFail($id);
 
+        $listPage = (int) $request->input('list_page', 0);
+        $listPageParams = $listPage > 1 ? ['list_page' => $listPage] : [];
+
         if (Auth::check() && Auth::user()->role === 'Admin' && $penjualan->approval !== 'Unlock') {
             Alert::error('Akses Ditolak', 'Invoice Telkomsel berstatus Terkunci. Silakan ajukan permintaan Unlock/Edit melalui WhatsApp terlebih dahulu.');
 
-            return redirect()->route('list_invoice_tokabe');
+            return redirect()->route('list_invoice_tokabe', $listPageParams);
         }
 
         $request->validate([
@@ -467,7 +471,7 @@ class InvoiceTelkomselController extends Controller
                 Alert::success('Berhasil', "Invoice Telkomsel {$penjualan->nomor_invoice} berhasil diperbarui.");
             }
 
-            return redirect()->route('list_invoice_tokabe');
+            return redirect()->route('list_invoice_tokabe', $listPageParams);
         } catch (\Throwable $e) {
             DB::rollBack();
             Alert::error('Gagal Memperbarui', $e->getMessage());

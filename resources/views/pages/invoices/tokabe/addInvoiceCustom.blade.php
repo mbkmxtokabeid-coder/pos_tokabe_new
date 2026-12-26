@@ -220,8 +220,8 @@ $(document).ready(function () {
             text: response.message,
             confirmButtonColor: "#6366F1",
           }).then(function () {
-            // Redirect ke /list-invoice/custom
-            window.location.href = "{{ route('list_invoice_tokabe_custom') }}";
+            // Redirect ke /list-invoice/custom (pertahankan nomor halaman list sebelumnya)
+            window.location.href = "{{ route('list_invoice_tokabe_custom', array_filter(['list_page' => request()->query('list_page')])) }}";
           });
         }
       },
@@ -708,7 +708,7 @@ $(document).ready(function () {
                                   </span>
                                 </button>
                                 <button type="button" id="btn-save-draft" class="btn btn-save-draft-tokabe"><i class="ri-draft-line align-bottom me-1"></i>Simpan Draf</button>
-                                <a href="{{ route('list_invoice_tokabe_custom') }}" class="btn btn-secondary btn-cancel-tokabe"><i class="ri-close-line align-bottom me-1"></i>Batal</a>
+                                <a href="{{ route('list_invoice_tokabe_custom', array_filter(['list_page' => request()->query('list_page')])) }}" class="btn btn-secondary btn-cancel-tokabe"><i class="ri-close-line align-bottom me-1"></i>Batal</a>
                                </div>
                              </div>
                             </form>

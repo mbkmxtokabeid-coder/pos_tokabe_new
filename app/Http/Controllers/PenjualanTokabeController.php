@@ -1663,12 +1663,15 @@ class PenjualanTokabeController extends Controller
     public function updateInvoice(Request $request, $id)
     {
         $penjualan = PenjualanTokabe::findOrFail($id);
+        $listPage = (int) $request->input('list_page', 0);
+        $listPageParams = $listPage > 1 ? ['list_page' => $listPage] : [];
+
         if (Auth::check() && Auth::user()->role === 'Admin' && $penjualan->approval !== 'Unlock') {
             Alert::error('Akses Ditolak', 'Invoice berstatus Terkunci. Silakan ajukan permintaan Unlock/Edit melalui WhatsApp terlebih dahulu.');
             if ($penjualan->is_custom == 1) {
-                return redirect()->route('list_invoice_tokabe_custom');
+                return redirect()->route('list_invoice_tokabe_custom', $listPageParams);
             }
-            return redirect()->route('list_invoice_tokabe');
+            return redirect()->route('list_invoice_tokabe', $listPageParams);
         }
 
         if ($request->has('item_id') && is_array($request->item_id)) {
@@ -1953,9 +1956,9 @@ class PenjualanTokabeController extends Controller
         
         Alert::success('Data Invoice Berhasil diUpdate');
         if ($penjualan->is_custom == 1) {
-            return redirect()->route('list_invoice_tokabe_custom');
+            return redirect()->route('list_invoice_tokabe_custom', $listPageParams);
         }
-        return redirect('list-invoice/tokabe');
+        return redirect()->route('list_invoice_tokabe', $listPageParams);
     }
     
     function ubahStatus($status, $id)

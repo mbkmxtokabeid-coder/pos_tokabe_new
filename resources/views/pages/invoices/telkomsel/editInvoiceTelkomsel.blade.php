@@ -107,6 +107,7 @@
                     <form method="POST" action="{{ route('update.inv.telkomsel', $inv->id) }}" id="telkomsel_edit_form">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="list_page" value="{{ request()->query('list_page') }}">
 
                         {{-- BAGIAN ATAS: INFORMASI INVOICE (KIRI), LOGO TKB & TELKOMSEL (KANAN), & DATA BILL TO / PAY TO --}}
                         <div class="card-body border-bottom border-bottom-dashed p-4">
@@ -494,7 +495,7 @@
                                         <i class="ri-save-3-line align-bottom me-1"></i>Perbarui Invoice Telkomsel
                                     </button>
                                 @endif
-                                <a href="{{ route('list_invoice_tokabe') }}" class="btn btn-secondary btn-cancel-tokabe">
+                                <a href="{{ route('list_invoice_tokabe', array_filter(['list_page' => request()->query('list_page')])) }}" class="btn btn-secondary btn-cancel-tokabe">
                                     <i class="ri-close-line align-bottom me-1"></i>Batal
                                 </a>
                             </div>

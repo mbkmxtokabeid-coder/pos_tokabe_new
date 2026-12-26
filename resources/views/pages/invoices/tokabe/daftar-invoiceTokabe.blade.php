@@ -3000,6 +3000,21 @@
             baseColumnDefs.unshift({ width: '38px', targets: 0, className: 'text-center' });
         }
 
+        const LIST_STATE_KEY = 'tkb_invoice_list_state';
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryListPage = parseInt(urlParams.get('list_page') || '', 10);
+        let savedListState = {};
+        try {
+            savedListState = JSON.parse(sessionStorage.getItem(LIST_STATE_KEY) || '{}') || {};
+        } catch (e) {
+            savedListState = {};
+        }
+
+        const allowedLengths = [10, 25, 50, 100, -1];
+        const initialPageLength = allowedLengths.includes(Number(savedListState.length))
+            ? Number(savedListState.length)
+            : 25;
+
         invoiceTable = $('#scroll-horizontal').DataTable({
             autoWidth: false,
             scrollX: false,
@@ -3008,7 +3023,7 @@
             order: [[4 + colOffset, 'desc']],
             columnDefs: baseColumnDefs,
             dom: "<'dataTables_controls_top'lf><'table-responsive mb-0't><'dataTables_controls_bottom'ip>",
-            pageLength: 25,
+            pageLength: initialPageLength,
             lengthMenu: [
                 [10, 25, 50, 100, -1],
                 [10, 25, 50, 100, "Semua"]
@@ -3028,6 +3043,55 @@
                     previous: "Sebelumnya"
                 }
             }
+        });
+
+        function saveInvoiceListState() {
+            if (!invoiceTable) return;
+            const info = invoiceTable.page.info();
+            if (!info) return;
+            try {
+                sessionStorage.setItem(LIST_STATE_KEY, JSON.stringify({
+                    page: info.page,
+                    length: info.length
+                }));
+            } catch (e) {}
+        }
+
+        const initialTargetPage = (!Number.isNaN(queryListPage) && queryListPage >= 1)
+            ? queryListPage - 1
+            : (Number.isInteger(savedListState.page) && savedListState.page >= 0 ? savedListState.page : 0);
+
+        if (initialTargetPage > 0) {
+            const pageInfoInit = invoiceTable.page.info();
+            const maxPage = Math.max(0, (pageInfoInit ? pageInfoInit.pages : 1) - 1);
+            const clampedPage = Math.min(initialTargetPage, maxPage);
+            if (clampedPage > 0) {
+                invoiceTable.page(clampedPage).draw('page');
+            }
+        }
+        saveInvoiceListState();
+
+        invoiceTable.on('page.dt length.dt', function() {
+            saveInvoiceListState();
+        });
+
+        // Bawa nomor halaman aktif saat membuka halaman Edit / Tambah Invoice
+        $(document).on('click', 'a[href*="editInvoiceTokabe"], a[href*="editInvoiceTelkomsel"], a[href*="addInvoiceTokabe"], a[href*="addInvoiceTelkomsel"]', function() {
+            saveInvoiceListState();
+            const info = invoiceTable ? invoiceTable.page.info() : null;
+            if (!info) return;
+            const currentPageNum = info.page + 1;
+            const rawHref = this.getAttribute('href');
+            if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) return;
+            try {
+                const targetUrl = new URL(this.href, window.location.origin);
+                if (currentPageNum > 1) {
+                    targetUrl.searchParams.set('list_page', String(currentPageNum));
+                } else {
+                    targetUrl.searchParams.delete('list_page');
+                }
+                this.href = targetUrl.toString();
+            } catch (e) {}
         });
 
         invoiceTable.on('draw', function() {

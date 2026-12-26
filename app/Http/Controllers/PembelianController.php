@@ -354,6 +354,16 @@ class PembelianController extends Controller
         return view('pages.pembelian.approval', compact('pembelian'));
     }
 
+    public function pelunasanPage($id)
+    {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat mengakses halaman konfirmasi pelunasan pembelian.');
+        }
+
+        $pembelian = Pembelian::with(['vendor', 'barang', 'pembayaran.anggaran', 'pembayaran.user'])->findOrFail($id);
+        return view('pages.pembelian.pelunasan', compact('pembelian'));
+    }
+
     public function deletePage($id)
     {
         if (!Auth::check() || !Auth::user()->isOwner()) {
@@ -391,8 +401,20 @@ class PembelianController extends Controller
             return redirect()->back()->with('error', 'Akses ditolak. Hanya Pemilik yang dapat melunasi transaksi pembelian.');
         }
 
-        DB::transaction(function () use ($id) {
+        $vendorId = null;
+        $nomorInv = '';
+        $alreadyLunas = false;
+
+        DB::transaction(function () use ($id, &$vendorId, &$nomorInv, &$alreadyLunas) {
             $pembelian = Pembelian::lockForUpdate()->findOrFail($id);
+            $vendorId = $pembelian->id_vendor;
+            $nomorInv = $pembelian->nomor_inv;
+
+            if ($pembelian->status === 'Lunas' && (float) $pembelian->sisa <= 0) {
+                $alreadyLunas = true;
+                return;
+            }
+
             $sisa = $pembelian->sisa;
 
             if ($sisa > 0) {
@@ -422,7 +444,13 @@ class PembelianController extends Controller
             ]);
         });
 
-        return back()->with('success', 'Pembelian berhasil dilunasi.');
+        if ($alreadyLunas) {
+            return redirect()->route('pembelian.vendor.show', $vendorId)
+                ->with('success', "Pembelian #{$nomorInv} sudah berstatus Lunas.");
+        }
+
+        return redirect()->route('pembelian.vendor.show', $vendorId)
+            ->with('success', "Pembelian #{$nomorInv} berhasil dilunasi.");
     }
 
     public function bayarCicilan(Request $request, $id)

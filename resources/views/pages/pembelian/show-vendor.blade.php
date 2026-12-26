@@ -574,9 +574,10 @@
                                 // Nomor WhatsApp Tujuan Terpusat (+62 811-6029-999)
                                 $waTarget = '628116029999';
 
-                                // Pesan Pengajuan Edit, Unlock, dan Delete via WhatsApp
+                                // Pesan Pengajuan Edit, Unlock, Pelunasan, dan Delete via WhatsApp
                                 $pesanEdit = urlencode("Halo, saya ingin mengajukan permintaan perubahan data (Edit) untuk riwayat pembelian *#{$item->nomor_inv}* dari vendor *{$vendor->nama_vendor}*. Mohon untuk segera ditinjau.\n\nKlik tautan berikut untuk membuka halaman persetujuan:\n" . url("/pembelian-approval/{$item->id}"));
                                 $pesanUnlock = urlencode("Halo, saya ingin meminta approval untuk membuka akses riwayat pembelian *#{$item->nomor_inv}* dari vendor *{$vendor->nama_vendor}*. Mohon untuk segera ditinjau.\n\nKlik tautan berikut untuk membuka halaman persetujuan:\n" . url("/pembelian-approval/{$item->id}"));
+                                $pesanPelunasan = urlencode("Halo, saya ingin mengajukan permintaan PELUNASAN untuk riwayat pembelian *#{$item->nomor_inv}* dari vendor *{$vendor->nama_vendor}* dengan sisa tagihan *Rp " . number_format($item->sisa, 0, ',', '.') . "*. Mohon untuk segera ditinjau.\n\nKlik tautan berikut untuk membuka halaman konfirmasi pelunasan:\n" . url("/pembelian-pelunasan/{$item->id}"));
                                 $pesanHapus = urlencode("Halo, saya ingin meminta persetujuan untuk MENGHAPUS riwayat pembelian *#{$item->nomor_inv}* dari vendor *{$vendor->nama_vendor}*. Mohon untuk segera ditinjau.\n\nKlik tautan berikut untuk membuka halaman konfirmasi hapus:\n" . url("/pembelian-delete/{$item->id}"));
                                 $deskripsiSearch = $item->barang->pluck('deskripsi')->filter()->implode(' ');
                             @endphp
@@ -780,13 +781,21 @@
                                                 </li>
                                             @endif
 
-                                            {{-- Lunasi (jika belum lunas) --}}
+                                            {{-- Lunasi (jika belum lunas): Pemilik lunasi langsung, Admin ajukan Request Pelunasan via WA ke Owner --}}
                                             @if($item->status !== 'Lunas')
-                                                <li>
-                                                    <a class="dropdown-item text-success" href="javascript:void(0)" onclick="confirmLunasi('{{ route('pembelian.lunas', $item->id) }}')">
-                                                        <i class="ri-check-line fs-15 text-success"></i>Lunasi
-                                                    </a>
-                                                </li>
+                                                @if($isOwner)
+                                                    <li>
+                                                        <a class="dropdown-item text-success" href="javascript:void(0)" onclick="confirmLunasi('{{ route('pembelian.lunas', $item->id) }}')">
+                                                            <i class="ri-check-line fs-15 text-success"></i>Lunasi
+                                                        </a>
+                                                    </li>
+                                                @else
+                                                    <li>
+                                                        <a class="dropdown-item text-success fw-semibold" href="https://web.whatsapp.com/send?phone={{ $waTarget }}&text={{ $pesanPelunasan }}" target="_blank" rel="noopener noreferrer">
+                                                            <i class="ri-whatsapp-line fs-15 text-success"></i>Request Pelunasan (WA)
+                                                        </a>
+                                                    </li>
+                                                @endif
                                             @endif
 
                                             {{-- Hapus: Pemilik hapus langsung, Admin wajib Request Hapus via WA (+62 811-6029-999) --}}

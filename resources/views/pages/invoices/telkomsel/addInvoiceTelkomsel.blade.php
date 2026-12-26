@@ -65,6 +65,7 @@
                 <div class="card mb-4">
                     <form method="POST" action="{{ route('store.inv.telkomsel') }}" id="telkomselForm">
                         @csrf
+                        <input type="hidden" name="list_page" value="{{ request()->query('list_page') }}">
 
                         {{-- BAGIAN ATAS: INFORMASI INVOICE (KIRI), LOGO TKB (KANAN), & DATA BILL TO / DOKUMEN TELKOMSEL --}}
                         <div class="card-body border-bottom border-bottom-dashed p-4">
@@ -399,7 +400,7 @@
                                 <button type="submit" id="simpan" class="btn btn-primary btn-simpan-tokabe">
                                     <i class="ri-save-3-line align-bottom me-1"></i>Simpan Invoice Telkomsel
                                 </button>
-                                <a href="{{ route('list_invoice_tokabe') }}" class="btn btn-secondary btn-cancel-tokabe">
+                                <a href="{{ route('list_invoice_tokabe', array_filter(['list_page' => request()->query('list_page')])) }}" class="btn btn-secondary btn-cancel-tokabe">
                                     <i class="ri-close-line align-bottom me-1"></i>Batal
                                 </a>
                             </div>

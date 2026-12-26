@@ -88,6 +88,7 @@
                            <form action="{{ route('update-invoiceTokabe',['id'=> $inv->id]) }}" method ="POST" enctype="multipart/form-data" id="invoice_form" data-invoice-id="{{ $inv->id }}">
                             @csrf
                             @method('put')
+                            <input type="hidden" name="list_page" value="{{ request()->query('list_page') }}">
                              <div class="card-body border-bottom border-bottom-dashed p-4">
                                <div class="row">
                                  <div class="col-lg-6">
@@ -683,7 +684,7 @@
                                           <i class="ri-save-line align-bottom me-1"></i>Simpan & Kunci Faktur Pajak
                                       </button>
                                   @endif
-                                  <a href="{{ $inv->is_custom == 1 ? route('list_invoice_tokabe_custom') : route('list_invoice_tokabe') }}" class="btn btn-secondary btn-cancel-tokabe"><i class="ri-close-line align-bottom me-1"></i>Kembali</a>
+                                  <a href="{{ $inv->is_custom == 1 ? route('list_invoice_tokabe_custom', array_filter(['list_page' => request()->query('list_page')])) : route('list_invoice_tokabe', array_filter(['list_page' => request()->query('list_page')])) }}" class="btn btn-secondary btn-cancel-tokabe"><i class="ri-close-line align-bottom me-1"></i>Kembali</a>
                                 </div>
                              </div>
                             </form>

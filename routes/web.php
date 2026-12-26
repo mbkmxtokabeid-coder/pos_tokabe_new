@@ -152,7 +152,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/pembelian/{id}/edit', [PembelianController::class, 'edit'])->name('pembelian.edit');
             Route::put('/pembelian/{id}', [PembelianController::class, 'update'])->name('pembelian.update');
             Route::delete('/pembelian/{id}', [PembelianController::class, 'destroy'])->middleware('role:Pemilik')->name('pembelian.destroy');
-            Route::get('/pembelian/{id}/lunas', [PembelianController::class, 'lunas'])->middleware('role:Pemilik')->name('pembelian.lunas');
+            Route::match(['get', 'post'], '/pembelian/{id}/lunas', [PembelianController::class, 'lunas'])->middleware('role:Pemilik')->name('pembelian.lunas');
             // CICILAN PEMBELIAN
             Route::post('/pembelian/{id}/cicilan', [PembelianController::class, 'bayarCicilan'])->name('pembelian.cicilan.store');
             Route::post('/pembelian-cicilan/{id}/approve', [PembelianController::class, 'approveCicilan'])->middleware('role:Pemilik')->name('pembelian.cicilan.approve');
@@ -162,6 +162,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/ubah-status-unlock-pembelian/{id}', [PembelianController::class, 'unlock'])->middleware('role:Pemilik')->name('pembelian.unlock');
             Route::get('/ubah-status-lock-pembelian/{id}', [PembelianController::class, 'lock'])->middleware('role:Pemilik')->name('pembelian.lock');
             Route::get('/pembelian-approval/{id}', [PembelianController::class, 'approvalPage'])->middleware('role:Pemilik')->name('pembelian.approval.page');
+            Route::get('/pembelian-pelunasan/{id}', [PembelianController::class, 'pelunasanPage'])->middleware('role:Pemilik')->name('pembelian.pelunasan.page');
             Route::get('/pembelian-delete/{id}', [PembelianController::class, 'deletePage'])->middleware('role:Pemilik')->name('pembelian.delete.page');
             Route::post('/pembelian/vendor', [PembelianController::class, 'storeVendor'])->name('pembelian.vendor.store');
             Route::put('/pembelian/vendor/{id}', [PembelianController::class, 'updateVendor'])->name('pembelian.vendor.update');
