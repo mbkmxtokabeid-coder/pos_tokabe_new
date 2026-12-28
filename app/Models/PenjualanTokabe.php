@@ -131,11 +131,51 @@ class PenjualanTokabe extends Model
 
     /**
      * PPN dipungut oleh Pemungut (WAPU) — Kode Faktur 02 / 03: PPN tidak ditagihkan ke kas.
+     * Aman untuk instance model Eloquent maupun stdClass dari DB::table().
+     */
+    public static function isWapuInvoice(object $inv): bool
+    {
+        return (float) ($inv->ppn ?? 0) > 0
+            && in_array((string) ($inv->kode_ppn ?? ''), ['02', '03'], true);
+    }
+
+    /**
+     * Nominal PPh (Rupiah) yang benar-benar dipotong. Mendukung PPh khusus item jasa
+     * dengan menurunkannya dari total tersimpan; fallback ke persen × DPP untuk data lama.
+     * Aman untuk instance model Eloquent maupun stdClass dari DB::table().
+     */
+    public static function calcPphNominal(object $inv): int
+    {
+        $pct = (float) ($inv->pph ?? 0);
+        if ($pct <= 0) {
+            return 0;
+        }
+
+        $totalHarga = (float) ($inv->total_harga ?? 0);
+        $fullPph = (int) round($totalHarga * $pct / 100);
+        $hasLegacyAdj = (float) ($inv->diskon ?? 0) > 0 || (float) ($inv->potongan ?? 0) > 0;
+        if ($hasLegacyAdj) {
+            return $fullPph;
+        }
+
+        $ppnPct = (float) ($inv->ppn ?? 0);
+        $ppnNom = $ppnPct > 0 ? (int) round($totalHarga * $ppnPct / 100) : 0;
+        $ppnTagih = self::isWapuInvoice($inv) ? 0 : $ppnNom;
+        $derived = (int) round(
+            $totalHarga + $ppnTagih
+            + (float) ($inv->biaya_express ?? 0) + (float) ($inv->ongkir ?? 0)
+            - (float) ($inv->total_pembayaran ?? 0)
+        );
+
+        return ($derived > 0 && $derived <= $fullPph + 1) ? $derived : $fullPph;
+    }
+
+    /**
+     * PPN dipungut oleh Pemungut (WAPU) — Kode Faktur 02 / 03: PPN tidak ditagihkan ke kas.
      */
     public function getIsWapuAttribute(): bool
     {
-        return (float) ($this->ppn ?? 0) > 0
-            && in_array((string) ($this->kode_ppn ?? ''), ['02', '03'], true);
+        return self::isWapuInvoice($this);
     }
 
     /**
@@ -153,25 +193,7 @@ class PenjualanTokabe extends Model
      */
     public function getPphNominalCalcAttribute(): int
     {
-        $pct = (float) ($this->pph ?? 0);
-        if ($pct <= 0) {
-            return 0;
-        }
-
-        $fullPph = (int) round($this->total_harga * $pct / 100);
-        $hasLegacyAdj = (float) ($this->diskon ?? 0) > 0 || (float) ($this->potongan ?? 0) > 0;
-        if ($hasLegacyAdj) {
-            return $fullPph;
-        }
-
-        $ppnTagih = $this->is_wapu ? 0 : $this->ppn_nominal_calc;
-        $derived = (int) round(
-            (float) $this->total_harga + $ppnTagih
-            + (float) ($this->biaya_express ?? 0) + (float) ($this->ongkir ?? 0)
-            - (float) $this->total_pembayaran
-        );
-
-        return ($derived > 0 && $derived <= $fullPph + 1) ? $derived : $fullPph;
+        return self::calcPphNominal($this);
     }
 
     /**

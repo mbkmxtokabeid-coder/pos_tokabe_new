@@ -187,7 +187,7 @@ class PenjualanTokabeController extends Controller
             }
 
             if ($hasPph) {
-                $nominalPph = $inv->pph_nominal_calc;
+                $nominalPph = PenjualanTokabe::calcPphNominal($inv);
                 $pphTotal += $nominalPph;
                 $pphTotalCount++;
             }
@@ -739,7 +739,7 @@ class PenjualanTokabeController extends Controller
             }
 
             if ($hasPph) {
-                $nominalPph = $inv->pph_nominal_calc;
+                $nominalPph = PenjualanTokabe::calcPphNominal($inv);
                 $pphTotal += $nominalPph;
                 $pphTotalCount++;
             }
@@ -903,7 +903,7 @@ class PenjualanTokabeController extends Controller
             }
 
             if ($hasPph) {
-                $nominalPph = $inv->pph_nominal_calc;
+                $nominalPph = PenjualanTokabe::calcPphNominal($inv);
                 $pphTotal += $nominalPph;
                 $pphTotalCount++;
             }
@@ -1153,7 +1153,7 @@ class PenjualanTokabeController extends Controller
             }
 
             if ($hasPph) {
-                $nominalPph = $inv->pph_nominal_calc;
+                $nominalPph = PenjualanTokabe::calcPphNominal($inv);
                 $pphTotal += $nominalPph;
                 $pphTotalCount++;
             }
