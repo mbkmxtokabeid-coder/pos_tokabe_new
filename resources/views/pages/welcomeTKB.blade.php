@@ -8,39 +8,39 @@
    ========================================================================== */
 
 :root {
-    /* 1. Surfaces & Backgrounds (Flat Dark Slate Palette) */
+    /* 1. Surfaces & Backgrounds (Neutral Dark Slate — Menyatu Mulus dengan Sidebar) */
     --bg-app: #0C0F14;
     --bg-surface: #12161D;
     --bg-surface-2: #181D26;
     --bg-hover: rgba(255, 255, 255, 0.04);
-    --bg-active: #242C38;
+    --bg-active: #222936;
 
     /* 2. Borders (1px Precision, No Glow) */
     --border-subtle: #232A35;
     --border-default: #232A35;
     --border-strong: #2F3744;
-    --border-focus: #6B73F0;
+    --border-focus: #109950;
 
     /* 3. Typography Colors */
-    --text-primary: #E8EBF0;
+    --text-primary: #F1F5F9;
     --text-secondary: #9AA4B2;
     --text-tertiary: #6B7686;
     --text-disabled: #4A5361;
 
-    /* 4. Single Accent Color (Indigo #6B73F0) */
-    --brand: #6B73F0;
-    --brand-hover: #7E85F4;
-    --brand-pressed: #5A62DB;
-    --brand-subtle: rgba(107, 115, 240, 0.12);
-    --brand-border: rgba(107, 115, 240, 0.28);
+    /* 4. Single Accent Color (Hijau TKB #109950 — Matang & Nyaman di Mata) */
+    --brand: #109950;
+    --brand-hover: #14B25E;
+    --brand-pressed: #0C7E41;
+    --brand-subtle: rgba(16, 153, 80, 0.14);
+    --brand-border: rgba(16, 153, 80, 0.34);
 
     /* 5. Chart Second Series & Semantic Status (10-14% Alpha Tints) */
-    --chart-series-2: #34C28B;
+    --chart-series-2: #2DD4BF;
 
-    --success: #34C28B;
-    --success-subtle: rgba(52, 194, 139, 0.12);
-    --success-border: rgba(52, 194, 139, 0.28);
-    --success-text: #34C28B;
+    --success: #16A34A;
+    --success-subtle: rgba(22, 163, 74, 0.14);
+    --success-border: rgba(22, 163, 74, 0.30);
+    --success-text: #4ADE80;
 
     --warning: #E3A33B;
     --warning-subtle: rgba(227, 163, 59, 0.12);
@@ -52,10 +52,10 @@
     --danger-border: rgba(229, 88, 107, 0.28);
     --danger-text: #E5586B;
 
-    --info: #5B9DF0;
-    --info-subtle: rgba(91, 157, 240, 0.12);
-    --info-border: rgba(91, 157, 240, 0.28);
-    --info-text: #5B9DF0;
+    --info: #38BDF8;
+    --info-subtle: rgba(56, 189, 248, 0.12);
+    --info-border: rgba(56, 189, 248, 0.28);
+    --info-text: #38BDF8;
 
     /* 6. Radii & Shadows (Flat, Minimalist) */
     --radius-control: 8px;
@@ -64,7 +64,7 @@
     --radius-full: 9999px;
 
     --shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.45);
-    --focus-ring: 0 0 0 2px rgba(107, 115, 240, 0.35);
+    --focus-ring: 0 0 0 2px rgba(16, 153, 80, 0.35);
 
     /* 7. Motion & Easing Tokens */
     --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -75,21 +75,21 @@
 
 /* Light Theme Variables Fallback */
 [data-theme="light"] {
-    --bg-app: #F8FAFC;
+    --bg-app: #F2F6F3;
     --bg-surface: #FFFFFF;
-    --bg-surface-2: #F1F5F9;
+    --bg-surface-2: #EEF4F0;
     --bg-hover: rgba(0, 0, 0, 0.03);
-    --border-subtle: #E2E8F0;
-    --border-default: #CBD5E1;
-    --border-strong: #94A3B8;
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-tertiary: #64748B;
-    --text-disabled: #94A3B8;
-    --brand: #4F46E5;
-    --brand-hover: #4338CA;
-    --brand-subtle: rgba(79, 70, 229, 0.08);
-    --brand-border: rgba(79, 70, 229, 0.24);
+    --border-subtle: #DCE7E0;
+    --border-default: #CBDCD2;
+    --border-strong: #9AB5A5;
+    --text-primary: #1B2A22;
+    --text-secondary: #4B6054;
+    --text-tertiary: #6C8276;
+    --text-disabled: #9AB5A5;
+    --brand: #009944;
+    --brand-hover: #007A36;
+    --brand-subtle: rgba(0, 153, 68, 0.10);
+    --brand-border: rgba(0, 153, 68, 0.26);
 }
 
 /* Layout Background & Footer Consistency */
@@ -211,10 +211,10 @@ body,
     transform: scale(0.98);
 }
 .segmented-item.active {
-    background: var(--brand-subtle);
-    color: #ffffff;
+    background: var(--brand);
+    color: #FFFFFF;
     font-weight: 600;
-    border: 1px solid var(--brand-border);
+    border: 1px solid var(--brand);
 }
 
 /* Custom Filter Button (Standalone with Chevron) */
@@ -459,9 +459,9 @@ body,
     border: 1px solid var(--warning-border);
 }
 .badge-tax-ppn_pph {
-    background: rgba(129, 140, 248, 0.12);
-    color: #818CF8;
-    border: 1px solid rgba(129, 140, 248, 0.25);
+    background: rgba(16, 153, 80, 0.14);
+    color: #4ADE80;
+    border: 1px solid rgba(16, 153, 80, 0.30);
 }
 .badge-tax-tanpa_pajak {
     background: rgba(107, 118, 134, 0.12);
@@ -659,7 +659,13 @@ body,
             <div class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                        <h4 class="mb-sm-0">Dashboard Tokabe</h4>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ asset('images/LogoTKB.png') }}" alt="Logo TKB" style="width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(16, 153, 80, 0.5);">
+                            <div>
+                                <h4 class="mb-0" style="color: #F8FAFC;">Dashboard Tokabe</h4>
+                                <span class="fs-11" style="color: #9AA4B2;">PT. Total Karya Berkah</span>
+                            </div>
+                        </div>
 
                         <div class="page-title-right">
                             <ol class="breadcrumb m-0">
@@ -839,7 +845,7 @@ body,
                                         <div class="col-xl-4 col-lg-5 ps-xl-3 d-flex flex-column justify-content-between">
                                             <div>
                                                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
-                                                    <h5 class="fs-15 mb-0 fw-semibold" style="color: #F8FAFC !important;">
+                                                    <h5 class="fs-15 mb-0 fw-semibold" style="color: var(--text-primary);">
                                                         <i class="ri-pie-chart-line me-1" style="color: var(--brand);"></i> Struktur Status Pembayaran
                                                     </h5>
                                                     <span class="badge-tint badge-tint-neutral text-nowrap" id="periode" style="white-space: nowrap;">
@@ -854,30 +860,30 @@ body,
                                                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom payment-status-row" style="border-color: var(--border-subtle) !important;">
                                                     <div class="d-flex align-items-center">
                                                         <span class="d-inline-block rounded-circle me-2" style="width: 8px; height: 8px; background: var(--success);"></span>
-                                                        <span class="fs-13 fw-medium" style="color: #E2E8F0 !important;">Terbayar</span>
+                                                        <span class="fs-13 fw-medium" style="color: var(--text-secondary);">Terbayar</span>
                                                     </div>
                                                     <div class="d-flex align-items-center gap-2 ms-auto">
-                                                        <span class="fw-bold fs-13 tabular-nums" style="color: #FFFFFF !important;" id="terbayar">Rp 0</span>
+                                                        <span class="fw-bold fs-13 tabular-nums" style="color: var(--text-primary);" id="terbayar">Rp 0</span>
                                                         <span class="badge-tint badge-tint-success" id="persenTerbayar">0.00%</span>
                                                     </div>
                                                 </div>
                                                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom payment-status-row" style="border-color: var(--border-subtle) !important;">
                                                     <div class="d-flex align-items-center">
                                                         <span class="d-inline-block rounded-circle me-2" style="width: 8px; height: 8px; background: var(--warning);"></span>
-                                                        <span class="fs-13 fw-medium" style="color: #E2E8F0 !important;">Belum Bayar</span>
+                                                        <span class="fs-13 fw-medium" style="color: var(--text-secondary);">Belum Bayar</span>
                                                     </div>
                                                     <div class="d-flex align-items-center gap-2 ms-auto">
-                                                        <span class="fw-bold fs-13 tabular-nums" style="color: #FFFFFF !important;" id="belumTerbayar">Rp 0</span>
+                                                        <span class="fw-bold fs-13 tabular-nums" style="color: var(--text-primary);" id="belumTerbayar">Rp 0</span>
                                                         <span class="badge-tint badge-tint-warning" id="persenBlmTerbayar">0.00%</span>
                                                     </div>
                                                 </div>
                                                 <div class="d-flex justify-content-between align-items-center py-2 payment-status-row">
                                                     <div class="d-flex align-items-center">
                                                         <span class="d-inline-block rounded-circle me-2" style="width: 8px; height: 8px; background: #6B7686;"></span>
-                                                        <span class="fs-13 fw-medium" style="color: #E2E8F0 !important;">Batal</span>
+                                                        <span class="fs-13 fw-medium" style="color: var(--text-secondary);">Batal</span>
                                                     </div>
                                                     <div class="d-flex align-items-center gap-2 ms-auto">
-                                                        <span class="fw-bold fs-13 tabular-nums" style="color: #CBD5E1 !important;" id="batal">Rp 0</span>
+                                                        <span class="fw-bold fs-13 tabular-nums" style="color: var(--text-primary);" id="batal">Rp 0</span>
                                                         <span class="badge-tint badge-tint-neutral" id="persenBatal">0.00%</span>
                                                     </div>
                                                 </div>
@@ -1813,7 +1819,7 @@ body,
                             }
                         }
                     },
-                    colors: ['#6B73F0', '#34C28B', '#E3A33B'],
+                    colors: ['#109950', '#2DD4BF', '#E3A33B'],
                     legend: { show: false }
                 });
                 singleStatusChart.render();
@@ -1860,7 +1866,7 @@ body,
 
                     const jenisLabels = sortedJenis.map(j => j.label);
                     const jenisValues = sortedJenis.map(j => j.total_nominal);
-                    const jenisColors = ['#6B73F0', '#34C28B', '#E3A33B', '#5B9DF0', '#9AA4B2', '#818CF8'];
+                    const jenisColors = ['#109950', '#2DD4BF', '#E3A33B', '#38BDF8', '#9AA4B2', '#4ADE80'];
 
                     singleJenisChart = new ApexCharts(document.querySelector('#chart-pembelian-single-jenis'), {
                         chart: {
@@ -2046,7 +2052,7 @@ body,
                         }
                     }
                 },
-                colors: ['#6B73F0'], // Single accent Indigo
+                colors: ['#109950'], // Hijau TKB
                 responsive: [
                     {
                         breakpoint: 576,
@@ -2120,11 +2126,11 @@ body,
                 html += `
                     <tr class="${isSelected ? 'active-vendor-row' : ''}" onclick="toggleVendorFilter('${escapedVendor}')" title="Klik untuk fokus ke vendor ${row.nama_vendor}">
                         <td class="ps-3 text-start text-truncate" style="max-width: 170px;">
-                            <span class="fw-medium vendor-name-text" style="color: #F8FAFC !important; font-size: 13px;">${row.nama_vendor}</span>
+                            <span class="fw-medium vendor-name-text" style="color: var(--text-primary); font-size: 13px;">${row.nama_vendor}</span>
                         </td>
-                        <td class="text-end tabular-nums fs-13" style="color: #CBD5E1 !important;">${formatRupiah(total)}</td>
+                        <td class="text-end tabular-nums fs-13" style="color: var(--text-secondary);">${formatRupiah(total)}</td>
                         <td class="pe-3 text-end tabular-nums fs-13">
-                            <span class="fw-semibold" style="color: #FFFFFF !important;">${formatRupiah(sisa)}</span>
+                            <span class="fw-semibold" style="color: var(--text-primary);">${formatRupiah(sisa)}</span>
                             <div class="vendor-mini-bar-track ms-auto mt-1">
                                 <div class="vendor-mini-bar-fill" style="width: ${pctMax}%"></div>
                             </div>
@@ -2152,6 +2158,34 @@ body,
         document.addEventListener('DOMContentLoaded', () => {
             renderPembelianInvoiceChart();
             renderVendorTable();
+        });
+
+        // Sinkronkan warna ApexCharts saat user mengganti Light / Dark Mode
+        window.addEventListener('tokabe-theme-changed', function (e) {
+            const isLight = (e.detail && e.detail.theme === 'light');
+            const labelColor = isLight ? '#52665B' : '#9AA4B2';
+            const gridColor = isLight ? '#DCE6DF' : '#232A35';
+            const strokeBg = isLight ? '#FFFFFF' : '#12161D';
+            const tooltipTheme = isLight ? 'light' : 'dark';
+
+            if (typeof ApexCharts !== 'undefined' && typeof ApexCharts.exec === 'function') {
+                document.querySelectorAll('.apex-charts').forEach(function (el) {
+                    if (el.id) {
+                        try {
+                            ApexCharts.exec(el.id, 'updateOptions', {
+                                tooltip: { theme: tooltipTheme },
+                                grid: { borderColor: gridColor },
+                                xaxis: { labels: { style: { colors: labelColor } } },
+                                yaxis: { labels: { style: { colors: labelColor } } },
+                                stroke: { colors: [strokeBg] }
+                            }, false, false);
+                        } catch (err) {}
+                    }
+                });
+            }
+            if (typeof renderPembelianInvoiceChart === 'function') {
+                renderPembelianInvoiceChart();
+            }
         });
     </script>
     <!-- html2canvas & Exporter -->

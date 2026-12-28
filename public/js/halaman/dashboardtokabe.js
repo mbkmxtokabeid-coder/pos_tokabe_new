@@ -1,3 +1,11 @@
+// Helper cek apakah Light Mode aktif
+function isTkbLightMode() {
+    return document.documentElement.getAttribute('data-theme') === 'light';
+}
+function getTkbChartTheme() {
+    return isTkbLightMode() ? 'light' : 'dark';
+}
+
 // ==========================================================================
 // GLOBAL INDONESIAN NUMBER & CURRENCY FORMATTERS (Intl.NumberFormat id-ID)
 // ==========================================================================
@@ -154,10 +162,10 @@ var options,
                 borderColor: 'rgba(255, 255, 255, 0.05)',
                 strokeDashArray: 3
             },
-            colors: ['#6B73F0'],
+            colors: ['#109950'],
             legend: { show: false },
             tooltip: {
-                theme: 'dark',
+                theme: getTkbChartTheme(),
                 y: {
                     formatter: function (val) {
                         return formatRupiah(val);
@@ -181,7 +189,7 @@ var options, charts,
                     ? [datasMonthJS[0] || 0, datasMonthJS[1] || 0, datasMonthJS[2] || 0]
                     : [0, 0, 0]),
             labels: ["Terbayar", "Belum Bayar", "Batal"],
-            colors: ["#34C28B", "#E3A33B", "#6B7686"],
+            colors: ["#109950", "#E3A33B", "#6B7686"],
             stroke: {
                 width: 2,
                 colors: ['#12161D']
@@ -230,7 +238,7 @@ var options, charts,
             legend: { show: false },
             dataLabels: { enabled: false },
             tooltip: {
-                theme: 'dark',
+                theme: getTkbChartTheme(),
                 y: {
                     formatter: function (val, opts) {
                         const total = opts.globals.seriesTotals.reduce(function (a, b) { return a + b; }, 0);
@@ -352,7 +360,7 @@ function renderNetIncomeChartAndSummary(dataset, periodLabelText, axisMode) {
                     itemMargin: { horizontal: 8, vertical: 0 }
                 },
                 tooltip: {
-                    theme: 'dark',
+                    theme: getTkbChartTheme(),
                     shared: true,
                     intersect: false,
                     y: {
@@ -1293,10 +1301,10 @@ function renderItemChart(items) {
                 }
             }
         },
-        colors: ['#6B73F0'], // Single Accent Indigo
+        colors: ['#109950'], // Hijau TKB
         legend: { show: false },
         tooltip: {
-            theme: 'dark',
+            theme: getTkbChartTheme(),
             custom: function (opts) {
                 const item = top10[opts.dataPointIndex];
                 if (!item) return '';
@@ -1305,24 +1313,31 @@ function renderItemChart(items) {
                 const qtyFormatted = new Intl.NumberFormat('id-ID').format(item.total_qty) + ' Unit';
                 const nominalFormatted = formatRupiah(item.total_nominal);
                 const trxFormatted = item.total_transaksi ? new Intl.NumberFormat('id-ID').format(item.total_transaksi) + ' transaksi' : '';
+                const isLight = isTkbLightMode();
+                const bg = isLight ? '#FFFFFF' : '#181D26';
+                const brd = isLight ? '#CBDAD0' : '#232A35';
+                const titleClr = isLight ? '#1A2B22' : '#E8EBF0';
+                const subClr = isLight ? '#465B50' : '#9AA4B2';
+                const valClr = isLight ? '#007534' : '#34D399';
+                const shadow = isLight ? '0 10px 25px rgba(15,42,26,0.14)' : '0 10px 25px rgba(0,0,0,0.45)';
 
                 return `
-          <div style="background: #181D26; border: 1px solid #232A35; border-radius: 8px; padding: 10px 14px; font-family: inherit; min-width: 210px; box-shadow: 0 10px 25px rgba(0,0,0,0.45);">
-            <div style="font-weight: 600; font-size: 13px; color: #E8EBF0; margin-bottom: 4px;">${item.label}</div>
+          <div style="background: ${bg}; border: 1px solid ${brd}; border-radius: 8px; padding: 10px 14px; font-family: inherit; min-width: 210px; box-shadow: ${shadow};">
+            <div style="font-weight: 600; font-size: 13px; color: ${titleClr}; margin-bottom: 4px;">${item.label}</div>
             <div style="margin-bottom: 8px;">
               <span class="badge-tint badge-tint-neutral" style="font-size: 11px;">
                 ${taxBadgeText}
               </span>
             </div>
-            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #9AA4B2;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: ${subClr};">
               <span>Total Penjualan:</span>
-              <span style="font-weight: 600; color: #6B73F0; font-variant-numeric: tabular-nums;">${nominalFormatted}</span>
+              <span style="font-weight: 600; color: ${valClr}; font-variant-numeric: tabular-nums;">${nominalFormatted}</span>
             </div>
-            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #9AA4B2;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: ${subClr};">
               <span>Kuantitas:</span>
-              <span style="font-weight: 500; color: #E8EBF0; font-variant-numeric: tabular-nums;">${qtyFormatted}</span>
+              <span style="font-weight: 500; color: ${titleClr}; font-variant-numeric: tabular-nums;">${qtyFormatted}</span>
             </div>
-            ${trxFormatted ? `<div style="font-size: 11px; color: #6B7686; margin-top: 6px; text-align: right;">${trxFormatted}</div>` : ''}
+            ${trxFormatted ? `<div style="font-size: 11px; color: ${subClr}; margin-top: 6px; text-align: right;">${trxFormatted}</div>` : ''}
           </div>
         `;
             }
@@ -1452,7 +1467,7 @@ function renderPajakDonutChart(pajakItems) {
             itemMargin: { horizontal: 8, vertical: 4 }
         },
         tooltip: {
-            theme: 'dark',
+            theme: getTkbChartTheme(),
             y: {
                 formatter: function (val) {
                     const grandTotal = currentItemMetric === 'nominal' ? totalNominal : totalQty;

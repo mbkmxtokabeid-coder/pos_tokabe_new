@@ -1,0 +1,2583 @@
+/* ==========================================================================
+   TOKABE.ID — DUAL THEME SYSTEM (LIGHT & DARK MODE)
+   Referensi Warna: Logo TKB (Hijau #009944 / #008F40 & Putih Lembut)
+   Dirancang agar lolos standar kontras UI/UX (WCAG AA) dan nyaman di mata,
+   mencakup seluruh 73+ halaman, sidebar, submenu SPT Masa, tabel, hover state,
+   filter pill, modal, dropdown, searchable select, rich-text editor, dan form.
+   ========================================================================== */
+
+/* ----------------- DARK MODE TOKENS (DEFAULT) ----------------- */
+:root,
+html[data-theme="dark"] {
+    --tkb-brand: #109950;
+    --tkb-brand-hover: #14B25E;
+    --tkb-brand-soft: rgba(16, 153, 80, 0.14);
+    --tkb-brand-border: rgba(16, 153, 80, 0.34);
+
+    --bg-app: #0C0F14;
+    --bg-surface: #12161D;
+    --bg-surface-2: #181D26;
+    --bg-hover: rgba(255, 255, 255, 0.04);
+    --border-subtle: #232A35;
+    --border-default: #232A35;
+    --border-strong: #2F3744;
+    --text-primary: #F1F5F9;
+    --text-secondary: #9AA4B2;
+    --text-tertiary: #6B7686;
+    --brand: #109950;
+    --brand-hover: #14B25E;
+    --brand-subtle: rgba(16, 153, 80, 0.14);
+    --brand-border: rgba(16, 153, 80, 0.34);
+}
+
+html[data-theme="dark"] body {
+    background-color: #1a1d21;
+    color-scheme: dark;
+}
+
+/* Sidebar active accent diselaraskan ke Hijau TKB pada Dark Mode */
+html[data-theme="dark"] .navbar-menu .navbar-nav .nav-link.active,
+html[data-theme="dark"] .navbar-menu .navbar-nav .menu-link.active {
+    background: rgba(16, 153, 80, 0.16) !important;
+    color: #ECFDF5 !important;
+}
+html[data-theme="dark"] .navbar-menu .navbar-nav .nav-link.active .menu-icon,
+html[data-theme="dark"] .navbar-menu .navbar-nav .menu-link.active .menu-icon,
+html[data-theme="dark"] .navbar-menu .navbar-nav .sub-menu-list .nav-link.active .sub-menu-icon {
+    color: #34D399 !important;
+}
+
+/* ==========================================================================
+   LIGHT MODE TOKENS (SOFT TKB MINT-WHITE — WCAG AA, NYAMAN DI MATA)
+   ========================================================================== */
+html[data-theme="light"],
+html[data-theme="light"] body {
+    color-scheme: light !important;
+
+    /* TKB Brand Palette */
+    --tkb-brand: #008F40;
+    --tkb-brand-hover: #007534;
+    --tkb-brand-soft: rgba(0, 143, 64, 0.10);
+    --tkb-brand-border: rgba(0, 143, 64, 0.28);
+
+    /* Core Surfaces (Soft Mint-White, Tidak Silau) */
+    --bg-app: #F3F6F4;
+    --bg-surface: #FFFFFF;
+    --bg-surface-2: #EEF3F0;
+    --bg-surface-3: #E6EFE9;
+    --bg-hover: #EAF3EE;
+    --bg-active: #DFF0E6;
+
+    /* Borders */
+    --border-subtle: #DCE6DF;
+    --border-default: #CBDAD0;
+    --border-strong: #AFC5B7;
+    --border-focus: #008F40;
+
+    /* Typography (Deep Slate-Green — Kontras AA tanpa glare hitam pekat) */
+    --text-primary: #1A2B22;
+    --text-secondary: #465B50;
+    --text-tertiary: #607569;
+    --text-disabled: #8CA195;
+
+    /* Brand & Semantic */
+    --brand: #008F40;
+    --brand-hover: #007534;
+    --brand-pressed: #00612B;
+    --brand-subtle: rgba(0, 143, 64, 0.10);
+    --brand-border: rgba(0, 143, 64, 0.28);
+
+    --success: #008F40;
+    --success-subtle: #E6F4EC;
+    --success-border: #B5DFC7;
+    --success-text: #046C4E;
+
+    --warning: #B45309;
+    --warning-subtle: #FEF3C7;
+    --warning-border: #FCD34D;
+    --warning-text: #92400E;
+
+    --danger: #DC2626;
+    --danger-subtle: #FEE2E2;
+    --danger-border: #FCA5A5;
+    --danger-text: #B91C1C;
+
+    --info: #0284C7;
+    --info-subtle: #E0F2FE;
+    --info-border: #BAE6FD;
+    --info-text: #0369A1;
+
+    /* Sidebar Variables Override (template.blade.php) */
+    --shadcn-sidebar-bg: #FFFFFF;
+    --shadcn-sidebar-border: #DCE6DF;
+    --shadcn-sidebar-text: #31473B;
+    --shadcn-sidebar-text-muted: #5C7367;
+    --shadcn-sidebar-hover-bg: #EAF3EE;
+    --shadcn-sidebar-hover-text: #006B30;
+    --shadcn-sidebar-active-bg: #DFF0E6;
+    --shadcn-sidebar-active-text: #006B30;
+    --shadcn-sidebar-icon-color: #546C5F;
+    --shadcn-sidebar-icon-active: #008F40;
+
+    /* Beban Belanja Scoped Variables Override */
+    --bb-bg-app: #F3F6F4;
+    --bb-bg-surface: #FFFFFF;
+    --bb-bg-surface-2: #EEF3F0;
+    --bb-bg-surface-3: #E6EFE9;
+    --bb-bg-hover: #EAF3EE;
+    --bb-text-primary: #1A2B22;
+    --bb-text-secondary: #465B50;
+    --bb-text-tertiary: #607569;
+    --bb-border-subtle: #DCE6DF;
+    --bb-border-default: #CBDAD0;
+    --bb-border-strong: #AFC5B7;
+    --bb-brand: #008F40;
+    --bb-brand-hover: #007534;
+    --bb-brand-subtle: rgba(0, 143, 64, 0.10);
+    --bb-brand-border: rgba(0, 143, 64, 0.28);
+    --bb-success-text: #046C4E;
+    --bb-danger-text: #B91C1C;
+    --bb-warning-text: #92400E;
+    --bb-info-text: #0369A1;
+
+    /* Delete Invoice Scoped Variables Override (delete.blade.php) */
+    --del-bg-card: #FFFFFF;
+    --del-bg-surface: #FFFFFF;
+    --del-bg-surface-2: #F4F8F5;
+    --del-bg-surface-3: #EAF2ED;
+    --del-border: #DCE6DF;
+    --del-border-subtle: #DCE6DF;
+    --del-border-default: #CBDAD0;
+    --del-text-primary: #1A2B22;
+    --del-text-secondary: #465B50;
+    --del-text-tertiary: #607569;
+    --del-text-muted: #607569;
+    --del-danger-subtle: #FEE2E2;
+    --del-danger-text: #B91C1C;
+    --del-danger-border: #FCA5A5;
+    --del-success-subtle: #E6F4EC;
+    --del-success-text: #046C4E;
+    --del-warning-subtle: #FEF3C7;
+    --del-warning-text: #92400E;
+    --del-brand: #008F40;
+    --del-brand-subtle: #E6F4EC;
+
+    --shadow-dropdown: 0 10px 28px rgba(15, 42, 26, 0.12);
+    --focus-ring: 0 0 0 3px rgba(0, 143, 64, 0.18);
+
+    /* Bootstrap 5 CSS Variables Sync */
+    --bs-body-bg: #F3F6F4;
+    --bs-body-color: #1A2B22;
+    --bs-border-color: #DCE6DF;
+    --bs-card-bg: #FFFFFF;
+    --bs-card-color: #1A2B22;
+    --bs-table-color: #1A2B22;
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: #EEF6F1;
+    --bs-table-hover-color: #1A2B22;
+    --bs-table-striped-color: #1A2B22;
+    --bs-table-active-color: #1A2B22;
+}
+
+/* ==========================================================================
+   BASE CANVAS, LAYOUT & TOPBAR
+   ========================================================================== */
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] #layout-wrapper,
+html[data-theme="light"] .main-content,
+html[data-theme="light"] .page-content {
+    background-color: var(--bg-app) !important;
+    color: var(--text-primary) !important;
+    color-scheme: light !important;
+}
+
+html[data-theme="light"] body .footer {
+    background-color: var(--bg-app) !important;
+    color: var(--text-tertiary) !important;
+    border-top: 1px solid var(--border-subtle) !important;
+}
+
+html[data-theme="light"] body #page-topbar,
+html[data-theme="light"] body .navbar-header,
+html[data-theme="light"] body .mobile-topbar {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .page-title-box,
+html[data-theme="light"] body .page-title-box h4,
+html[data-theme="light"] body .page-title-box .breadcrumb-item.active,
+html[data-theme="light"] body .mobile-brand-title,
+html[data-theme="light"] body .mobile-menu-toggle-btn,
+html[data-theme="light"] body .mobile-topbar-icon-btn {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .page-title-box .breadcrumb-item a,
+html[data-theme="light"] body .mobile-brand-subtitle {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .mobile-brand-logo,
+html[data-theme="light"] body .mobile-topbar-avatar {
+    background: #E6F4EC !important;
+    border-color: rgba(0, 143, 64, 0.28) !important;
+    color: #006B30 !important;
+}
+
+/* ==========================================================================
+   SIDEBAR (LOGO TOKABE, MENU UTAMA, SPT MASA, SUBMENU & HOVER ANTI-HILANG)
+   Spesifisitas tinggi untuk mengalahkan rule template.blade.php (0,5,0)
+   ========================================================================== */
+html[data-theme="light"] body .app-menu,
+html[data-theme="light"] body .navbar-menu,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-right: 1px solid var(--border-subtle) !important;
+    box-shadow: 2px 0 12px rgba(15, 42, 26, 0.04) !important;
+}
+html[data-theme="light"][data-sidebar-size="sm-hover"] body .navbar-menu:hover {
+    box-shadow: 10px 0 28px rgba(15, 42, 26, 0.10) !important;
+}
+
+/* Sidebar Org / Logo Box */
+html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box,
+html[data-theme="light"] body .sidebar-org-box {
+    border-bottom: 1px solid var(--border-subtle) !important;
+    background: #FFFFFF !important;
+}
+html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-trigger-btn {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-trigger-btn:hover {
+    background: #EAF3EE !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-name,
+html[data-theme="light"] body .sidebar-org-box .org-name,
+html[data-theme="light"] body .sidebar-brand-title,
+html[data-theme="light"] body .navbar-brand-box span,
+html[data-theme="light"] body .navbar-brand-box h5 {
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-avatar-badge {
+    background: #E6F4EC !important;
+    border: 1px solid rgba(0, 143, 64, 0.28) !important;
+}
+html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-badge-pro {
+    background: #E6F4EC !important;
+    color: #007534 !important;
+    border: 1px solid rgba(0, 143, 64, 0.25) !important;
+}
+html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-chevron,
+html[data-theme="light"] body #mobile-sidebar-close {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .navbar-menu .sidebar-divider {
+    background: var(--border-subtle) !important;
+}
+
+/* Top-Level Nav Links (Normal, Hover, Active, Expanded Chevron) */
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link {
+    color: #31473B !important;
+    background-color: transparent !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link .menu-text,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link .menu-text {
+    color: inherit !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link .menu-icon,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link .menu-icon {
+    color: #546C5F !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link:hover,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link:hover,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link:focus-visible {
+    background-color: #EAF3EE !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link:hover .menu-icon,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link:hover .menu-icon,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link:hover .menu-text {
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link.active,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link.active {
+    background-color: #DFF0E6 !important;
+    color: #006B30 !important;
+    font-weight: 600 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link.active .menu-icon,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link.active .menu-icon,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link.active .menu-text {
+    color: #006B30 !important;
+}
+
+/* Collapse Chevron Arrows (SPT Masa, Surat, Laporan) */
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"]:after {
+    color: #546C5F !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"]:hover:after,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"][aria-expanded="true"]:after,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"].active:after {
+    color: #006B30 !important;
+}
+
+/* Sub-Menu List (SPT Masa PPN, PPh 23, PPh 21, SPB, SPJ, SPL, SPH, Laporan) */
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list:before {
+    background: #CBDAD0 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .menu-link {
+    color: #3D5448 !important;
+    background: transparent !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link .sub-menu-icon {
+    color: #5C7367 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link:hover,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .menu-link:hover {
+    background: #EAF3EE !important;
+    background-color: #EAF3EE !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link:hover .sub-menu-icon,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link:hover .menu-text {
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link.active,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .menu-link.active {
+    background: #DFF0E6 !important;
+    background-color: #DFF0E6 !important;
+    color: #006B30 !important;
+    font-weight: 600 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link.active .sub-menu-icon,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link.active .menu-text {
+    color: #006B30 !important;
+}
+
+/* Sidebar Badges (SPT Masa Countdown, TIM, DEV) */
+html[data-theme="light"] body .navbar-menu .sidebar-badge-spt {
+    background: #FEF3C7 !important;
+    color: #92400E !important;
+    border: 1px solid #F59E0B !important;
+}
+html[data-theme="light"] body .navbar-menu .sidebar-badge-spt[style*="244,63,94"] {
+    background: #FEE2E2 !important;
+    color: #B91C1C !important;
+    border: 1px solid #F87171 !important;
+}
+html[data-theme="light"] body .navbar-menu .sidebar-badge-beta {
+    background: #E6F4EC !important;
+    color: #006B30 !important;
+    border: 1px solid rgba(0, 143, 64, 0.28) !important;
+}
+html[data-theme="light"] body .navbar-menu .nav-link .badge[style*="168,85,247"] {
+    background: #F3E8FF !important;
+    color: #6D28D9 !important;
+    border: 1px solid #D8B4FE !important;
+}
+html[data-theme="light"] body .navbar-menu .nav-link .menu-icon[style*="#C084FC" i] {
+    color: #7C3AED !important;
+}
+
+/* Sidebar User Footer (Theme Toggle, Notifikasi, User Profile) */
+html[data-theme="light"] body .sidebar-user-footer {
+    border-top: 1px solid var(--border-subtle) !important;
+    background: #FAFDFB !important;
+}
+html[data-theme="light"] body .sidebar-user-footer .user-trigger-btn {
+    background: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .sidebar-user-footer .user-trigger-btn:hover {
+    background: #EAF3EE !important;
+    border-color: var(--brand-border) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .sidebar-user-footer .user-trigger-btn.active {
+    background: #DFF0E6 !important;
+    border-color: var(--brand-border) !important;
+}
+html[data-theme="light"] body .sidebar-user-footer .user-name {
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .sidebar-user-footer .user-role-label {
+    color: var(--text-tertiary) !important;
+}
+html[data-theme="light"] body .sidebar-user-footer .user-avatar-badge {
+    background: #E6F4EC !important;
+    border: 1px solid rgba(0, 143, 64, 0.28) !important;
+    color: #007534 !important;
+}
+html[data-theme="light"] body .sidebar-user-footer .user-avatar-badge[style*="245,158,11"] {
+    background: #FEF3C7 !important;
+    border-color: #F59E0B !important;
+    color: #B45309 !important;
+}
+
+/* ==========================================================================
+   CARDS, CONTAINERS & PANELS (SEMUA MODUL & HALAMAN)
+   ========================================================================== */
+html[data-theme="light"] body .card,
+html[data-theme="light"] body .kpi-card,
+html[data-theme="light"] body .metric-card,
+html[data-theme="light"] body .stat-box,
+html[data-theme="light"] body .stat-card,
+html[data-theme="light"] body .summary-card,
+html[data-theme="light"] body .table-container-card,
+html[data-theme="light"] body .bb-card,
+html[data-theme="light"] body .bb-kpi-card,
+html[data-theme="light"] body .bb-table-card,
+html[data-theme="light"] body .bb-category-card,
+html[data-theme="light"] body .log-kpi-card,
+html[data-theme="light"] body .log-filter-card,
+html[data-theme="light"] body .log-table-card,
+html[data-theme="light"] body .profile-card,
+html[data-theme="light"] body .card-profile-user,
+html[data-theme="light"] body .card-form-user,
+html[data-theme="light"] body .card-form-spb,
+html[data-theme="light"] body .card-form-spj,
+html[data-theme="light"] body .spl-form-card,
+html[data-theme="light"] body .card-form-budget,
+html[data-theme="light"] body .card-form-custom,
+html[data-theme="light"] body .card-rekening,
+html[data-theme="light"] body .card-vendor-main,
+html[data-theme="light"] body .vendor-header-card,
+html[data-theme="light"] body .ts-card,
+html[data-theme="light"] body .ts-kpi,
+html[data-theme="light"] body .bulk-card,
+html[data-theme="light"] body .app-card,
+html[data-theme="light"] body .approval-card,
+html[data-theme="light"] body .del-pembelian-card,
+html[data-theme="light"] body .purchase-report-card,
+html[data-theme="light"] body .notif-card,
+html[data-theme="light"] body .dev-card,
+html[data-theme="light"] body #card-aktivitas-pembayaran,
+html[data-theme="light"] body #card-grafik-penjualan-item,
+html[data-theme="light"] body #card-grafik-pembelian-invoice {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 1px 3px rgba(15, 42, 26, 0.05) !important;
+}
+
+html[data-theme="light"] body .kpi-card:hover,
+html[data-theme="light"] body .metric-card:hover,
+html[data-theme="light"] body .purchase-report-card:hover,
+html[data-theme="light"] body #card-aktivitas-pembayaran:hover,
+html[data-theme="light"] body #card-grafik-penjualan-item:hover,
+html[data-theme="light"] body #card-grafik-pembelian-invoice:hover {
+    border-color: var(--border-strong) !important;
+    box-shadow: 0 6px 18px rgba(15, 42, 26, 0.08) !important;
+}
+
+html[data-theme="light"] body .card-header,
+html[data-theme="light"] body .card-footer,
+html[data-theme="light"] body .table-container-card .card-header,
+html[data-theme="light"] body .bb-table-card__header,
+html[data-theme="light"] body .card-vendor-header,
+html[data-theme="light"] body .app-card-header,
+html[data-theme="light"] body .dev-card-header,
+html[data-theme="light"] body .card-form-user .card-header,
+html[data-theme="light"] body .card-form-user .card-footer,
+html[data-theme="light"] body .card-profile-user .card-footer,
+html[data-theme="light"] body .card-form-spb .card-header,
+html[data-theme="light"] body .card-form-spj .card-header,
+html[data-theme="light"] body #card-aktivitas-pembayaran .card-header,
+html[data-theme="light"] body #card-grafik-penjualan-item .card-header,
+html[data-theme="light"] body #card-grafik-pembelian-invoice .card-header {
+    background: #FAFDFB !important;
+    background-color: #FAFDFB !important;
+    border-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Secondary / Inset Panels */
+html[data-theme="light"] body .sub-panel,
+html[data-theme="light"] body .custom-filter-panel,
+html[data-theme="light"] body .filter-card,
+html[data-theme="light"] body .bb-filter-card,
+html[data-theme="light"] body .bb-upload-container,
+html[data-theme="light"] body .log-detail-box,
+html[data-theme="light"] body .hero-stat-card,
+html[data-theme="light"] body .breakdown-card,
+html[data-theme="light"] body .mini-stat-card,
+html[data-theme="light"] body .invoice-detail-panel,
+html[data-theme="light"] body .meta-strip,
+html[data-theme="light"] body .notice-box-desc,
+html[data-theme="light"] body .del-meta-box,
+html[data-theme="light"] body .info-readonly-box,
+html[data-theme="light"] body .info-kv,
+html[data-theme="light"] body .alasan-card,
+html[data-theme="light"] body .preview-box-rek,
+html[data-theme="light"] body .preview-code-container,
+html[data-theme="light"] body .code-format-invoice,
+html[data-theme="light"] body .logo-preview-box,
+html[data-theme="light"] body .sph-design-row,
+html[data-theme="light"] body .spt-subcard,
+html[data-theme="light"] body .spt-summary-strip,
+html[data-theme="light"] body .spt-dropzone,
+html[data-theme="light"] body .notif-item-card,
+html[data-theme="light"] body .dev-tab-nav,
+html[data-theme="light"] body .pembelian-desc-full,
+html[data-theme="light"] body .pembelian-desc-item,
+html[data-theme="light"] body .budget-rek-pill {
+    background: #F4F8F5 !important;
+    background-color: #F4F8F5 !important;
+    border-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .preview-code-container {
+    color: #0369A1 !important;
+}
+html[data-theme="light"] body .preview-box-rek {
+    border-left-color: var(--brand) !important;
+}
+html[data-theme="light"] body .spt-modal-icon-box {
+    background-color: #E6F4EC !important;
+    border-color: rgba(0, 143, 64, 0.28) !important;
+    color: #007534 !important;
+}
+html[data-theme="light"] body .spt-section-divider__line,
+html[data-theme="light"] body .spt-dropdown-divider,
+html[data-theme="light"] body .report-actions,
+html[data-theme="light"] body .dev-kv-row {
+    border-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .spt-section-divider__line,
+html[data-theme="light"] body .spt-dropdown-divider {
+    background-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .vendor-mini-bar-track {
+    background: #E2ECE6 !important;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY & READABILITY (ANTI-TRANSPARAN DI SEMUA KOMPONEN)
+   ========================================================================== */
+html[data-theme="light"] body h1,
+html[data-theme="light"] body h2,
+html[data-theme="light"] body h3,
+html[data-theme="light"] body h4,
+html[data-theme="light"] body h5,
+html[data-theme="light"] body h6,
+html[data-theme="light"] body .card-title,
+html[data-theme="light"] body .card-vendor-title,
+html[data-theme="light"] body .bb-table-card__title,
+html[data-theme="light"] body .section-title,
+html[data-theme="light"] body .spl-section-title,
+html[data-theme="light"] body .kpi-section-title,
+html[data-theme="light"] body .kpi-card__value,
+html[data-theme="light"] body .kpi-ppn-val,
+html[data-theme="light"] body .stat-value-big,
+html[data-theme="light"] body .ts-kpi-val,
+html[data-theme="light"] body .log-kpi-value,
+html[data-theme="light"] body .summary-value,
+html[data-theme="light"] body .meta-value,
+html[data-theme="light"] body .del-meta-value,
+html[data-theme="light"] body .profile-user-name,
+html[data-theme="light"] body .info-kv .v,
+html[data-theme="light"] body .info-val,
+html[data-theme="light"] body .spt-modal-title,
+html[data-theme="light"] body .spt-subcard__title,
+html[data-theme="light"] body .spt-dropzone__title,
+html[data-theme="light"] body .spt-label,
+html[data-theme="light"] body .form-label,
+html[data-theme="light"] body .col-form-label,
+html[data-theme="light"] body label,
+html[data-theme="light"] body .text-white,
+html[data-theme="light"] body .text-light,
+html[data-theme="light"] body .cell-customer,
+html[data-theme="light"] body .cell-perusahaan,
+html[data-theme="light"] body .cell-phone,
+html[data-theme="light"] body .cell-budget-name,
+html[data-theme="light"] body .cell-no-spj,
+html[data-theme="light"] body .cell-kurir,
+html[data-theme="light"] body .cell-karyawan,
+html[data-theme="light"] body .pembelian-desc-first,
+html[data-theme="light"] body .budget-rek-num,
+html[data-theme="light"] body #card-aktivitas-pembayaran h4,
+html[data-theme="light"] body #card-aktivitas-pembayaran h5,
+html[data-theme="light"] body #card-aktivitas-pembayaran .text-light,
+html[data-theme="light"] body #card-aktivitas-pembayaran .text-white,
+html[data-theme="light"] body #card-grafik-penjualan-item h4,
+html[data-theme="light"] body #card-grafik-penjualan-item h5,
+html[data-theme="light"] body #card-grafik-penjualan-item .text-light,
+html[data-theme="light"] body #card-grafik-penjualan-item .text-white,
+html[data-theme="light"] body #card-grafik-pembelian-invoice h4,
+html[data-theme="light"] body #card-grafik-pembelian-invoice h5,
+html[data-theme="light"] body #card-grafik-pembelian-invoice .text-light,
+html[data-theme="light"] body #card-grafik-pembelian-invoice .text-white,
+html[data-theme="light"] body .vendor-name-text,
+html[data-theme="light"] body #hero-pendapatan-akumulasi,
+html[data-theme="light"] body #stat-item-qty,
+html[data-theme="light"] body #stat-item-nominal,
+html[data-theme="light"] body #stat-item-top,
+html[data-theme="light"] body #tfoot-total-nominal {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="light"] body #card-aktivitas-pembayaran .text-muted,
+html[data-theme="light"] body #card-grafik-penjualan-item .text-muted,
+html[data-theme="light"] body #card-grafik-pembelian-invoice .text-muted,
+html[data-theme="light"] body .text-muted,
+html[data-theme="light"] body .kpi-card__overline,
+html[data-theme="light"] body .kpi-card__label,
+html[data-theme="light"] body .kpi-ppn-label,
+html[data-theme="light"] body .kpi-section-subtitle,
+html[data-theme="light"] body .log-kpi-label,
+html[data-theme="light"] body .cell-date,
+html[data-theme="light"] body .cell-tujuan,
+html[data-theme="light"] body .cell-email,
+html[data-theme="light"] body .sph-alasan-box,
+html[data-theme="light"] body .purchase-report-card .form-label {
+    color: var(--text-secondary) !important;
+}
+
+/* KPI Value Semantic Colors & Badges */
+html[data-theme="light"] body .kpi-card__value--success { color: #046C4E !important; }
+html[data-theme="light"] body .kpi-card__value--warning { color: #B45309 !important; }
+html[data-theme="light"] body .kpi-card__value--danger  { color: #B91C1C !important; }
+
+html[data-theme="light"] body .kpi-badge,
+html[data-theme="light"] body .badge-tint-brand {
+    background: #E6F4EC !important;
+    color: #006B30 !important;
+    border: 1px solid rgba(0, 143, 64, 0.25) !important;
+}
+html[data-theme="light"] body .badge-tint-success {
+    background: #E6F4EC !important;
+    color: #046C4E !important;
+    border-color: rgba(4, 108, 78, 0.25) !important;
+}
+html[data-theme="light"] body .badge-tint-warning {
+    background: #FEF3C7 !important;
+    color: #92400E !important;
+    border-color: rgba(180, 83, 9, 0.28) !important;
+}
+html[data-theme="light"] body .badge-tint-neutral,
+html[data-theme="light"] body .badge-perusahaan,
+html[data-theme="light"] body .badge-nomor-sph,
+html[data-theme="light"] body .badge-sph-rejected,
+html[data-theme="light"] body .pill-slate {
+    background-color: #EEF3F0 !important;
+    color: #2E4237 !important;
+    border: 1px solid #CBDAD0 !important;
+}
+html[data-theme="light"] body .dev-pill-ok {
+    background: #E6F4EC !important; color: #046C4E !important; border-color: #A7DFBF !important;
+}
+html[data-theme="light"] body .dev-pill-warn {
+    background: #FEF3C7 !important; color: #92400E !important; border-color: #FCD34D !important;
+}
+html[data-theme="light"] body .dev-pill-err {
+    background: #FEE2E2 !important; color: #B91C1C !important; border-color: #FCA5A5 !important;
+}
+html[data-theme="light"] body .dev-pill-info {
+    background: #E0F2FE !important; color: #0369A1 !important; border-color: #BAE6FD !important;
+}
+html[data-theme="light"] body .dev-pill-purple {
+    background: #F3E8FF !important; color: #6D28D9 !important; border-color: #D8B4FE !important;
+}
+
+/* ==========================================================================
+   TABLES & HOVER STATES (SEMUA TABEL — ANTI-TEKS-HILANG SAAT HOVER)
+   ========================================================================== */
+html[data-theme="light"] body .table,
+html[data-theme="light"] body .dash-table,
+html[data-theme="light"] body .table-custom,
+html[data-theme="light"] body .bb-table,
+html[data-theme="light"] body .log-table,
+html[data-theme="light"] body .ts-table,
+html[data-theme="light"] body .bulk-table,
+html[data-theme="light"] body .dev-table,
+html[data-theme="light"] body .app-table,
+html[data-theme="light"] body .table-barang,
+html[data-theme="light"] body .table-del-items,
+html[data-theme="light"] body .table-rekening-custom,
+html[data-theme="light"] body .table-spb-items,
+html[data-theme="light"] body .spl-table,
+html[data-theme="light"] body .sph-items-mini,
+html[data-theme="light"] body .spt-approval-table,
+html[data-theme="light"] body .spt-induk-input-table,
+html[data-theme="light"] body .invoice-table {
+    color: var(--text-primary) !important;
+    background-color: transparent !important;
+    --bs-table-bg: transparent;
+    --bs-table-color: #1A2B22;
+    --bs-table-hover-bg: #EEF6F1;
+    --bs-table-hover-color: #1A2B22;
+}
+html[data-theme="light"] body .dash-table-wrapper,
+html[data-theme="light"] body .spt-induk-input-table {
+    background: #FFFFFF !important;
+    border-color: var(--border-subtle) !important;
+}
+
+/* Table Headers */
+html[data-theme="light"] body .table thead tr,
+html[data-theme="light"] body .table thead th,
+html[data-theme="light"] body .dash-table thead th,
+html[data-theme="light"] body .table-custom thead th,
+html[data-theme="light"] body .bb-table thead th,
+html[data-theme="light"] body .log-table thead th,
+html[data-theme="light"] body .ts-table thead th,
+html[data-theme="light"] body .bulk-table thead th,
+html[data-theme="light"] body .dev-table thead th,
+html[data-theme="light"] body .app-table thead th,
+html[data-theme="light"] body .table-barang thead th,
+html[data-theme="light"] body .table-del-items thead th,
+html[data-theme="light"] body .table-rekening-custom thead th,
+html[data-theme="light"] body .table-spb-items thead th,
+html[data-theme="light"] body .spl-table thead th,
+html[data-theme="light"] body .sph-items-mini th,
+html[data-theme="light"] body .spt-approval-table th,
+html[data-theme="light"] body .spt-induk-input-table thead th,
+html[data-theme="light"] body .invoice-table thead tr.table-active th {
+    background: #EEF3F0 !important;
+    background-color: #EEF3F0 !important;
+    color: #2E4237 !important;
+    border-color: var(--border-subtle) !important;
+}
+
+/* Table Body Rows & Cells */
+html[data-theme="light"] body .table tbody tr,
+html[data-theme="light"] body .table tbody td,
+html[data-theme="light"] body .dash-table tbody tr,
+html[data-theme="light"] body .dash-table tbody td,
+html[data-theme="light"] body .table-custom tbody tr,
+html[data-theme="light"] body .table-custom tbody td,
+html[data-theme="light"] body .bb-table tbody tr,
+html[data-theme="light"] body .bb-table tbody td,
+html[data-theme="light"] body .log-table tbody tr,
+html[data-theme="light"] body .log-table tbody td,
+html[data-theme="light"] body .ts-table tbody tr,
+html[data-theme="light"] body .ts-table tbody td,
+html[data-theme="light"] body .bulk-table tbody td,
+html[data-theme="light"] body .dev-table tbody td,
+html[data-theme="light"] body .app-table tbody td,
+html[data-theme="light"] body .table-barang tbody td,
+html[data-theme="light"] body .table-del-items tbody td,
+html[data-theme="light"] body .table-rekening-custom tbody td,
+html[data-theme="light"] body .table-spb-items tbody td,
+html[data-theme="light"] body .table-spb-items tbody th,
+html[data-theme="light"] body .spl-table tbody td,
+html[data-theme="light"] body .sph-items-mini td,
+html[data-theme="light"] body .spt-approval-table td,
+html[data-theme="light"] body .spt-induk-input-table tbody td,
+html[data-theme="light"] body .invoice-table tbody td {
+    background-color: #FFFFFF !important;
+    border-color: #E5EFE8 !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .dash-table tbody td span:not(.badge):not([class*="badge-"]) {
+    color: var(--text-primary) !important;
+}
+
+/* Table Row HOVER: Soft Mint Background + Deep Readable Text */
+html[data-theme="light"] body .table tbody tr:hover,
+html[data-theme="light"] body .table tbody tr:hover > td,
+html[data-theme="light"] body .table tbody tr:hover > th,
+html[data-theme="light"] body .table-hover > tbody > tr:hover > *,
+html[data-theme="light"] body .dash-table tbody tr:hover,
+html[data-theme="light"] body .dash-table tbody tr:hover td,
+html[data-theme="light"] body .dash-table tbody tr:hover .vendor-name-text,
+html[data-theme="light"] body .table-custom tbody tr:hover,
+html[data-theme="light"] body .table-custom tbody tr:hover td,
+html[data-theme="light"] body .bb-table tbody tr:hover,
+html[data-theme="light"] body .bb-table tbody tr:hover td,
+html[data-theme="light"] body .log-table tbody tr:hover,
+html[data-theme="light"] body .log-table tbody tr:hover td,
+html[data-theme="light"] body .ts-table tbody tr:hover,
+html[data-theme="light"] body .ts-table tbody tr:hover td,
+html[data-theme="light"] body .table-rekening-custom tbody tr:hover,
+html[data-theme="light"] body .table-rekening-custom tbody tr:hover td,
+html[data-theme="light"] body .spl-table tbody tr:hover td {
+    background-color: #EEF6F1 !important;
+    color: var(--text-primary) !important;
+    --bs-table-accent-bg: #EEF6F1 !important;
+    --bs-table-color-state: #1A2B22 !important;
+}
+html[data-theme="light"] body .dash-table tbody tr.active-vendor-row,
+html[data-theme="light"] body .dash-table tbody tr.active-vendor-row td,
+html[data-theme="light"] body .dash-table tbody tr.active-vendor-row .vendor-name-text {
+    background-color: #DFF0E6 !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .table tfoot tr,
+html[data-theme="light"] body .table tfoot td,
+html[data-theme="light"] body .dash-table tfoot tr,
+html[data-theme="light"] body .dash-table tfoot td,
+html[data-theme="light"] body .spt-induk-input-table tbody tr.spt-total-row td {
+    background: #EEF3F0 !important;
+    background-color: #EEF3F0 !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-subtle) !important;
+}
+
+/* Sticky Aksi Column, Header, Sort Spacing, Row Hover & Bulk Bar di Daftar Invoice */
+#scroll-horizontal thead th.sorting,
+#scroll-horizontal thead th.sorting_asc,
+#scroll-horizontal thead th.sorting_desc,
+#scroll-horizontal-custom thead th.sorting,
+#scroll-horizontal-custom thead th.sorting_asc,
+#scroll-horizontal-custom thead th.sorting_desc {
+    padding-right: 40px !important;
+}
+#scroll-horizontal thead th.sorting_asc,
+#scroll-horizontal thead th.sorting_desc,
+#scroll-horizontal-custom thead th.sorting_asc,
+#scroll-horizontal-custom thead th.sorting_desc {
+    min-width: 180px !important;
+}
+#scroll-horizontal thead th.sorting::after,
+#scroll-horizontal thead th.sorting_asc::after,
+#scroll-horizontal thead th.sorting_desc::after,
+#scroll-horizontal-custom thead th.sorting::after,
+#scroll-horizontal-custom thead th.sorting_asc::after,
+#scroll-horizontal-custom thead th.sorting_desc::after {
+    right: 10px !important;
+}
+html[data-theme="light"] body #scroll-horizontal tbody tr:hover td,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr:hover td {
+    background-color: #EEF6F1 !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body #scroll-horizontal tbody tr:hover td:nth-child(3) p,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr:hover td:nth-child(3) p,
+html[data-theme="light"] body #scroll-horizontal tbody tr:hover td p,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr:hover td p {
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body #scroll-horizontal tbody tr:hover .row-expand-indicator,
+html[data-theme="light"] body #scroll-horizontal tbody tr:hover button.row-expand-indicator,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr:hover .row-expand-indicator,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr:hover button.row-expand-indicator {
+    background: #DFF0E6 !important;
+    border-color: rgba(0, 143, 64, 0.35) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body #scroll-horizontal tbody tr.is-expanded td,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr.is-expanded td,
+html[data-theme="light"] body #scroll-horizontal tbody tr.is-expanded td:last-child,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr.is-expanded td:last-child {
+    background-color: #F0FAF4 !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body #scroll-horizontal tbody tr.is-expanded td:nth-child(3) p,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr.is-expanded td:nth-child(3) p,
+html[data-theme="light"] body #scroll-horizontal tbody tr.is-expanded td p,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr.is-expanded td p {
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body #scroll-horizontal tbody tr.is-expanded:hover td,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr.is-expanded:hover td {
+    background-color: #E4F4EB !important;
+}
+html[data-theme="light"] body #btn-toggle-all-rows {
+    background: #E6F4EC !important;
+    color: #006B30 !important;
+    border-color: rgba(0, 143, 64, 0.30) !important;
+}
+html[data-theme="light"] body #btn-toggle-all-rows:hover {
+    background: var(--brand) !important;
+    color: #FFFFFF !important;
+    border-color: var(--brand) !important;
+}
+html[data-theme="light"] body #scroll-horizontal_wrapper .dataTables_scrollBody::-webkit-scrollbar-track,
+html[data-theme="light"] body #scroll-horizontal-custom_wrapper .dataTables_scrollBody::-webkit-scrollbar-track {
+    background: #EEF3F0 !important;
+}
+html[data-theme="light"] body #scroll-horizontal_wrapper .dataTables_scrollBody::-webkit-scrollbar-thumb,
+html[data-theme="light"] body #scroll-horizontal-custom_wrapper .dataTables_scrollBody::-webkit-scrollbar-thumb {
+    background: #B4C9BC !important;
+}
+html[data-theme="light"] body #scroll-horizontal thead th,
+html[data-theme="light"] body #scroll-horizontal-custom thead th,
+html[data-theme="light"] body #scroll-horizontal_wrapper .dataTables_scrollHead thead th,
+html[data-theme="light"] body #scroll-horizontal-custom_wrapper .dataTables_scrollHead thead th {
+    background: #EEF3F0 !important;
+    background-color: #EEF3F0 !important;
+    color: #2E4237 !important;
+    border-bottom: 2px solid var(--border-default) !important;
+}
+html[data-theme="light"] body #scroll-horizontal thead th.sorting:hover,
+html[data-theme="light"] body #scroll-horizontal thead th.sorting_asc:hover,
+html[data-theme="light"] body #scroll-horizontal thead th.sorting_desc:hover,
+html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting:hover,
+html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_asc:hover,
+html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_desc:hover {
+    background: #E2EFE7 !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body #scroll-horizontal thead th.sorting_asc,
+html[data-theme="light"] body #scroll-horizontal thead th.sorting_desc,
+html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_asc,
+html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_desc {
+    background: #DFF0E6 !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body #scroll-horizontal thead th.sorting::after,
+html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting::after {
+    color: #607569 !important;
+    opacity: 0.6 !important;
+}
+html[data-theme="light"] body #scroll-horizontal thead th.sorting_asc::after,
+html[data-theme="light"] body #scroll-horizontal thead th.sorting_desc::after,
+html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_asc::after,
+html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_desc::after {
+    color: #006B30 !important;
+}
+html[data-theme="light"] body #scroll-horizontal th:last-child,
+html[data-theme="light"] body #scroll-horizontal td:last-child,
+html[data-theme="light"] body #scroll-horizontal-custom th:last-child,
+html[data-theme="light"] body #scroll-horizontal-custom td:last-child {
+    background-color: #FFFFFF !important;
+}
+html[data-theme="light"] body #scroll-horizontal tbody tr:hover td:last-child,
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr:hover td:last-child {
+    background-color: #EEF6F1 !important;
+}
+html[data-theme="light"] body #scroll-horizontal thead th:last-child,
+html[data-theme="light"] body #scroll-horizontal-custom thead th:last-child {
+    background-color: #EEF3F0 !important;
+}
+html[data-theme="light"] body #bulk-invoice-bar {
+    background: #EAF3EE !important;
+    border-bottom-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body #bulk-selected-count {
+    color: var(--text-primary) !important;
+}
+@media (max-width: 767.98px) {
+    html[data-theme="light"] body .invoice-table tbody tr.product {
+        background-color: #FFFFFF !important;
+        border-color: var(--border-default) !important;
+    }
+}
+
+/* ==========================================================================
+   BUTTONS, FILTER PILLS, TABS & HOVER STATES (ANTI-TEKS-HILANG SAAT HOVER)
+   ========================================================================== */
+html[data-theme="light"] body .btn-primary,
+html[data-theme="light"] body .btn-dash-primary,
+html[data-theme="light"] body .btn-create-anggaran,
+html[data-theme="light"] body .btn-create-spb,
+html[data-theme="light"] body .btn-create-sph,
+html[data-theme="light"] body .btn-create-spj,
+html[data-theme="light"] body .btn-create-spl,
+html[data-theme="light"] body .btn-create-user,
+html[data-theme="light"] body .btn-submit-rek,
+html[data-theme="light"] body .btn-submit-spb,
+html[data-theme="light"] body .btn-submit-spj,
+html[data-theme="light"] body .btn-submit-user,
+html[data-theme="light"] body .btn-edit-profile,
+html[data-theme="light"] body .btn-save-profile,
+html[data-theme="light"] body .btn-primary-brand,
+html[data-theme="light"] body .btn-spt-submit,
+html[data-theme="light"] body .btn-view-report {
+    background: var(--brand) !important;
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(0, 143, 64, 0.22) !important;
+}
+html[data-theme="light"] body .btn-primary:hover,
+html[data-theme="light"] body .btn-dash-primary:hover,
+html[data-theme="light"] body .btn-create-anggaran:hover,
+html[data-theme="light"] body .btn-create-spb:hover,
+html[data-theme="light"] body .btn-create-sph:hover,
+html[data-theme="light"] body .btn-create-spj:hover,
+html[data-theme="light"] body .btn-create-spl:hover,
+html[data-theme="light"] body .btn-create-user:hover,
+html[data-theme="light"] body .btn-submit-rek:hover,
+html[data-theme="light"] body .btn-submit-spb:hover,
+html[data-theme="light"] body .btn-submit-spj:hover,
+html[data-theme="light"] body .btn-submit-user:hover,
+html[data-theme="light"] body .btn-edit-profile:hover,
+html[data-theme="light"] body .btn-save-profile:hover,
+html[data-theme="light"] body .btn-primary-brand:hover,
+html[data-theme="light"] body .btn-spt-submit:hover,
+html[data-theme="light"] body .btn-view-report:hover {
+    background: var(--brand-hover) !important;
+    background-color: var(--brand-hover) !important;
+    border-color: var(--brand-hover) !important;
+    color: #FFFFFF !important;
+}
+
+/* Solid Buttons & Badges: Pastikan Teks + Icon Selalu Putih */
+html[data-theme="light"] body .btn-primary,
+html[data-theme="light"] body .btn-primary *,
+html[data-theme="light"] body .btn-success,
+html[data-theme="light"] body .btn-success *,
+html[data-theme="light"] body .btn-danger,
+html[data-theme="light"] body .btn-danger *,
+html[data-theme="light"] body .btn-info,
+html[data-theme="light"] body .btn-info *,
+html[data-theme="light"] body .btn-dash-primary,
+html[data-theme="light"] body .btn-dash-primary *,
+html[data-theme="light"] body .btn-create-spb,
+html[data-theme="light"] body .btn-create-spb *,
+html[data-theme="light"] body .btn-create-sph,
+html[data-theme="light"] body .btn-create-sph *,
+html[data-theme="light"] body .btn-create-spj,
+html[data-theme="light"] body .btn-create-spj *,
+html[data-theme="light"] body .btn-create-spl,
+html[data-theme="light"] body .btn-create-spl *,
+html[data-theme="light"] body .btn-create-user,
+html[data-theme="light"] body .btn-create-user *,
+html[data-theme="light"] body .btn-view-report,
+html[data-theme="light"] body .btn-view-report *,
+html[data-theme="light"] body .btn-modal-delete,
+html[data-theme="light"] body .btn-modal-delete *,
+html[data-theme="light"] body .btn-spl-edit-approved,
+html[data-theme="light"] body .btn-spl-edit-approved *,
+html[data-theme="light"] body .segmented-item.active,
+html[data-theme="light"] body .segmented-item.active *,
+html[data-theme="light"] body .badge.bg-primary,
+html[data-theme="light"] body .badge.bg-success,
+html[data-theme="light"] body .badge.bg-danger {
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-warning,
+html[data-theme="light"] body .btn-warning *,
+html[data-theme="light"] body .badge.bg-warning {
+    color: #1A2B22 !important;
+}
+
+/* Soft / Ghost / Cancel / Back / Reset / Action Icon Buttons */
+html[data-theme="light"] body .btn-soft-secondary,
+html[data-theme="light"] body .btn-ghost-secondary,
+html[data-theme="light"] body .btn-table-action,
+html[data-theme="light"] body .btn-action-icon,
+html[data-theme="light"] body .btn-action-more,
+html[data-theme="light"] body .btn-spt-action-menu,
+html[data-theme="light"] body .ts-action-btn,
+html[data-theme="light"] body .btn-reset-filter,
+html[data-theme="light"] body .btn-reset-rek,
+html[data-theme="light"] body .btn-modal-cancel,
+html[data-theme="light"] body .btn-cancel-tokabe,
+html[data-theme="light"] body .btn-cancel-pembelian,
+html[data-theme="light"] body .btn-cancel-custom,
+html[data-theme="light"] body .btn-cancel-rek,
+html[data-theme="light"] body .btn-cancel-spb,
+html[data-theme="light"] body .btn-cancel-spj,
+html[data-theme="light"] body .btn-cancel-profile,
+html[data-theme="light"] body .btn-back-rek,
+html[data-theme="light"] body .btn-back-user,
+html[data-theme="light"] body .btn-spt-cancel,
+html[data-theme="light"] body .btn-toggle-all-desc,
+html[data-theme="light"] body .row-expand-indicator,
+html[data-theme="light"] body .status-radio-label {
+    background-color: #EEF3F0 !important;
+    border: 1px solid var(--border-default) !important;
+    color: #263B30 !important;
+}
+html[data-theme="light"] body .btn-soft-secondary:hover,
+html[data-theme="light"] body .btn-ghost-secondary:hover,
+html[data-theme="light"] body .btn-table-action:hover,
+html[data-theme="light"] body .btn-action-icon:hover,
+html[data-theme="light"] body .btn-action-more:hover,
+html[data-theme="light"] body .btn-spt-action-menu:hover,
+html[data-theme="light"] body .btn-spt-action-menu.active,
+html[data-theme="light"] body .btn-spt-action-menu[aria-expanded="true"],
+html[data-theme="light"] body .ts-action-btn:hover,
+html[data-theme="light"] body .btn-reset-filter:hover,
+html[data-theme="light"] body .btn-reset-rek:hover,
+html[data-theme="light"] body .btn-modal-cancel:hover,
+html[data-theme="light"] body .btn-cancel-tokabe:hover,
+html[data-theme="light"] body .btn-cancel-pembelian:hover,
+html[data-theme="light"] body .btn-cancel-custom:hover,
+html[data-theme="light"] body .btn-cancel-rek:hover,
+html[data-theme="light"] body .btn-cancel-spb:hover,
+html[data-theme="light"] body .btn-cancel-spj:hover,
+html[data-theme="light"] body .btn-cancel-profile:hover,
+html[data-theme="light"] body .btn-back-rek:hover,
+html[data-theme="light"] body .btn-back-user:hover,
+html[data-theme="light"] body .btn-spt-cancel:hover,
+html[data-theme="light"] body .btn-toggle-all-desc:hover,
+html[data-theme="light"] body .row-expand-indicator:hover {
+    background-color: #DFF0E6 !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+
+/* Filter Tabs, Pills & Segmented Controls (FIX HOVER TRANSPARAN!) */
+html[data-theme="light"] body .filter-tab-pill,
+html[data-theme="light"] body .dev-tab-link {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-default) !important;
+    color: #3D5448 !important;
+}
+html[data-theme="light"] body .filter-tab-pill:hover,
+html[data-theme="light"] body .dev-tab-link:hover {
+    background-color: #EAF3EE !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .filter-tab-pill.active,
+html[data-theme="light"] body .dev-tab-link.active {
+    background-color: #DFF0E6 !important;
+    border-color: var(--brand) !important;
+    color: #006B30 !important;
+    font-weight: 600 !important;
+}
+html[data-theme="light"] body .spt-segmented {
+    background-color: #EEF3F0 !important;
+    border-color: var(--border-default) !important;
+}
+html[data-theme="light"] body .spt-segmented__btn {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .spt-segmented__btn.is-active {
+    background-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .segmented-control {
+    background: #EEF3F0 !important;
+    border-color: var(--border-default) !important;
+}
+html[data-theme="light"] body .segmented-item {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .segmented-item:hover {
+    color: #006B30 !important;
+    background: rgba(0, 143, 64, 0.09) !important;
+}
+html[data-theme="light"] body .segmented-item.active {
+    background: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-custom-filter {
+    background: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .btn-custom-filter:hover,
+html[data-theme="light"] body .btn-custom-filter.active,
+html[data-theme="light"] body .btn-custom-filter.open {
+    background: #E6F4EC !important;
+    color: #006B30 !important;
+    border-color: var(--brand-border) !important;
+}
+
+/* Invoice Form Action Buttons (#add-item, #btn-save-draft, #btn-reset-draft, removal) */
+html[data-theme="light"] body #add-item {
+    background-color: #E6F4EC !important;
+    border: 1px dashed rgba(0, 143, 64, 0.45) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body #add-item:hover {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body #btn-save-draft {
+    background-color: #E6F4EC !important;
+    border: 1px solid rgba(0, 143, 64, 0.35) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body #btn-save-draft:hover {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body #btn-reset-draft {
+    background-color: #FEE2E2 !important;
+    border: 1px solid #FCA5A5 !important;
+    color: #B91C1C !important;
+}
+html[data-theme="light"] body #btn-reset-draft:hover {
+    background-color: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .invoice-table .product-removal a,
+html[data-theme="light"] body .invoice-table .product-removal button {
+    background-color: #FEE2E2 !important;
+    border-color: #FCA5A5 !important;
+    color: #B91C1C !important;
+}
+html[data-theme="light"] body .invoice-table .product-removal a *,
+html[data-theme="light"] body .invoice-table .product-removal button * {
+    color: #B91C1C !important;
+}
+html[data-theme="light"] body .invoice-table .product-removal a:hover,
+html[data-theme="light"] body .invoice-table .product-removal button:hover {
+    background-color: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .invoice-table .product-removal a:hover *,
+html[data-theme="light"] body .invoice-table .product-removal button:hover * {
+    color: #FFFFFF !important;
+}
+
+/* Currency Select (RP) di Header Tabel Tambah/Edit Invoice + Scrollbar Light Mode */
+.invoice-table .currency-select select {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 2px 22px 2px 6px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    background-position: right 4px center !important;
+    background-size: 10px 10px !important;
+}
+html[data-theme="light"] body .invoice-table .currency-select select {
+    color: #2E4237 !important;
+}
+html[data-theme="light"] body .invoice-table-wrap::-webkit-scrollbar-track {
+    background: #EEF3F0 !important;
+}
+html[data-theme="light"] body .invoice-table-wrap::-webkit-scrollbar-thumb {
+    background: #B4C9BC !important;
+}
+html[data-theme="light"] body .invoice-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #8BA898 !important;
+}
+
+/* Semantic Soft & Outline Buttons */
+html[data-theme="light"] body .btn-soft-info,
+html[data-theme="light"] body .btn-action-icon--edit,
+html[data-theme="light"] body .btn-table-action--edit {
+    background-color: #E0F2FE !important;
+    color: #0369A1 !important;
+    border: 1px solid #BAE6FD !important;
+}
+html[data-theme="light"] body .btn-soft-info:hover,
+html[data-theme="light"] body .btn-action-icon--edit:hover,
+html[data-theme="light"] body .btn-table-action--edit:hover {
+    background-color: #0284C7 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-soft-primary,
+html[data-theme="light"] body .btn-excel-report,
+html[data-theme="light"] body .wa-admin-pill {
+    background-color: #E6F4EC !important;
+    color: #006B30 !important;
+    border: 1px solid rgba(0, 143, 64, 0.30) !important;
+}
+html[data-theme="light"] body .btn-soft-primary:hover,
+html[data-theme="light"] body .btn-excel-report:hover,
+html[data-theme="light"] body .wa-admin-pill:hover {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-soft-danger,
+html[data-theme="light"] body .btn-action-icon--delete,
+html[data-theme="light"] body .btn-table-action--delete {
+    background-color: #FEE2E2 !important;
+    color: #B91C1C !important;
+    border: 1px solid #FECACA !important;
+}
+html[data-theme="light"] body .btn-soft-danger:hover,
+html[data-theme="light"] body .btn-action-icon--delete:hover,
+html[data-theme="light"] body .btn-table-action--delete:hover {
+    background-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .bb-btn--outline-success {
+    background-color: #E6F4EC !important;
+    color: #046C4E !important;
+    border-color: #A7DFBF !important;
+}
+html[data-theme="light"] body .bb-btn--outline-success:hover {
+    background-color: #008F40 !important;
+    color: #FFFFFF !important;
+    border-color: #008F40 !important;
+}
+html[data-theme="light"] body .bb-btn--outline-danger {
+    background-color: #FEE2E2 !important;
+    color: #B91C1C !important;
+    border-color: #FCA5A5 !important;
+}
+html[data-theme="light"] body .bb-btn--outline-danger:hover {
+    background-color: #DC2626 !important;
+    color: #FFFFFF !important;
+    border-color: #DC2626 !important;
+}
+html[data-theme="light"] body .btn-outline-secondary {
+    color: #31473B !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme="light"] body .btn-outline-secondary:hover {
+    background-color: #EEF3F0 !important;
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .btn-outline-warning {
+    color: #92400E !important;
+    border-color: #D97706 !important;
+}
+html[data-theme="light"] body .btn-outline-warning:hover {
+    background-color: #FEF3C7 !important;
+    color: #78350F !important;
+}
+html[data-theme="light"] body .btn-outline-danger {
+    color: #B91C1C !important;
+    border-color: #DC2626 !important;
+}
+html[data-theme="light"] body .btn-outline-danger:hover {
+    background-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-toggle-desc,
+html[data-theme="light"] body .password-addon-btn,
+html[data-theme="light"] body .badge-signer-off {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .btn-toggle-desc:hover,
+html[data-theme="light"] body .password-addon-btn:hover,
+html[data-theme="light"] body .badge-signer-off:hover {
+    color: #006B30 !important;
+}
+
+/* ==========================================================================
+   FORMS, INPUTS, SELECTS, NATIVE OPTIONS, SEARCHABLE SELECT & EDITORS
+   ========================================================================== */
+html[data-theme="light"] body .form-control,
+html[data-theme="light"] body .form-select,
+html[data-theme="light"] body .dash-select,
+html[data-theme="light"] body .dash-input,
+html[data-theme="light"] body .ts-filter-input,
+html[data-theme="light"] body .ts-filter-select,
+html[data-theme="light"] body .vendor-filter-input,
+html[data-theme="light"] body .vendor-filter-select,
+html[data-theme="light"] body .toolbar-filter-select,
+html[data-theme="light"] body .spt-cell-input,
+html[data-theme="light"] body #target_vendor_select,
+html[data-theme="light"] body .input-group-text,
+html[data-theme="light"] body .input-group-addon-custom,
+html[data-theme="light"] body textarea.form-control {
+    background-color: #F7FAF8 !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .form-select option,
+html[data-theme="light"] body select option,
+html[data-theme="light"] body #target_vendor_select option {
+    background-color: #FFFFFF !important;
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .form-control::placeholder,
+html[data-theme="light"] body textarea.form-control::placeholder {
+    color: #7D9387 !important;
+}
+html[data-theme="light"] body .form-control:focus,
+html[data-theme="light"] body .form-select:focus,
+html[data-theme="light"] body .dash-select:focus,
+html[data-theme="light"] body .spt-cell-input:focus {
+    background-color: #FFFFFF !important;
+    border-color: var(--brand) !important;
+    box-shadow: var(--focus-ring) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .form-control.bg-light,
+html[data-theme="light"] body .form-select.bg-light,
+html[data-theme="light"] body .form-control[readonly],
+html[data-theme="light"] body .form-control:disabled {
+    background-color: #EEF3F0 !important;
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .spt-input-group {
+    background-color: #F7FAF8 !important;
+    border-color: var(--border-default) !important;
+}
+html[data-theme="light"] body .spt-input-group .spt-addon {
+    background-color: #EEF3F0 !important;
+    color: #2E4237 !important;
+}
+html[data-theme="light"] body .spt-input-group--highlight {
+    border-color: var(--brand-border) !important;
+    background-color: #F2FAF5 !important;
+}
+html[data-theme="light"] body .spt-input-group--highlight .spt-addon {
+    background-color: #DFF0E6 !important;
+    color: #006B30 !important;
+}
+
+/* Invoice Quantity Stepper (.input-step) */
+html[data-theme="light"] body .invoice-table .input-step {
+    background-color: #F7FAF8 !important;
+    border-color: var(--border-default) !important;
+}
+html[data-theme="light"] body .invoice-table .input-step button {
+    background-color: #EEF3F0 !important;
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .invoice-table .input-step button:hover {
+    background-color: #DFF0E6 !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .invoice-table .input-step input {
+    background-color: #FFFFFF !important;
+    color: #1A2B22 !important;
+}
+
+/* Searchable Item Select (.tokabe-ss-*) — Overrides dynamically injected JS <style> */
+html[data-theme="light"] body .tokabe-ss-trigger {
+    background-color: #F7FAF8 !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .tokabe-ss-trigger:hover:not(:disabled) {
+    background-color: #FFFFFF !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme="light"] body .tokabe-ss-trigger:focus,
+html[data-theme="light"] body .tokabe-ss-trigger.is-open {
+    background-color: #FFFFFF !important;
+    border-color: var(--brand) !important;
+    box-shadow: var(--focus-ring) !important;
+}
+html[data-theme="light"] body .tokabe-ss-trigger-label { color: var(--text-primary) !important; }
+html[data-theme="light"] body .tokabe-ss-trigger-label.is-placeholder { color: #7D9387 !important; }
+html[data-theme="light"] body .tokabe-ss-trigger-arrow { color: var(--text-secondary) !important; }
+html[data-theme="light"] body .tokabe-ss-trigger.is-open .tokabe-ss-trigger-arrow { color: var(--brand) !important; }
+html[data-theme="light"] body .tokabe-ss-portal {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-default) !important;
+    box-shadow: var(--shadow-dropdown) !important;
+}
+html[data-theme="light"] body .tokabe-ss-search-box {
+    background-color: #F4F8F5 !important;
+    border-bottom-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .tokabe-ss-search-input { color: var(--text-primary) !important; }
+html[data-theme="light"] body .tokabe-ss-option { color: var(--text-primary) !important; }
+html[data-theme="light"] body .tokabe-ss-option:hover,
+html[data-theme="light"] body .tokabe-ss-option.is-highlighted {
+    background-color: #EAF3EE !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .tokabe-ss-option.is-selected {
+    background-color: #DFF0E6 !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .tokabe-ss-option.is-create-custom {
+    background-color: #E6F4EC !important;
+    color: #046C4E !important;
+    border-color: rgba(0, 143, 64, 0.35) !important;
+}
+html[data-theme="light"] body .tokabe-ss-footer {
+    background-color: #F4F8F5 !important;
+    border-top-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .tokabe-ss-custom-btn {
+    background-color: #E6F4EC !important;
+    border-color: rgba(0, 143, 64, 0.35) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .tokabe-ss-custom-btn:hover {
+    background-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .tokabe-ss-inline-input {
+    background-color: #FFFFFF !important;
+    border-color: var(--brand) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .tokabe-ss-inline-close {
+    background-color: #EEF3F0 !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-secondary) !important;
+}
+
+/* SPH Word Editor (.sph-word-*) & SPL CKEditor 5 (.ck-editor-wrapper) + Date Picker Icon */
+html[data-theme="light"] body input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="light"] body input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+html[data-theme="light"] body input[type="month"]::-webkit-calendar-picker-indicator {
+    filter: none !important;
+    opacity: 0.78 !important;
+    cursor: pointer;
+}
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar {
+    background: #F4F8F5 !important;
+    border-color: var(--border-default) !important;
+}
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button,
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button .ck-icon,
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button .ck-icon *,
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button .ck-button__label {
+    color: #1A2B22 !important;
+    fill: #1A2B22 !important;
+}
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button:hover,
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button.ck-on {
+    background: #DFF0E6 !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button:hover .ck-icon,
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button:hover .ck-icon *,
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button.ck-on .ck-icon,
+html[data-theme="light"] body .ck-editor-wrapper .ck.ck-toolbar .ck.ck-button.ck-on .ck-icon * {
+    color: #006B30 !important;
+    fill: #006B30 !important;
+}
+html[data-theme="light"] body .ck.ck-dropdown__panel {
+    background: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+    box-shadow: var(--shadow-dropdown) !important;
+}
+html[data-theme="light"] body .ck.ck-list__item .ck-button {
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .ck.ck-list__item .ck-button:hover,
+html[data-theme="light"] body .ck.ck-list__item .ck-button.ck-on {
+    background: #EAF3EE !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .sph-word-editor {
+    background: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+}
+html[data-theme="light"] body .sph-word-toolbar,
+html[data-theme="light"] body .sph-word-tablebar {
+    background: #F4F8F5 !important;
+    border-bottom-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .sph-word-btn,
+html[data-theme="light"] body .sph-word-tbtn,
+html[data-theme="light"] body .sph-word-select {
+    background: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .sph-word-btn:hover,
+html[data-theme="light"] body .sph-word-tbtn:hover,
+html[data-theme="light"] body .sph-word-btn.is-active {
+    background: #DFF0E6 !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .sph-word-grid-popover {
+    background: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .sph-word-paper-stage {
+    background: #E8EFEA !important;
+}
+
+/* ==========================================================================
+   DROPDOWNS, MODALS, SWEETALERT2, FLATPICKR, CHOICES.JS & DATATABLES
+   ========================================================================== */
+html[data-theme="light"] body .dropdown-menu,
+html[data-theme="light"] body .dropdown-menu-dark,
+html[data-theme="light"] body .dropdown-menu-custom,
+html[data-theme="light"] body .shadcn-dropdown-menu,
+html[data-theme="light"] body ul.shadcn-dropdown-menu,
+html[data-theme="light"] body .shadcn-menu-inner,
+html[data-theme="light"] body .spt-dropdown-menu {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-default) !important;
+    box-shadow: var(--shadow-dropdown) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .shadcn-dropdown-menu:has(.shadcn-menu-inner) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+html[data-theme="light"] body .dropdown-item,
+html[data-theme="light"] body .dropdown-menu-custom .dropdown-item,
+html[data-theme="light"] body .shadcn-dropdown-menu .shadcn-item,
+html[data-theme="light"] body .spt-dropdown-item {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .dropdown-item:hover,
+html[data-theme="light"] body .dropdown-item:focus,
+html[data-theme="light"] body .dropdown-menu-custom .dropdown-item:hover,
+html[data-theme="light"] body .shadcn-dropdown-menu .shadcn-item:hover,
+html[data-theme="light"] body .spt-dropdown-item:hover {
+    background-color: #EAF3EE !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .dropdown-item.text-danger,
+html[data-theme="light"] body .spt-dropdown-item.text-danger {
+    color: #B91C1C !important;
+}
+html[data-theme="light"] body .dropdown-item.text-danger:hover,
+html[data-theme="light"] body .shadcn-dropdown-menu .shadcn-item.text-danger:hover,
+html[data-theme="light"] body .spt-dropdown-item.text-danger:hover {
+    background-color: #FEF2F2 !important;
+    color: #991B1B !important;
+}
+
+/* Profile Header Banner & Avatar Box (pages/user/profile.blade.php) */
+html[data-theme="light"] body .profile-card-header {
+    background: linear-gradient(180deg, #F4FAF6 0%, #FFFFFF 100%) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+html[data-theme="light"] body .profile-avatar-box {
+    background: #E6F4EC !important;
+    border: 1px solid rgba(0, 143, 64, 0.30) !important;
+    box-shadow: none !important;
+}
+html[data-theme="light"] body .avatar-initials {
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .profile-user-email {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .dropdown-menu a.invoice-request--unlock { color: #B45309 !important; }
+html[data-theme="light"] body .dropdown-menu a.invoice-request--settlement { color: #0369A1 !important; }
+html[data-theme="light"] body .dropdown-menu a.invoice-request--cancel { color: #C2410C !important; }
+html[data-theme="light"] body .dropdown-menu a.invoice-request--delete { color: #B91C1C !important; }
+
+/* Modals */
+html[data-theme="light"] body .modal-content,
+html[data-theme="light"] body .modal-custom-dark,
+html[data-theme="light"] body .modal-custom-rek,
+html[data-theme="light"] body .modal-vendor-custom,
+html[data-theme="light"] body .modal-dark-custom .modal-content,
+html[data-theme="light"] body #deleteVendorModal .modal-content,
+html[data-theme="light"] body .bb-modal-content,
+html[data-theme="light"] body .log-detail-modal .modal-content {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-default) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 20px 44px rgba(15, 42, 26, 0.16) !important;
+}
+html[data-theme="light"] body .modal-header,
+html[data-theme="light"] body .modal-body,
+html[data-theme="light"] body .modal-footer,
+html[data-theme="light"] body .modal-custom-rek .modal-header,
+html[data-theme="light"] body .modal-custom-rek .modal-body,
+html[data-theme="light"] body .modal-custom-rek .modal-footer,
+html[data-theme="light"] body .modal-dark-custom .modal-header,
+html[data-theme="light"] body .modal-dark-custom .modal-body,
+html[data-theme="light"] body .modal-dark-custom .modal-footer {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .modal-footer,
+html[data-theme="light"] body .modal-custom-rek .modal-footer {
+    background-color: #FAFDFB !important;
+}
+html[data-theme="light"] body .btn-close-white {
+    filter: none !important;
+}
+html[data-theme="light"] body .log-diff-table th {
+    background: #EEF3F0 !important;
+    color: #2E4237 !important;
+    border-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .log-diff-table td {
+    border-color: #E5EFE8 !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .diff-old {
+    background: #FEF2F2 !important;
+    color: #B91C1C !important;
+}
+html[data-theme="light"] body .diff-new {
+    background: #ECFDF5 !important;
+    color: #046C4E !important;
+}
+
+/* SweetAlert2 (Centered Modals & Top-End Toasts) */
+html[data-theme="light"] body .swal2-popup,
+html[data-theme="light"] body:not(.swal2-toast-shown) .swal2-popup:not(.swal2-toast),
+html[data-theme="light"] body .swal2-popup.swal2-toast {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-default) !important;
+    box-shadow: 0 18px 40px rgba(15, 42, 26, 0.16) !important;
+}
+html[data-theme="light"] body .swal2-title,
+html[data-theme="light"] body .swal2-html-container,
+html[data-theme="light"] body .swal2-popup .swal2-input-label {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .swal2-popup .swal2-textarea,
+html[data-theme="light"] body .swal2-popup .swal2-input {
+    background-color: #F7FAF8 !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-default) !important;
+}
+
+/* Flatpickr (Full Calendar & Timepicker) */
+html[data-theme="light"] body .flatpickr-calendar,
+html[data-theme="light"] body .flatpickr-innerContainer,
+html[data-theme="light"] body .flatpickr-days,
+html[data-theme="light"] body .dayContainer,
+html[data-theme="light"] body .flatpickr-time {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .flatpickr-calendar {
+    box-shadow: var(--shadow-dropdown) !important;
+}
+html[data-theme="light"] body .flatpickr-months,
+html[data-theme="light"] body .flatpickr-months .flatpickr-month,
+html[data-theme="light"] body .flatpickr-weekdays,
+html[data-theme="light"] body .flatpickr-current-month,
+html[data-theme="light"] body span.flatpickr-weekday {
+    background: #EEF3F0 !important;
+    color: var(--text-primary) !important;
+    fill: var(--text-primary) !important;
+}
+html[data-theme="light"] body .flatpickr-months .flatpickr-prev-month svg,
+html[data-theme="light"] body .flatpickr-months .flatpickr-next-month svg {
+    fill: #2E4237 !important;
+}
+html[data-theme="light"] body .flatpickr-day,
+html[data-theme="light"] body .flatpickr-time input {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .flatpickr-day.prevMonthDay,
+html[data-theme="light"] body .flatpickr-day.nextMonthDay {
+    color: #9BB0A3 !important;
+}
+html[data-theme="light"] body .flatpickr-day:hover {
+    background: #EAF3EE !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .flatpickr-day.today {
+    border-color: var(--brand) !important;
+}
+html[data-theme="light"] body .flatpickr-day.selected,
+html[data-theme="light"] body .flatpickr-day.startRange,
+html[data-theme="light"] body .flatpickr-day.endRange {
+    background: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+
+/* Pagination & DataTables */
+html[data-theme="light"] body .dataTables_wrapper .dataTables_info,
+html[data-theme="light"] body .dataTables_wrapper .dataTables_length,
+html[data-theme="light"] body .dataTables_wrapper .dataTables_filter,
+html[data-theme="light"] body .dataTables_wrapper label {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .dataTables_wrapper .dataTables_length select,
+html[data-theme="light"] body .dataTables_wrapper .dataTables_filter input {
+    background-color: #F7FAF8 !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .page-link,
+html[data-theme="light"] body .dataTables_wrapper .pagination .page-item .page-link {
+    background-color: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .page-link:hover,
+html[data-theme="light"] body .dataTables_wrapper .pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+    background-color: #EAF3EE !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .page-item.active .page-link,
+html[data-theme="light"] body .dataTables_wrapper .pagination .page-item.active .page-link {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+
+/* Choices.js */
+html[data-theme="light"] body .choices__inner,
+html[data-theme="light"] body .choices__list--dropdown,
+html[data-theme="light"] body .choices__list--dropdown .choices__input {
+    background-color: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .is-focused .choices__inner,
+html[data-theme="light"] body .is-open .choices__inner {
+    background-color: #FFFFFF !important;
+    border-color: var(--brand) !important;
+    box-shadow: var(--focus-ring) !important;
+}
+html[data-theme="light"] body .choices__list--dropdown .choices__item--selectable.is-highlighted {
+    background-color: #EAF3EE !important;
+    color: #006B30 !important;
+}
+
+/* ==========================================================================
+   SELECT CHEVRON SPACING (MENCEGAH ICON PANAH TERLALU DEKAT DENGAN TEKS)
+   ========================================================================== */
+.dataTables_wrapper .dataTables_length select,
+#scroll-horizontal_wrapper .dataTables_length select {
+    padding-right: 34px !important;
+    min-width: 74px !important;
+    background-position: right 10px center !important;
+}
+.form-select,
+.form-select-sm,
+.dash-select {
+    padding-right: 34px !important;
+    background-position: right 10px center !important;
+}
+
+/* ==========================================================================
+   CASE-INSENSITIVE INLINE STYLE SAFETY NET (GLOBAL — TERMASUK MODAL)
+   Menangkap style="..." dark-mode di seluruh body (page-content & modal)
+   ========================================================================== */
+html[data-theme="light"] body [style*="background:#06080B" i],
+html[data-theme="light"] body [style*="background: #06080B" i],
+html[data-theme="light"] body [style*="background-color:#06080B" i],
+html[data-theme="light"] body [style*="background-color: #06080B" i],
+html[data-theme="light"] body [style*="background:#0A0E17" i],
+html[data-theme="light"] body [style*="background: #0A0E17" i],
+html[data-theme="light"] body [style*="background:#0B0F19" i],
+html[data-theme="light"] body [style*="background: #0B0F19" i],
+html[data-theme="light"] body [style*="background-color:#0B0F19" i],
+html[data-theme="light"] body [style*="background-color: #0B0F19" i],
+html[data-theme="light"] body [style*="background:#0C0F14" i],
+html[data-theme="light"] body [style*="background: #0C0F14" i],
+html[data-theme="light"] body [style*="background:#0D1117" i],
+html[data-theme="light"] body [style*="background: #0D1117" i],
+html[data-theme="light"] body [style*="background:#0D111D" i],
+html[data-theme="light"] body [style*="background: #0D111D" i],
+html[data-theme="light"] body [style*="background:#0F1520" i],
+html[data-theme="light"] body [style*="background: #0F1520" i],
+html[data-theme="light"] body [style*="background:#0F1622" i],
+html[data-theme="light"] body [style*="background: #0F1622" i],
+html[data-theme="light"] body [style*="background:#0F172A" i],
+html[data-theme="light"] body [style*="background: #0F172A" i],
+html[data-theme="light"] body [style*="background-color:#0F172A" i],
+html[data-theme="light"] body [style*="background-color: #0F172A" i],
+html[data-theme="light"] body [style*="background:#101620" i],
+html[data-theme="light"] body [style*="background: #101620" i],
+html[data-theme="light"] body [style*="background:#11161D" i],
+html[data-theme="light"] body [style*="background: #11161D" i],
+html[data-theme="light"] body [style*="background:#111622" i],
+html[data-theme="light"] body [style*="background: #111622" i],
+html[data-theme="light"] body [style*="background-color:#111622" i],
+html[data-theme="light"] body [style*="background-color: #111622" i],
+html[data-theme="light"] body [style*="background:#111623" i],
+html[data-theme="light"] body [style*="background: #111623" i],
+html[data-theme="light"] body [style*="background:#111624" i],
+html[data-theme="light"] body [style*="background: #111624" i],
+html[data-theme="light"] body [style*="background:#111827" i],
+html[data-theme="light"] body [style*="background: #111827" i],
+html[data-theme="light"] body [style*="background-color:#111827" i],
+html[data-theme="light"] body [style*="background-color: #111827" i],
+html[data-theme="light"] body [style*="background:#12161D" i],
+html[data-theme="light"] body [style*="background: #12161D" i],
+html[data-theme="light"] body [style*="background:#121822" i],
+html[data-theme="light"] body [style*="background: #121822" i],
+html[data-theme="light"] body [style*="background:#13172E" i],
+html[data-theme="light"] body [style*="background: #13172E" i],
+html[data-theme="light"] body [style*="background:#131826" i],
+html[data-theme="light"] body [style*="background: #131826" i],
+html[data-theme="light"] body [style*="background:#141A23" i],
+html[data-theme="light"] body [style*="background: #141A23" i],
+html[data-theme="light"] body [style*="background:#161B22" i],
+html[data-theme="light"] body [style*="background: #161B22" i],
+html[data-theme="light"] body [style*="background-color:#161B22" i],
+html[data-theme="light"] body [style*="background-color: #161B22" i],
+html[data-theme="light"] body [style*="background:var(--bg-surface," i] {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="light"] body [style*="background:var(--bg-surface-2" i],
+html[data-theme="light"] body [style*="background:#151C2F" i],
+html[data-theme="light"] body [style*="background: #151C2F" i],
+html[data-theme="light"] body [style*="background:#162032" i],
+html[data-theme="light"] body [style*="background: #162032" i],
+html[data-theme="light"] body [style*="background:#171E33" i],
+html[data-theme="light"] body [style*="background: #171E33" i],
+html[data-theme="light"] body [style*="background:#181C22" i],
+html[data-theme="light"] body [style*="background: #181C22" i],
+html[data-theme="light"] body [style*="background-color:#181C22" i],
+html[data-theme="light"] body [style*="background-color: #181C22" i],
+html[data-theme="light"] body [style*="background:#181D26" i],
+html[data-theme="light"] body [style*="background: #181D26" i],
+html[data-theme="light"] body [style*="background-color:#181D26" i],
+html[data-theme="light"] body [style*="background-color: #181D26" i],
+html[data-theme="light"] body [style*="background:#181E26" i],
+html[data-theme="light"] body [style*="background: #181E26" i],
+html[data-theme="light"] body [style*="background-color:#181E26" i],
+html[data-theme="light"] body [style*="background-color: #181E26" i],
+html[data-theme="light"] body [style*="background:#1A1F26" i],
+html[data-theme="light"] body [style*="background: #1A1F26" i],
+html[data-theme="light"] body [style*="background:#1B212C" i],
+html[data-theme="light"] body [style*="background: #1B212C" i],
+html[data-theme="light"] body [style*="background-color:#1B212C" i],
+html[data-theme="light"] body [style*="background-color: #1B212C" i],
+html[data-theme="light"] body [style*="background:#1E293B" i],
+html[data-theme="light"] body [style*="background: #1E293B" i],
+html[data-theme="light"] body [style*="background-color:#1E293B" i],
+html[data-theme="light"] body [style*="background-color: #1E293B" i],
+html[data-theme="light"] body [style*="background:#1F242D" i],
+html[data-theme="light"] body [style*="background: #1F242D" i],
+html[data-theme="light"] body [style*="background:#1F2937" i],
+html[data-theme="light"] body [style*="background: #1F2937" i],
+html[data-theme="light"] body [style*="background:#212529" i],
+html[data-theme="light"] body [style*="background: #212529" i],
+html[data-theme="light"] body [style*="background-color:#212529" i],
+html[data-theme="light"] body [style*="background-color: #212529" i],
+html[data-theme="light"] body [style*="background:#21262D" i],
+html[data-theme="light"] body [style*="background: #21262D" i],
+html[data-theme="light"] body [style*="background:#232A35" i],
+html[data-theme="light"] body [style*="background: #232A35" i],
+html[data-theme="light"] body [style*="background:#282E37" i],
+html[data-theme="light"] body [style*="background: #282E37" i],
+html[data-theme="light"] body [style*="background:#2D333B" i],
+html[data-theme="light"] body [style*="background: #2D333B" i],
+html[data-theme="light"] body [style*="background:#30363D" i],
+html[data-theme="light"] body [style*="background: #30363D" i],
+html[data-theme="light"] body [style*="background:#334155" i],
+html[data-theme="light"] body [style*="background: #334155" i],
+html[data-theme="light"] body .bg-dark {
+    background: #EEF3F0 !important;
+    background-color: #EEF3F0 !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+
+/* SPT Masa III Box, Modal Buttons (btn-dark & btn-outline-light) */
+html[data-theme="light"] body .spt-iii-box {
+    background: #F4F8F5 !important;
+    border: 1px solid var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .spt-iii-row {
+    border-bottom-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .spt-modal-subtitle,
+html[data-theme="light"] body .spt-section-divider__text,
+html[data-theme="light"] body .spt-btn-close {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .spt-btn-close:hover {
+    background-color: #EAF3EE !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .badge-spt-belum {
+    background-color: #FEF3C7 !important;
+    color: #92400E !important;
+    border: 1px solid #FCD34D !important;
+}
+html[data-theme="light"] body .badge-spt-terlambat {
+    background-color: #FEE2E2 !important;
+    color: #B91C1C !important;
+    border: 1px solid #FCA5A5 !important;
+}
+html[data-theme="light"] body .btn-dark,
+html[data-theme="light"] body .btn-outline-light {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-default) !important;
+    color: #263B30 !important;
+}
+html[data-theme="light"] body .btn-dark:hover,
+html[data-theme="light"] body .btn-outline-light:hover {
+    background-color: #EAF3EE !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+
+/* Inline Light Text -> Deep Readable Text (GLOBAL — termasuk modal) */
+html[data-theme="light"] body [style*="color: #F8FAFC" i]:not(.btn):not(.badge),
+html[data-theme="light"] body [style*="color:#F8FAFC" i]:not(.btn):not(.badge),
+html[data-theme="light"] body [style*="color: #F1F5F9" i]:not(.btn):not(.badge),
+html[data-theme="light"] body [style*="color:#F1F5F9" i]:not(.btn):not(.badge),
+html[data-theme="light"] body [style*="color: #F8F9FA" i]:not(.btn):not(.badge),
+html[data-theme="light"] body [style*="color:#F8F9FA" i]:not(.btn):not(.badge),
+html[data-theme="light"] body [style*="color: #E2E8F0" i]:not(.btn):not(.badge),
+html[data-theme="light"] body [style*="color:#E2E8F0" i]:not(.btn):not(.badge),
+html[data-theme="light"] body [style*="color: #FFFFFF" i]:not(.btn):not(.badge):not(.btn *),
+html[data-theme="light"] body [style*="color:#FFFFFF" i]:not(.btn):not(.badge):not(.btn *),
+html[data-theme="light"] body [style*="color: #fff" i]:not(.btn):not(.badge):not(.btn *),
+html[data-theme="light"] body [style*="color:#fff" i]:not(.btn):not(.badge):not(.btn *),
+html[data-theme="light"] body [style*="color:var(--text-primary" i]:not(.btn):not(.badge) {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body [style*="color: #CBD5E1" i],
+html[data-theme="light"] body [style*="color:#CBD5E1" i],
+html[data-theme="light"] body [style*="color: #94A3B8" i],
+html[data-theme="light"] body [style*="color:#94A3B8" i],
+html[data-theme="light"] body [style*="color: #9AA4B2" i] {
+    color: var(--text-secondary) !important;
+}
+
+/* Inline Pastel Dark-Mode Text -> Darker Accessible Tones on Light Background */
+html[data-theme="light"] body [style*="color: #FCD34D" i],
+html[data-theme="light"] body [style*="color:#FCD34D" i],
+html[data-theme="light"] body [style*="color: #FBBF24" i],
+html[data-theme="light"] body [style*="color:#FBBF24" i],
+html[data-theme="light"] body .text-warning {
+    color: #92400E !important;
+}
+html[data-theme="light"] body [style*="color: #FCA5A5" i],
+html[data-theme="light"] body [style*="color:#FCA5A5" i],
+html[data-theme="light"] body [style*="color: #FDA4AF" i],
+html[data-theme="light"] body [style*="color:#FDA4AF" i],
+html[data-theme="light"] body [style*="color: #F87171" i],
+html[data-theme="light"] body [style*="color:#F87171" i] {
+    color: #B91C1C !important;
+}
+html[data-theme="light"] body [style*="color: #86EFAC" i],
+html[data-theme="light"] body [style*="color:#86EFAC" i],
+html[data-theme="light"] body [style*="color: #6EE7B7" i],
+html[data-theme="light"] body [style*="color:#6EE7B7" i],
+html[data-theme="light"] body [style*="color: #34D399" i],
+html[data-theme="light"] body [style*="color:#34D399" i] {
+    color: #046C4E !important;
+}
+html[data-theme="light"] body [style*="color: #A5B4FC" i],
+html[data-theme="light"] body [style*="color:#A5B4FC" i],
+html[data-theme="light"] body [style*="color: #C7D2FE" i],
+html[data-theme="light"] body [style*="color:#C7D2FE" i],
+html[data-theme="light"] body [style*="color: #93C5FD" i],
+html[data-theme="light"] body [style*="color:#93C5FD" i],
+html[data-theme="light"] body [style*="color: #7DD3FC" i],
+html[data-theme="light"] body [style*="color:#7DD3FC" i],
+html[data-theme="light"] body [style*="color: #818CF8" i],
+html[data-theme="light"] body [style*="color:#818CF8" i],
+html[data-theme="light"] body [style*="color: #38BDF8" i],
+html[data-theme="light"] body [style*="color:#38BDF8" i] {
+    color: #0369A1 !important;
+}
+html[data-theme="light"] body [style*="color: #D8B4FE" i],
+html[data-theme="light"] body [style*="color:#D8B4FE" i],
+html[data-theme="light"] body [style*="color: #C084FC" i],
+html[data-theme="light"] body [style*="color:#C084FC" i] {
+    color: #6D28D9 !important;
+}
+
+/* ==========================================================================
+   KATEGORI INVOICE, ITEM, APPROVAL, EDIT & ALL MODULE BUTTONS/BADGES
+   ========================================================================== */
+
+/* Legacy Approval / Batal / Pelunasan Invoice Tokabe Card (.bg-primary.rounded-xl) */
+html[data-theme="light"] body .page-content .container > .bg-primary.rounded-xl,
+html[data-theme="light"] body .page-content .bg-primary.shadow-md.rounded-xl {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-default) !important;
+    box-shadow: 0 8px 24px rgba(15, 42, 26, 0.08) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .page-content .bg-primary.rounded-xl .text-gray-800,
+html[data-theme="light"] body .page-content .bg-primary.rounded-xl .text-gray-700 {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .page-content .bg-primary.rounded-xl .text-blue-600 {
+    color: #006B30 !important;
+}
+
+/* Delete Invoice Tokabe Page (.del-*) */
+html[data-theme="light"] body .del-card {
+    background: #FFFFFF !important;
+    border-color: var(--border-subtle) !important;
+    box-shadow: 0 8px 24px rgba(15, 42, 26, 0.08) !important;
+}
+html[data-theme="light"] body .del-btn--secondary {
+    background-color: #EEF3F0 !important;
+    border: 1px solid var(--border-default) !important;
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .del-btn--secondary:hover {
+    background-color: #DFF0E6 !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .del-btn--danger {
+    background-color: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .del-btn--danger:hover {
+    background-color: #B91C1C !important;
+    color: #FFFFFF !important;
+}
+
+/* Kategori Invoice Page & Modal Tambah/Edit */
+html[data-theme="light"] body .kpi-category-card,
+html[data-theme="light"] body .filter-card-custom,
+html[data-theme="light"] body .table-card-custom,
+html[data-theme="light"] body .card-item-manage,
+html[data-theme="light"] body .report-card {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 1px 4px rgba(15, 42, 26, 0.05) !important;
+}
+html[data-theme="light"] body .table-card-custom .card-header,
+html[data-theme="light"] body .card-item-header {
+    background: #FAFDFB !important;
+    background-color: #FAFDFB !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .card-item-header .card-title {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .card-item-header .card-title i {
+    color: var(--brand) !important;
+}
+html[data-theme="light"] body .table-category thead th,
+html[data-theme="light"] body .item-table thead tr th {
+    background: #EEF3F0 !important;
+    background-color: #EEF3F0 !important;
+    color: #2E4237 !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+html[data-theme="light"] body .table-category tbody td,
+html[data-theme="light"] body .item-table tbody tr td {
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #E5EFE8 !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .table-category tbody tr:hover,
+html[data-theme="light"] body .table-category tbody tr:hover td,
+html[data-theme="light"] body .item-table tbody tr:hover,
+html[data-theme="light"] body .item-table tbody tr:hover td {
+    background-color: #EEF6F1 !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .item-table-wrapper {
+    border-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .item-table .col-name,
+html[data-theme="light"] body .table-custom .vendor-name {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .item-table .col-no {
+    color: var(--text-secondary) !important;
+}
+
+/* Modal Kategori Invoice & Modal Item (Tambah / Edit) */
+html[data-theme="light"] body .modal-custom-item,
+html[data-theme="light"] body .modal-custom-item .modal-header,
+html[data-theme="light"] body .modal-custom-item .modal-body {
+    background-color: #FFFFFF !important;
+    border-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .modal-custom-item .modal-footer {
+    background-color: #FAFDFB !important;
+    border-top-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .modal-vendor-custom .modal-title,
+html[data-theme="light"] body .modal-section-title,
+html[data-theme="light"] body .tax-title {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .modal-icon-badge {
+    background-color: #E6F4EC !important;
+    border-color: rgba(0, 143, 64, 0.28) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .modal-card-box,
+html[data-theme="light"] body .format-choice-card,
+html[data-theme="light"] body .tax-radio-card {
+    background: #F6FAF7 !important;
+    background-color: #F6FAF7 !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .format-choice-card:hover,
+html[data-theme="light"] body .tax-radio-card:hover {
+    background: #EAF3EE !important;
+    border-color: var(--brand-border) !important;
+}
+html[data-theme="light"] body .format-choice-card:has(input:checked),
+html[data-theme="light"] body .tax-radio-card.active,
+html[data-theme="light"] body .tax-radio-card:has(input[type="radio"]:checked) {
+    background: #E6F4EC !important;
+    border-color: var(--brand) !important;
+    box-shadow: 0 0 0 1px var(--brand) !important;
+}
+html[data-theme="light"] body .tax-radio-card input[type="radio"] {
+    accent-color: var(--brand) !important;
+}
+html[data-theme="light"] body .modal-dark-custom .form-control-dark,
+html[data-theme="light"] body .modal-dark-custom .form-select-dark,
+html[data-theme="light"] body .item-input-text {
+    background-color: #F7FAF8 !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .modal-dark-custom .form-control-dark:focus,
+html[data-theme="light"] body .modal-dark-custom .form-select-dark:focus,
+html[data-theme="light"] body .item-input-text:focus {
+    background-color: #FFFFFF !important;
+    border-color: var(--brand) !important;
+    box-shadow: var(--focus-ring) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .item-form-label {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .live-preview-card,
+html[data-theme="light"] body .preview-box {
+    background: #F0FAF4 !important;
+    border: 1px solid #B5DFC7 !important;
+    border-left: 3px solid var(--brand) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .preview-number-display {
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .chip-token,
+html[data-theme="light"] body .chip-token-btn {
+    background: #E6F4EC !important;
+    border: 1px solid rgba(0, 143, 64, 0.30) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .chip-token:hover,
+html[data-theme="light"] body .chip-token-btn:hover {
+    background: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .chip-preset,
+html[data-theme="light"] body .chip-preset-btn {
+    background: #EEF3F0 !important;
+    border: 1px solid var(--border-default) !important;
+    color: #31473B !important;
+}
+html[data-theme="light"] body .chip-preset:hover,
+html[data-theme="light"] body .chip-preset-btn:hover {
+    background: #DFF0E6 !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+
+/* Seluruh Tombol Utama (Tambah / Simpan / Approve / Filter) -> Hijau TKB + Teks Putih */
+html[data-theme="light"] body .btn-create-category,
+html[data-theme="light"] body .btn-create-item,
+html[data-theme="light"] body .btn-submit-item,
+html[data-theme="light"] body .btn-create-invoice,
+html[data-theme="light"] body .btn-create-custom-invoice,
+html[data-theme="light"] body .btn-create-rek,
+html[data-theme="light"] body .btn-save-custom,
+html[data-theme="light"] body .btn-filter-submit,
+html[data-theme="light"] body .btn-view-report-custom,
+html[data-theme="light"] body .btn-tambah-barang,
+html[data-theme="light"] body .btn-submit-pembelian,
+html[data-theme="light"] body .btn-add-vendor,
+html[data-theme="light"] body .btn-add-pembelian,
+html[data-theme="light"] body .btn-submit-modal,
+html[data-theme="light"] body .btn-bulk-approve-primary,
+html[data-theme="light"] body .btn-bulk-approve-success,
+html[data-theme="light"] body .btn-approve-unlock,
+html[data-theme="light"] body .btn-approve-lunas {
+    background: var(--brand) !important;
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(0, 143, 64, 0.22) !important;
+}
+html[data-theme="light"] body .btn-create-category:hover,
+html[data-theme="light"] body .btn-create-item:hover,
+html[data-theme="light"] body .btn-submit-item:hover,
+html[data-theme="light"] body .btn-create-invoice:hover,
+html[data-theme="light"] body .btn-create-custom-invoice:hover,
+html[data-theme="light"] body .btn-create-rek:hover,
+html[data-theme="light"] body .btn-save-custom:hover,
+html[data-theme="light"] body .btn-filter-submit:hover,
+html[data-theme="light"] body .btn-view-report-custom:hover,
+html[data-theme="light"] body .btn-tambah-barang:hover,
+html[data-theme="light"] body .btn-submit-pembelian:hover,
+html[data-theme="light"] body .btn-add-vendor:hover,
+html[data-theme="light"] body .btn-add-pembelian:hover,
+html[data-theme="light"] body .btn-submit-modal:hover,
+html[data-theme="light"] body .btn-bulk-approve-primary:hover,
+html[data-theme="light"] body .btn-bulk-approve-success:hover,
+html[data-theme="light"] body .btn-approve-unlock:hover,
+html[data-theme="light"] body .btn-approve-lunas:hover {
+    background: var(--brand-hover) !important;
+    background-color: var(--brand-hover) !important;
+    border-color: var(--brand-hover) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-create-category *,
+html[data-theme="light"] body .btn-create-item *,
+html[data-theme="light"] body .btn-submit-item *,
+html[data-theme="light"] body .btn-create-invoice *,
+html[data-theme="light"] body .btn-create-custom-invoice *,
+html[data-theme="light"] body .btn-create-rek *,
+html[data-theme="light"] body .btn-save-custom *,
+html[data-theme="light"] body .btn-filter-submit *,
+html[data-theme="light"] body .btn-tambah-barang *,
+html[data-theme="light"] body .btn-submit-pembelian *,
+html[data-theme="light"] body .btn-add-vendor *,
+html[data-theme="light"] body .btn-add-pembelian *,
+html[data-theme="light"] body .btn-submit-modal *,
+html[data-theme="light"] body .btn-approve-unlock *,
+html[data-theme="light"] body .btn-approve-lunas *,
+html[data-theme="light"] body .btn-ts-primary,
+html[data-theme="light"] body .btn-ts-primary *,
+html[data-theme="light"] body .btn-bulk-approve-danger,
+html[data-theme="light"] body .btn-bulk-approve-danger * {
+    color: #FFFFFF !important;
+}
+
+/* Tombol Sekunder, Kembali, Batal Modal, Edit Row, Tambah Item, Export, Reject */
+html[data-theme="light"] body .btn-cancel-modal,
+html[data-theme="light"] body .btn-back-vendor {
+    background-color: #EEF3F0 !important;
+    border: 1px solid var(--border-default) !important;
+    color: #263B30 !important;
+}
+html[data-theme="light"] body .btn-cancel-modal:hover,
+html[data-theme="light"] body .btn-back-vendor:hover {
+    background-color: #DFF0E6 !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .btn-tambah-item,
+html[data-theme="light"] body .btn-export-excel,
+html[data-theme="light"] body .btn-spl-edit {
+    background-color: #E6F4EC !important;
+    border-color: rgba(0, 143, 64, 0.35) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .btn-tambah-item:hover,
+html[data-theme="light"] body .btn-export-excel:hover,
+html[data-theme="light"] body .btn-spl-edit:hover {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-autofill-spt,
+html[data-theme="light"] body .btn-edit-row {
+    background-color: #E0F2FE !important;
+    border-color: #BAE6FD !important;
+    color: #0369A1 !important;
+}
+html[data-theme="light"] body .btn-autofill-spt:hover,
+html[data-theme="light"] body .btn-edit-row:hover {
+    background-color: #0284C7 !important;
+    border-color: #0284C7 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-delete-row,
+html[data-theme="light"] body .btn-delete-custom,
+html[data-theme="light"] body .btn-bulk-reject,
+html[data-theme="light"] body .btn-export-pdf,
+html[data-theme="light"] body .btn-hapus-item:not(:disabled) {
+    background-color: #FEE2E2 !important;
+    border-color: #FCA5A5 !important;
+    color: #B91C1C !important;
+}
+html[data-theme="light"] body .btn-delete-row:hover,
+html[data-theme="light"] body .btn-delete-custom:hover,
+html[data-theme="light"] body .btn-bulk-reject:hover,
+html[data-theme="light"] body .btn-export-pdf:hover,
+html[data-theme="light"] body .btn-hapus-item:hover:not(:disabled) {
+    background-color: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-action-icon--toggle {
+    background-color: #FEF3C7 !important;
+    border-color: #FCD34D !important;
+    color: #92400E !important;
+}
+html[data-theme="light"] body .btn-action-icon--toggle:hover {
+    background-color: #D97706 !important;
+    border-color: #D97706 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-action-icon--toggle-on {
+    background-color: #E6F4EC !important;
+    border-color: #A7DFBF !important;
+    color: #046C4E !important;
+}
+html[data-theme="light"] body .btn-action-icon--toggle-on:hover {
+    background-color: #008F40 !important;
+    border-color: #008F40 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .btn-copy-norek:hover {
+    color: #0369A1 !important;
+    background: #E0F2FE !important;
+}
+
+/* Fix Invoice Table Dropdown Button & Collapsible List on Hover */
+html[data-theme="light"] body #scroll-horizontal tbody tr .dropdown button:hover {
+    background: #DFF0E6 !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+html[data-theme="light"] body .table-cell-collapsible li,
+html[data-theme="light"] body #scroll-horizontal tbody tr:hover .table-cell-collapsible li {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body #scroll-horizontal tbody tr.is-expanded .row-expand-indicator,
+html[data-theme="light"] body #scroll-horizontal tbody tr.is-expanded button.row-expand-indicator,
+html[data-theme="light"] body .row-expand-indicator.expanded,
+html[data-theme="light"] body button.row-expand-indicator.expanded {
+    background: #DFF0E6 !important;
+    border-color: var(--brand) !important;
+    color: #006B30 !important;
+}
+
+/* Summary Highlight & Dividers (Pembelian Create/Edit/Approval/SPL) */
+html[data-theme="light"] body .summary-highlight {
+    background-color: #EAF3EE !important;
+    border-color: var(--border-subtle) !important;
+}
+html[data-theme="light"] body .summary-highlight .summary-label,
+html[data-theme="light"] body .summary-highlight .summary-value {
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .meta-col,
+html[data-theme="light"] body .info-row,
+html[data-theme="light"] body .dropdown-divider,
+html[data-theme="light"] body .dropdown-menu-custom .dropdown-divider {
+    border-color: var(--border-subtle) !important;
+}
+
+/* Semua Badge & Status Pill -> Soft Tint + Deep Readable Text (WCAG AA) */
+html[data-theme="light"] body .kategori-header-badge,
+html[data-theme="light"] body .badge-prefix-code,
+html[data-theme="light"] body .badge-category,
+html[data-theme="light"] body .badge-count,
+html[data-theme="light"] body .badge-count-pill,
+html[data-theme="light"] body .badge-invoice-category,
+html[data-theme="light"] body .pill-indigo,
+html[data-theme="light"] body .pill-owner,
+html[data-theme="light"] body .badge-payment--po,
+html[data-theme="light"] body .badge-spt-kompensasi,
+html[data-theme="light"] body .badge-role-pemilik,
+html[data-theme="light"] body .badge-role-user,
+html[data-theme="light"] body .tax-badge--ppn_pph,
+html[data-theme="light"] body .status-badge--brand {
+    background-color: #E6F4EC !important;
+    color: #006B30 !important;
+    border: 1px solid #B5DFC7 !important;
+}
+html[data-theme="light"] body .badge-status-pill--active,
+html[data-theme="light"] body .badge-payment--cash-lunas,
+html[data-theme="light"] body .pill-lunas,
+html[data-theme="light"] body .badge-status-lunas,
+html[data-theme="light"] body .badge-access-unlocked,
+html[data-theme="light"] body .badge-status-aktif,
+html[data-theme="light"] body .badge-spb-selesai,
+html[data-theme="light"] body .badge-sph-aktif,
+html[data-theme="light"] body .badge-status-terbayar,
+html[data-theme="light"] body .badge-spt-lunas,
+html[data-theme="light"] body .badge-signer-on,
+html[data-theme="light"] body .badge-status-user,
+html[data-theme="light"] body .status-radio-input:checked + .status-radio-label--aktif {
+    background-color: #E6F4EC !important;
+    color: #046C4E !important;
+    border: 1px solid #A7DFBF !important;
+}
+html[data-theme="light"] body .badge-status-pill--active .status-dot {
+    background-color: #008F40 !important;
+    box-shadow: none !important;
+}
+html[data-theme="light"] body .format-code-pill,
+html[data-theme="light"] body .badge-reset--yearly,
+html[data-theme="light"] body .badge-payment--transfer-lunas,
+html[data-theme="light"] body .pill-cicil,
+html[data-theme="light"] body .badge-status-cicil,
+html[data-theme="light"] body .badge-bank,
+html[data-theme="light"] body .badge-spt-menunggu,
+html[data-theme="light"] body .badge-role-admin,
+html[data-theme="light"] body .tax-badge--ppn,
+html[data-theme="light"] body .status-badge--info {
+    background-color: #E0F2FE !important;
+    color: #0369A1 !important;
+    border: 1px solid #BAE6FD !important;
+}
+html[data-theme="light"] body .tax-badge--pph,
+html[data-theme="light"] body .status-badge--warning {
+    background-color: #FEF3C7 !important;
+    color: #92400E !important;
+    border: 1px solid #FCD34D !important;
+}
+html[data-theme="light"] body .badge-reset--monthly {
+    background-color: #F3E8FF !important;
+    color: #6D28D9 !important;
+    border: 1px solid #D8B4FE !important;
+}
+html[data-theme="light"] body .badge-reset--never,
+html[data-theme="light"] body .badge-used-count,
+html[data-theme="light"] body .badge-status-pill--inactive,
+html[data-theme="light"] body .badge--neutral,
+html[data-theme="light"] body .tax-badge--tanpa_pajak,
+html[data-theme="light"] body .status-badge--neutral {
+    background-color: #EEF3F0 !important;
+    color: #3D5448 !important;
+    border: 1px solid #CBDAD0 !important;
+}
+
+/* ==========================================================================
+   APEXCHARTS LIGHT MODE (LABEL, GRID, LEGEND & TOOLTIP ANTI-TRANSPARAN)
+   ========================================================================== */
+html[data-theme="light"] body .apexcharts-text,
+html[data-theme="light"] body .apexcharts-text tspan,
+html[data-theme="light"] body .apexcharts-xaxis-label,
+html[data-theme="light"] body .apexcharts-yaxis-label,
+html[data-theme="light"] body .apexcharts-title-text,
+html[data-theme="light"] body .apexcharts-legend-text,
+html[data-theme="light"] body .apexcharts-datalabel,
+html[data-theme="light"] body .apexcharts-datalabels text,
+html[data-theme="light"] body .apexcharts-datalabels-group text {
+    fill: #2E4237 !important;
+    color: #2E4237 !important;
+}
+html[data-theme="light"] body .apexcharts-gridline,
+html[data-theme="light"] body .apexcharts-xaxis line,
+html[data-theme="light"] body .apexcharts-yaxis line {
+    stroke: #DCE6DF !important;
+}
+html[data-theme="light"] body .apexcharts-tooltip.apexcharts-theme-dark,
+html[data-theme="light"] body .apexcharts-tooltip {
+    background: #FFFFFF !important;
+    border: 1px solid #CBDAD0 !important;
+    color: #1A2B22 !important;
+    box-shadow: 0 10px 25px rgba(15, 42, 26, 0.14) !important;
+}
+html[data-theme="light"] body .apexcharts-tooltip.apexcharts-theme-dark .apexcharts-tooltip-title,
+html[data-theme="light"] body .apexcharts-tooltip .apexcharts-tooltip-title {
+    background: #EEF3F0 !important;
+    border-bottom: 1px solid #DCE6DF !important;
+    color: #1A2B22 !important;
+}
+html[data-theme="light"] body .apexcharts-tooltip-text,
+html[data-theme="light"] body .apexcharts-tooltip-text-y-label,
+html[data-theme="light"] body .apexcharts-tooltip-text-y-value {
+    color: #1A2B22 !important;
+}
+
+/* ==========================================================================
+   THEME TOGGLE BUTTON STYLING
+   ========================================================================== */
+.tkb-theme-toggle-btn {
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+.tkb-theme-icon-box {
+    background: rgba(16, 153, 80, 0.16) !important;
+    border: 1px solid rgba(16, 153, 80, 0.36) !important;
+    color: #34D399 !important;
+}
+html[data-theme="light"] body .tkb-theme-icon-box {
+    background: #E6F4EC !important;
+    border: 1px solid rgba(0, 143, 64, 0.30) !important;
+    color: #007534 !important;
+}

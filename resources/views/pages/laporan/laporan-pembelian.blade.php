@@ -1,5 +1,124 @@
 @extends('layout.template')
 
+@section('head')
+<style>
+    /* DESIGN.md Compliance: Neutral Charcoal Theme (#161B22) */
+    .purchase-report-card {
+        min-height: 220px;
+        background-color: #161B22 !important;
+        border: 1px solid #282E37 !important;
+        border-radius: 12px !important;
+        transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    .purchase-report-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+        border-color: #383E45 !important;
+    }
+    .purchase-report-card .card-body { 
+        padding: 1.5rem !important; 
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+    .purchase-report-card form.report-filter {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+    .purchase-report-card .form-label { 
+        font-size: 11.5px; 
+        font-weight: 600; 
+        color: #94A3B8; 
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.45rem; 
+    }
+    .purchase-report-card .form-control,
+    .purchase-report-card .form-select {
+        background-color: #212529 !important;
+        border: 1px solid #383E45 !important;
+        color: #F8F9FA !important;
+        border-radius: 8px !important;
+        font-size: 13.5px !important;
+        padding: 9px 12px !important;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .purchase-report-card .form-control:focus,
+    .purchase-report-card .form-select:focus {
+        border-color: #6366F1 !important;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+        outline: none !important;
+        color: #FFFFFF !important;
+    }
+    .report-icon-box {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    /* Direct Action Buttons matching Laporan Penjualan */
+    .report-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 1.25rem;
+        border-top: 1px solid #21262D;
+    }
+    .btn-view-report {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background-color: #6366F1 !important;
+        border: 1px solid #6366F1 !important;
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        padding: 8px 16px !important;
+        border-radius: 8px !important;
+        transition: all 150ms ease !important;
+        flex: 1;
+        cursor: pointer;
+    }
+    .btn-view-report:hover {
+        background-color: #4F46E5 !important;
+        border-color: #4F46E5 !important;
+        box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+    .btn-excel-report {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background-color: rgba(16, 185, 129, 0.1) !important;
+        border: 1px solid rgba(16, 185, 129, 0.35) !important;
+        color: #34D399 !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        padding: 8px 16px !important;
+        border-radius: 8px !important;
+        transition: all 150ms ease !important;
+        flex: 1;
+        cursor: pointer;
+    }
+    .btn-excel-report:hover {
+        background-color: #10B981 !important;
+        border-color: #10B981 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+</style>
+@endsection
+
 @section('content')
 <div class="page-content">
     <div class="container-fluid">
@@ -23,123 +142,6 @@
                 </div>
             </div>
         </div>
-
-        <style>
-            /* DESIGN.md Compliance: Neutral Charcoal Theme (#161B22) */
-            .purchase-report-card {
-                min-height: 220px;
-                background-color: #161B22 !important;
-                border: 1px solid #282E37 !important;
-                border-radius: 12px !important;
-                transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
-                display: flex;
-                flex-direction: column;
-                height: 100%;
-            }
-            .purchase-report-card:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
-                border-color: #383E45 !important;
-            }
-            .purchase-report-card .card-body { 
-                padding: 1.5rem !important; 
-                display: flex;
-                flex-direction: column;
-                flex: 1 1 auto;
-            }
-            .purchase-report-card form.report-filter {
-                display: flex;
-                flex-direction: column;
-                flex: 1 1 auto;
-            }
-            .purchase-report-card .form-label { 
-                font-size: 11.5px; 
-                font-weight: 600; 
-                color: #94A3B8; 
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                margin-bottom: 0.45rem; 
-            }
-            .purchase-report-card .form-control,
-            .purchase-report-card .form-select {
-                background-color: #212529 !important;
-                border: 1px solid #383E45 !important;
-                color: #F8F9FA !important;
-                border-radius: 8px !important;
-                font-size: 13.5px !important;
-                padding: 9px 12px !important;
-                transition: border-color 150ms ease, box-shadow 150ms ease;
-            }
-            .purchase-report-card .form-control:focus,
-            .purchase-report-card .form-select:focus {
-                border-color: #6366F1 !important;
-                box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
-                outline: none !important;
-                color: #FFFFFF !important;
-            }
-            .report-icon-box {
-                width: 44px;
-                height: 44px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 10px;
-                flex-shrink: 0;
-            }
-
-            /* Direct Action Buttons matching Laporan Penjualan */
-            .report-actions {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                margin-top: auto;
-                padding-top: 1.25rem;
-                border-top: 1px solid #21262D;
-            }
-            .btn-view-report {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 7px;
-                background-color: #6366F1 !important;
-                border: 1px solid #6366F1 !important;
-                color: #FFFFFF !important;
-                font-weight: 600 !important;
-                font-size: 13px !important;
-                padding: 8px 16px !important;
-                border-radius: 8px !important;
-                transition: all 150ms ease !important;
-                flex: 1;
-                cursor: pointer;
-            }
-            .btn-view-report:hover {
-                background-color: #4F46E5 !important;
-                border-color: #4F46E5 !important;
-                box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
-            }
-            .btn-excel-report {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 7px;
-                background-color: rgba(16, 185, 129, 0.1) !important;
-                border: 1px solid rgba(16, 185, 129, 0.35) !important;
-                color: #34D399 !important;
-                font-weight: 600 !important;
-                font-size: 13px !important;
-                padding: 8px 16px !important;
-                border-radius: 8px !important;
-                transition: all 150ms ease !important;
-                flex: 1;
-                cursor: pointer;
-            }
-            .btn-excel-report:hover {
-                background-color: #10B981 !important;
-                border-color: #10B981 !important;
-                color: #FFFFFF !important;
-                box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
-            }
-        </style>
 
         @php
             $vendorOptions = '<option value="semua">Semua Vendor</option>';

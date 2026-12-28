@@ -1,16 +1,33 @@
 <!doctype html>
-<html lang="id" data-layout-mode="dark" data-layout="vertical" data-topbar="light" data-sidebar="dark" data-sidebar-size="sm-hover" data-sidebar-image="none" data-preloader="disable" style="background-color: #0C0F14; color-scheme: dark;">
+<html lang="id" data-theme="dark" data-layout-mode="dark" data-layout="vertical" data-topbar="light" data-sidebar="dark" data-sidebar-size="sm-hover" data-sidebar-image="none" data-preloader="disable">
 
 <head>
 
 <meta charset="utf-8" />
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="Kasir Tokabe" content="Tokabe">
 <title>Tokabe Kasir</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta content="Kasir Tokabe" name="description" />
 
-<!-- Critical Anti-Flicker / Dark Canvas Base Style -->
+<!-- Anti-Flicker Theme Loader (runs before first paint) -->
+<script>
+    (function () {
+        var savedTheme = 'dark';
+        try {
+            var stored = localStorage.getItem('tokabe_theme');
+            if (stored === 'light' || stored === 'dark') {
+                savedTheme = stored;
+            }
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.documentElement.setAttribute('data-layout-mode', savedTheme);
+        document.documentElement.setAttribute('data-sidebar', savedTheme);
+        document.documentElement.style.colorScheme = savedTheme;
+    })();
+</script>
+
+<!-- Critical Anti-Flicker Base Style -->
 <style>
     :root {
         --bg-app: #0C0F14;
@@ -18,9 +35,14 @@
         --border-subtle: #232A35;
         --text-tertiary: #94A3B8;
     }
+    html[data-theme="light"] {
+        --bg-app: #F3F6F4;
+        --bg-surface: #FFFFFF;
+        --border-subtle: #DCE6DF;
+        --text-tertiary: #52665B;
+    }
     :root, html, body, #layout-wrapper, .main-content, .page-content {
         background-color: var(--bg-app, #0C0F14) !important;
-        color-scheme: dark !important;
     }
     html, body {
         max-width: 100% !important;
@@ -1927,10 +1949,12 @@
         height: 7rem;
     }
   </style>
+    <!-- Dual Theme (Light & Dark Mode — Referensi Warna Logo TKB) -->
+    <link href="{{ asset('css/tkb-theme.css') }}?v={{ file_exists(public_path('css/tkb-theme.css')) ? filemtime(public_path('css/tkb-theme.css')) : time() }}" rel="stylesheet" type="text/css" />
   </head>
 
   {{-- batas --}}
-  <body style="background-color: #1a1d21; color-scheme: dark;">
+  <body>
     @include('sweetalert::alert')
     <!-- Begin page -->
     <div id="layout-wrapper">
@@ -2287,6 +2311,24 @@
 
         <!-- BOTTOM: User Account Footer (like shadcn SessionNavBar footer) -->
         <div class="sidebar-user-footer">
+            {{-- TOMBOL GANTI LIGHT / DARK MODE (TEMA TKB) --}}
+            <button type="button"
+                id="btn-toggle-tkb-theme"
+                class="btn user-trigger-btn tkb-theme-toggle-btn d-flex align-items-center w-100 mb-2"
+                onclick="toggleTokabeTheme()"
+                title="Ganti Light Mode / Dark Mode">
+                <div class="user-avatar-badge tkb-theme-icon-box">
+                    <i class="ri-sun-line fs-16" id="tkb-theme-icon"></i>
+                </div>
+                <div class="user-meta">
+                    <div class="text-truncate overflow-hidden text-start">
+                        <span class="user-name text-truncate d-block" id="tkb-theme-label">Mode Terang</span>
+                        <span class="user-role-label text-truncate d-block" id="tkb-theme-sublabel">Ganti ke Light Mode</span>
+                    </div>
+                    <i class="ri-contrast-2-line user-chevron ms-auto text-muted"></i>
+                </div>
+            </button>
+
             @if(Auth::check() && in_array(Auth::user()->role, ['Admin', 'Pemilik', 'Developer']))
             <a href="{{ route('notifikasi.index', $notifParams) }}"
                class="btn user-trigger-btn d-flex align-items-center w-100 position-relative mb-2 text-decoration-none {{ Request::is('notifikasi*') ? 'active' : '' }}"
@@ -2575,6 +2617,43 @@
                     });
                 }
             }
+        });
+
+        // ============ TOGGLE LIGHT / DARK MODE (TEMA TKB) ============
+        function syncTokabeThemeUI(theme) {
+            var icon = document.getElementById('tkb-theme-icon');
+            var label = document.getElementById('tkb-theme-label');
+            var sublabel = document.getElementById('tkb-theme-sublabel');
+            if (theme === 'light') {
+                if (icon) icon.className = 'ri-moon-clear-line fs-16';
+                if (label) label.textContent = 'Mode Gelap';
+                if (sublabel) sublabel.textContent = 'Ganti ke Dark Mode';
+            } else {
+                if (icon) icon.className = 'ri-sun-line fs-16';
+                if (label) label.textContent = 'Mode Terang';
+                if (sublabel) sublabel.textContent = 'Ganti ke Light Mode';
+            }
+        }
+
+        function applyTokabeTheme(theme) {
+            theme = (theme === 'light') ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-layout-mode', theme);
+            document.documentElement.setAttribute('data-sidebar', theme);
+            document.documentElement.style.colorScheme = theme;
+            try { localStorage.setItem('tokabe_theme', theme); } catch (e) {}
+            syncTokabeThemeUI(theme);
+            window.dispatchEvent(new CustomEvent('tokabe-theme-changed', { detail: { theme: theme } }));
+        }
+
+        window.toggleTokabeTheme = function () {
+            var current = document.documentElement.getAttribute('data-theme') || 'dark';
+            applyTokabeTheme(current === 'light' ? 'dark' : 'light');
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var activeTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+            syncTokabeThemeUI(activeTheme);
         });
     </script>
 

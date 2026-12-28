@@ -425,9 +425,9 @@
     #scroll-horizontal th:nth-child(3), #scroll-horizontal td:nth-child(3) { width: 175px; text-align: left !important; }
     #scroll-horizontal th:nth-child(4), #scroll-horizontal td:nth-child(4) { width: 220px; text-align: left !important; }
     #scroll-horizontal th:nth-child(5), #scroll-horizontal td:nth-child(5) { width: 140px; text-align: left !important; }
-    #scroll-horizontal th:nth-child(6), #scroll-horizontal td:nth-child(6) { width: 165px; text-align: left !important; }
+    #scroll-horizontal th:nth-child(6), #scroll-horizontal td:nth-child(6) { width: 205px !important; min-width: 205px !important; text-align: left !important; }
     #scroll-horizontal th:nth-child(7), #scroll-horizontal td:nth-child(7) { width: 140px; min-width: 135px; text-align: center !important; }
-    #scroll-horizontal th:nth-child(8), #scroll-horizontal td:nth-child(8) { width: 130px; text-align: left !important; }
+    #scroll-horizontal th:nth-child(8), #scroll-horizontal td:nth-child(8) { width: 195px !important; min-width: 195px !important; max-width: 195px !important; overflow: hidden !important; text-align: left !important; }
     #scroll-horizontal th:nth-child(9), #scroll-horizontal td:nth-child(9) { width: 120px !important; min-width: 115px !important; text-align: center !important; }
     #scroll-horizontal th:nth-child(10), #scroll-horizontal td:nth-child(10) { width: 210px !important; min-width: 200px !important; text-align: center !important; }
     #scroll-horizontal th:nth-child(11), #scroll-horizontal td:nth-child(11) { width: 320px; min-width: 280px; max-width: 450px; text-align: left !important; box-sizing: border-box !important; }
@@ -2078,9 +2078,9 @@
                                       {{-- Kolom Alasan Batal --}}
                                       <td>
                                           @if ($inv->status == 'Batal' && !empty($inv->alasan_batal))
-                                              <span class="badge badge--subtle text-danger" title="{{ $inv->alasan_batal }}" style="max-width: 180px; display: inline-flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; font-weight: 500; font-size: 12px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 4px 8px;">
-                                                  <i class="ri-error-warning-line me-1" style="font-size: 13px;"></i>
-                                                  <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $inv->alasan_batal }}</span>
+                                              <span class="badge badge--subtle text-danger" title="{{ $inv->alasan_batal }}" style="max-width: 100%; box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; font-weight: 500; font-size: 12px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 4px 8px;">
+                                                  <i class="ri-error-warning-line me-1 flex-shrink-0" style="font-size: 13px;"></i>
+                                                  <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $inv->alasan_batal }}</span>
                                               </span>
                                           @else
                                               <span class="text-muted">-</span>
