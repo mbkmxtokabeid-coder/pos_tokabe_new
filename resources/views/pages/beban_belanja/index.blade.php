@@ -1174,7 +1174,6 @@
                     <thead>
                         <tr>
                             <th class="text-center" style="width: 45px;">No</th>
-                            <th style="width: 145px;">No. Bukti</th>
                             <th style="width: 125px;">Tanggal</th>
                             <th style="width: 155px;">Kategori</th>
                             <th>Deskripsi Belanja</th>
@@ -1197,11 +1196,6 @@
                             @endphp
                             <tr>
                                 <td class="text-center text-muted font-num" style="font-size: 12px;">{{ $bebanList->firstItem() + $index }}</td>
-                                <td>
-                                    <span class="badge" style="background: rgba(56, 189, 248, 0.1); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.25); font-family: var(--font-mono, monospace); font-size: 11.5px; font-weight: 600; padding: 4px 8px; border-radius: 6px; letter-spacing: 0.3px;">
-                                        {{ $item->nomor_beban }}
-                                    </span>
-                                </td>
                                 <td>
                                     <span class="text-white fw-medium font-num text-nowrap" style="font-size: 12.5px;">
                                         {{ optional($item->tanggal_beban)->translatedFormat('d M Y') ?: $item->formatted_tanggal }}
@@ -1266,7 +1260,7 @@
                                                 <i class="ri-file-pdf-line"></i> PDF
                                             </a>
                                         @else
-                                            <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-1" style="background: rgba(56, 189, 248, 0.12); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 6px; padding: 2px 7px; font-size: 11px;" onclick="previewStruk('{{ asset($item->bukti_struk) }}', '{{ $item->nomor_beban }} - {{ $item->nama_beban }}')" title="Pratinjau Foto Struk">
+                                            <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-1" style="background: rgba(56, 189, 248, 0.12); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 6px; padding: 2px 7px; font-size: 11px;" onclick="previewStruk('{{ asset($item->bukti_struk) }}', '{{ $item->nama_beban }}')" title="Pratinjau Foto Struk">
                                                 <i class="ri-image-line"></i> Foto
                                             </button>
                                         @endif
@@ -1344,7 +1338,7 @@
                                             <form action="{{ route('beban-belanja.destroy', $item->id) }}" method="POST" class="d-inline m-0 p-0 form-delete">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="button" class="btn-table-action btn-table-action--delete" title="Hapus Data" onclick="confirmDelete(this.closest('form'), '{{ $item->nomor_beban }}')">
+                                                <button type="button" class="btn-table-action btn-table-action--delete" title="Hapus Data" onclick="confirmDelete(this.closest('form'), '{{ $item->nama_beban }}')">
                                                     <i class="ri-delete-bin-line"></i>
                                                 </button>
                                             </form>
@@ -1356,7 +1350,7 @@
                                                     <i class="ri-time-line"></i> Menunggu Owner
                                                 </span>
                                             @else
-                                                <form action="{{ route('beban-belanja.request-unlock', $item->id) }}" method="POST" class="d-inline m-0 p-0" onsubmit="return confirm('Ajukan permintaan ke Owner untuk membuka akses Edit/Hapus pada pengeluaran {{ $item->nomor_beban }}?')">
+                                                <form action="{{ route('beban-belanja.request-unlock', $item->id) }}" method="POST" class="d-inline m-0 p-0" onsubmit="return confirm('Ajukan permintaan ke Owner untuk membuka akses Edit/Hapus pada pengeluaran {{ $item->nama_beban }}?')">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm px-2 py-1 fs-11 fw-semibold text-nowrap" style="background: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.35);" title="Minta izin ke Owner untuk mengedit atau menghapus data ini">
                                                         <i class="ri-key-2-line me-0.5"></i>Request Edit
@@ -1369,7 +1363,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="12" class="p-0">
+                                <td colspan="11" class="p-0">
                                     <div class="bb-empty-state">
                                         <div class="bb-empty-state__icon">
                                             <i class="ri-receipt-line"></i>
@@ -1423,13 +1417,7 @@
                 @csrf
                 <div class="bb-modal-body">
                     <div class="row g-3">
-                        <!-- 1. Nomor Bukti Transaksi -->
-                        <div class="col-12">
-                            <label class="bb-field-label">No. Bukti Transaksi <span class="text-muted fw-normal">(Otomatis Sistem)</span></label>
-                            <input type="text" class="form-control bb-form-control font-mono-code text-muted" value="{{ $autoNomor }}" readonly tabindex="-1">
-                        </div>
-
-                        <!-- 2. Tanggal Pengeluaran -->
+                        <!-- Tanggal Pengeluaran -->
                         <div class="col-12">
                             <label class="bb-field-label">Tanggal Pengeluaran <span class="text-danger">*</span></label>
                             <input type="date" name="tanggal" class="form-control bb-form-control" value="{{ date('Y-m-d') }}" required>
@@ -1530,13 +1518,7 @@
                 @method('PUT')
                 <div class="bb-modal-body">
                     <div class="row g-3">
-                        <!-- 1. Nomor Bukti Transaksi -->
-                        <div class="col-12">
-                            <label class="bb-field-label">No. Bukti Transaksi</label>
-                            <input type="text" id="edit_nomor_beban" class="form-control bb-form-control font-mono-code text-muted" readonly tabindex="-1">
-                        </div>
-
-                        <!-- 2. Tanggal Pengeluaran -->
+                        <!-- Tanggal Pengeluaran -->
                         <div class="col-12">
                             <label class="bb-field-label">Tanggal Pengeluaran <span class="text-danger">*</span></label>
                             <input type="date" name="tanggal" id="edit_tanggal" class="form-control bb-form-control" required>
@@ -1823,7 +1805,6 @@
         var form = document.getElementById('form-edit-beban');
         form.action = "{{ url('beban-belanja') }}/" + item.id;
 
-        document.getElementById('edit_nomor_beban').value = item.nomor_beban;
         document.getElementById('edit_tanggal').value = item.tanggal;
         document.getElementById('edit_kategori_id').value = item.kategori_id || '';
         document.getElementById('edit_anggaran_id').value = item.anggaran_id || '';
