@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KategoriBeban;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class KategoriBebanController extends Controller
@@ -58,6 +59,14 @@ class KategoriBebanController extends Controller
 
     public function destroy($id)
     {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            $msg = 'Akses ditolak. Hanya Pemilik (Owner) yang dapat menghapus kategori beban.';
+            Alert::error('Akses Ditolak', $msg);
+            return redirect()->back()
+                ->with('error', $msg)
+                ->with('open_modal_kategori', true);
+        }
+
         $kategori = KategoriBeban::withCount('bebanBelanja')->findOrFail($id);
 
         if ($kategori->beban_belanja_count > 0) {

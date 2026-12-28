@@ -11,6 +11,7 @@ use App\Models\PenjualanTokabe;
 use App\Models\Spb;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Auth;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class SpbController extends Controller
@@ -258,6 +259,11 @@ class SpbController extends Controller
 
     public function destroySPB($id)
     {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menghapus SPB.');
+            return redirect('daftar-spb');
+        }
+
         $spb = Spb::findOrFail($id);
         $spb->delete();
         BarangSpb::where('spb', $id)->delete();

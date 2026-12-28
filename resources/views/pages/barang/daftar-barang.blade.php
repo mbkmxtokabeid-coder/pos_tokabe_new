@@ -198,6 +198,7 @@
                                             <a class="dropdown-item" href="{{ url('/edit-stok/'.$brg->id) }}"><i class="las la-pen fs-18 align-middle me-2 text-muted"></i>
                                                 Perbarui Stok</a>
                                         </li>
+                                        @if(Auth::check() && Auth::user()->isOwner())
                                         <li class="dropdown-divider"></li>
                                         <li>
                                           <button class="dropdown-item hapus-btn remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteModal" id="barang_id" data-id="{{$brg->id}}">
@@ -205,6 +206,7 @@
                                                 Hapus
                                             </button>
                                         </li>
+                                        @endif
                                     </ul>
                                 </div>
                                 </td>

@@ -795,6 +795,11 @@ class PembelianController extends Controller
 
     public function destroyVendor(Request $request, $id)
     {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            return redirect()->route('pembelian.index')
+                ->with('error', 'Akses ditolak. Hanya Pemilik (Owner) yang dapat menghapus vendor.');
+        }
+
         $vendor = Vendor::findOrFail($id);
         $pembelianCount = Pembelian::where('id_vendor', $id)->count();
 

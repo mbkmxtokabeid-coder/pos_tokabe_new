@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\Item;
 use Illuminate\Http\Request;
 use App\Models\KategoriBarang;
+use Illuminate\Support\Facades\Auth;
 use RealRashid\SweetAlert\Facades\Alert;
 use Carbon\Carbon;
 
@@ -81,6 +82,11 @@ class BarangController extends Controller
 
     public function destroy($id)
     {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menghapus barang.');
+            return redirect('listBarang');
+        }
+
         $barang = Barang::findOrFail($id);
         $barang->delete();
         Alert::success('Barang Berhasil dihapus');

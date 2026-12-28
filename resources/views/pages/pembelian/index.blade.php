@@ -819,6 +819,7 @@
                                                     <i class="ri-edit-line fs-16 align-middle me-2 text-muted"></i>Edit Vendor
                                                 </button>
                                             </li>
+                                            @if(Auth::check() && Auth::user()->isOwner())
                                             <li><hr class="dropdown-divider my-1"></li>
                                             <li>
                                                 <button type="button" class="dropdown-item text-danger delete-vendor-button"
@@ -831,6 +832,7 @@
                                                     <i class="ri-delete-bin-line fs-16 align-middle me-2"></i>Hapus Vendor
                                                 </button>
                                             </li>
+                                            @endif
                                         </ul>
                                     </div>
                                 </td>

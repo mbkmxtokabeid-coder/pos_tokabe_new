@@ -192,8 +192,7 @@ class BebanBelanjaController extends Controller
     {
         $beban = BebanBelanja::findOrFail($id);
 
-        $role = Auth::user()->role ?? null;
-        if ($role === 'Admin' && $beban->approval !== 'Unlock') {
+        if ((!Auth::check() || !Auth::user()->isOwner()) && $beban->approval !== 'Unlock') {
             Alert::error('Akses Terkunci', 'Akses edit beban belanja terkunci. Silakan minta persetujuan (request) ke Owner terlebih dahulu.');
             return redirect()->route('beban-belanja.index');
         }
@@ -284,7 +283,7 @@ class BebanBelanjaController extends Controller
             'approval' => 'Pending',
         ]);
 
-        Alert::success('Permintaan Terkirim', 'Permintaan izin buka kunci (edit/hapus) untuk "' . $beban->nama_beban . '" telah dikirim ke Owner.');
+        Alert::success('Permintaan Terkirim', 'Permintaan izin buka kunci (edit) untuk "' . $beban->nama_beban . '" telah dikirim ke Owner.');
         return redirect()->back();
     }
 
@@ -301,7 +300,7 @@ class BebanBelanjaController extends Controller
             'approved_at' => now(),
         ]);
 
-        Alert::success('Akses Dibuka', 'Akses edit/hapus untuk "' . $beban->nama_beban . '" berhasil dibuka untuk Admin.');
+        Alert::success('Akses Dibuka', 'Akses edit untuk "' . $beban->nama_beban . '" berhasil dibuka untuk Admin.');
         return redirect()->back();
     }
 
@@ -318,19 +317,18 @@ class BebanBelanjaController extends Controller
             'approved_at' => null,
         ]);
 
-        Alert::success('Akses Dikunci', 'Akses edit/hapus untuk "' . $beban->nama_beban . '" berhasil dikunci kembali.');
+        Alert::success('Akses Dikunci', 'Akses edit untuk "' . $beban->nama_beban . '" berhasil dikunci kembali.');
         return redirect()->back();
     }
 
     public function destroy($id)
     {
-        $beban = BebanBelanja::findOrFail($id);
-
-        $role = Auth::user()->role ?? null;
-        if ($role === 'Admin' && $beban->approval !== 'Unlock') {
-            Alert::error('Akses Terkunci', 'Akses hapus beban belanja terkunci. Silakan minta persetujuan (request) ke Owner terlebih dahulu.');
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menghapus data beban belanja.');
             return redirect()->route('beban-belanja.index');
         }
+
+        $beban = BebanBelanja::findOrFail($id);
 
         DB::transaction(function () use ($beban) {
             if ($beban->anggaran_id) {

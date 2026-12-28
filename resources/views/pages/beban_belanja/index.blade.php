@@ -1147,7 +1147,7 @@
             <div class="alert d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 py-2.5 px-3" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #FCD34D; border-radius: 10px;">
                 <div class="d-flex align-items-center gap-2 fs-13">
                     <i class="ri-notification-badge-line fs-18"></i>
-                    <span>Terdapat <strong>{{ $pendingBbCount }} permintaan buka kunci (Edit/Hapus)</strong> Beban Belanja dari Admin yang menunggu persetujuan Anda.</span>
+                    <span>Terdapat <strong>{{ $pendingBbCount }} permintaan buka kunci (Edit)</strong> Beban Belanja dari Admin yang menunggu persetujuan Anda.</span>
                 </div>
             </div>
         @endif
@@ -1283,7 +1283,7 @@
                                 </td>
                                 <td class="text-center">
                                     @if($isBbUnlocked)
-                                        <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3);" title="Akses edit/hapus terbuka (akan terkunci kembali setelah diedit)">
+                                        <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3);" title="Akses edit terbuka (akan terkunci kembali setelah diedit)">
                                             <i class="ri-lock-unlock-line me-0.5"></i>Terbuka
                                         </span>
                                     @elseif($isBbPending)
@@ -1291,7 +1291,7 @@
                                             <i class="ri-time-line me-0.5"></i>Menunggu ACC
                                         </span>
                                     @else
-                                        <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(148, 163, 184, 0.1); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.25);" title="Akses edit/hapus terkunci untuk Admin">
+                                        <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(148, 163, 184, 0.1); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.25);" title="Akses edit terkunci untuk Admin">
                                             <i class="ri-lock-line me-0.5" style="color: #F59E0B;"></i>Terkunci
                                         </span>
                                     @endif
@@ -1330,11 +1330,14 @@
                                             @endif
                                         @endif
 
-                                        {{-- TOMBOL EDIT & HAPUS (Aktif jika Owner atau sudah Unlock) --}}
+                                        {{-- TOMBOL EDIT (Aktif jika Owner atau sudah Unlock khusus Edit) --}}
                                         @if($canManageBb)
                                             <button type="button" class="btn-table-action btn-table-action--edit" title="Edit Data" onclick="openEditModal({{ json_encode($item) }})">
                                                 <i class="ri-edit-2-line"></i>
                                             </button>
+                                        @endif
+                                        {{-- TOMBOL HAPUS (Hanya Owner; approval Edit tidak membuka akses Hapus) --}}
+                                        @if($isOwnerBb)
                                             <form action="{{ route('beban-belanja.destroy', $item->id) }}" method="POST" class="d-inline m-0 p-0 form-delete">
                                                 @csrf
                                                 @method('DELETE')
@@ -1350,9 +1353,9 @@
                                                     <i class="ri-time-line"></i> Menunggu Owner
                                                 </span>
                                             @else
-                                                <form action="{{ route('beban-belanja.request-unlock', $item->id) }}" method="POST" class="d-inline m-0 p-0" onsubmit="return confirm('Ajukan permintaan ke Owner untuk membuka akses Edit/Hapus pada pengeluaran {{ $item->nama_beban }}?')">
+                                                <form action="{{ route('beban-belanja.request-unlock', $item->id) }}" method="POST" class="d-inline m-0 p-0" onsubmit="return confirm('Ajukan permintaan ke Owner untuk membuka akses Edit pada pengeluaran {{ $item->nama_beban }}?')">
                                                     @csrf
-                                                    <button type="submit" class="btn btn-sm px-2 py-1 fs-11 fw-semibold text-nowrap" style="background: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.35);" title="Minta izin ke Owner untuk mengedit atau menghapus data ini">
+                                                    <button type="submit" class="btn btn-sm px-2 py-1 fs-11 fw-semibold text-nowrap" style="background: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.35);" title="Minta izin ke Owner untuk mengedit data ini">
                                                         <i class="ri-key-2-line me-0.5"></i>Request Edit
                                                     </button>
                                                 </form>
@@ -1686,9 +1689,11 @@
                                             <button type="button" class="bb-action-btn bb-action-btn--edit" onclick="editKategori({{ json_encode($kItem) }})" title="Edit Kategori">
                                                 <i class="ri-edit-2-line"></i>
                                             </button>
+                                            @if($isOwnerBb)
                                             <button type="button" class="bb-action-btn bb-action-btn--delete" onclick="deleteKategori({{ $kItem->id }}, '{{ addslashes($kItem->nama_kategori) }}', {{ $kItem->beban_belanja_count ?? 0 }})" title="Hapus Kategori">
                                                 <i class="ri-delete-bin-line"></i>
                                             </button>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>

@@ -1374,7 +1374,7 @@
                                                     @endif
                                                 @endif
                                                 @if(!$isOwnerSpt || $isDevSpt)
-                                                    {{-- ROLE SELAIN PEMILIK / DEVELOPER: REQUEST EDIT & REQUEST HAPUS KE WA OWNER --}}
+                                                    {{-- ROLE SELAIN PEMILIK / DEVELOPER: REQUEST EDIT (jika terkunci) & REQUEST HAPUS (selalu terpisah) --}}
                                                     @if(!$canManage || $isDevSpt)
                                                         <button type="button" class="spt-dropdown-item w-100 text-start"
                                                                 onclick="closeAllSptActionMenus(); requestEditSptWa([{{ $item->id }}], {{ json_encode($item->nomor_spt) }});">
@@ -1383,14 +1383,14 @@
                                                             </span>
                                                             <span>Request Edit (WA)</span>
                                                         </button>
-                                                        <button type="button" class="spt-dropdown-item w-100 text-start text-danger"
-                                                                onclick="closeAllSptActionMenus(); requestHapusSptWa([{{ $item->id }}], {{ json_encode($item->nomor_spt) }});">
-                                                            <span class="spt-item-icon-box" style="background: rgba(239, 68, 68, 0.15); color: #F87171;">
-                                                                <i class="ri-whatsapp-line"></i>
-                                                            </span>
-                                                            <span>Request Hapus (WA)</span>
-                                                        </button>
                                                     @endif
+                                                    <button type="button" class="spt-dropdown-item w-100 text-start text-danger"
+                                                            onclick="closeAllSptActionMenus(); requestHapusSptWa([{{ $item->id }}], {{ json_encode($item->nomor_spt) }});">
+                                                        <span class="spt-item-icon-box" style="background: rgba(239, 68, 68, 0.15); color: #F87171;">
+                                                            <i class="ri-whatsapp-line"></i>
+                                                        </span>
+                                                        <span>Request Hapus (WA)</span>
+                                                    </button>
                                                 @endif
 
                                                 {{-- 4. INPUT PEMBAYARAN (Jika Kurang Bayar & Belum Lunas) --}}
@@ -1413,10 +1413,11 @@
                                                     </button>
                                                 @endif
 
-                                                {{-- 5. EDIT & HAPUS (Jika Can Manage) --}}
-                                                @if($canManage)
+                                                {{-- 5. EDIT (Jika Can Manage) & HAPUS (Hanya Owner; approval Edit tidak membuka akses Hapus) --}}
+                                                @if($canManage || $isOwnerSpt)
                                                     <div class="spt-dropdown-divider"></div>
-
+                                                @endif
+                                                @if($canManage)
                                                     <button type="button" class="spt-dropdown-item"
                                                             onclick="closeAllSptActionMenus(); openModalEditSpt({{ json_encode([
                                                                 'id' => $item->id,
@@ -1445,7 +1446,8 @@
                                                         </span>
                                                         <span>Edit SPT</span>
                                                     </button>
-
+                                                @endif
+                                                @if($isOwnerSpt)
                                                     <form action="{{ route('spt-masa.destroy', $item->id) }}" method="POST" class="m-0 p-0" onsubmit="return confirm('Yakin ingin menghapus data SPT Masa ini?')">
                                                         @csrf
                                                         @method('DELETE')
@@ -4916,6 +4918,7 @@
                                     <a href="${it.dokumen_url}" target="_blank" class="btn btn-sm btn-outline-info py-1 px-2 fs-11">
                                         <i class="ri-file-pdf-line me-1"></i>Lihat PDF
                                     </a>
+                                    ${@json(Auth::check() && Auth::user()->isOwner()) ? `
                                     <form method="POST" action="${it.delete_url}" class="d-inline" onsubmit="return confirm('Hapus Bukti Potong ${escapeBpuHtml(it.nomor_bpu)}?')">
                                         <input type="hidden" name="_token" value="${SPT_CSRF_TOKEN}">
                                         <input type="hidden" name="_method" value="DELETE">
@@ -4923,6 +4926,7 @@
                                             <i class="ri-delete-bin-line"></i>
                                         </button>
                                     </form>
+                                    ` : ''}
                                 </div>
                             </td>
                         </tr>

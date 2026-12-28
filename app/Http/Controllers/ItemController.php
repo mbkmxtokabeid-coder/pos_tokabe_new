@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use RealRashid\SweetAlert\Facades\Alert;
 use Illuminate\Validation\Rule;
 
 class ItemController extends Controller
@@ -66,6 +68,13 @@ class ItemController extends Controller
 
     public function destroy(Item $item)
     {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menghapus item.');
+            return redirect()
+                ->route('item.index')
+                ->with('error', 'Akses ditolak. Hanya Pemilik (Owner) yang dapat menghapus item.');
+        }
+
         $item->delete();
 
         return redirect()

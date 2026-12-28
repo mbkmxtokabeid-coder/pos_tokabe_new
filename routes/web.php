@@ -107,7 +107,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/items', [ItemController::class, 'index'])->name('item.index');
             Route::post('/items', [ItemController::class, 'store'])->name('item.store');
             Route::put('/items/{item}', [ItemController::class, 'update'])->name('item.update');
-            Route::delete('/items/{item}', [ItemController::class, 'destroy'])->name('item.destroy');
+            Route::delete('/items/{item}', [ItemController::class, 'destroy'])->middleware('role:Pemilik')->name('item.destroy');
 
             // TOKABE
             Route::get('/list-invoice/tokabe', [PenjualanTokabeController::class, 'listInvoiceTokabe'])->name('list_invoice_tokabe');
@@ -167,7 +167,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/store-spb', [SpbController::class, 'storeSPB']);
             Route::get('/edit-spb/{id}', [SpbController::class, 'editSPB']);
             Route::put('/update-spb/{id}', [SpbController::class, 'updateSPB']);
-            Route::delete('/delete-spb/{id}', [SpbController::class, 'destroySPB']);
+            Route::delete('/delete-spb/{id}', [SpbController::class, 'destroySPB'])->middleware('role:Pemilik');
             Route::get('/ubah-status/{id}', [SpbController::class, 'ubahStatus'])->name('spb.ubah-status');
 
             // ROUTE PEMBELIAN (terpisah dari SPB)
@@ -192,7 +192,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/pembelian/vendor', [PembelianController::class, 'storeVendor'])->name('pembelian.vendor.store');
             Route::put('/pembelian/vendor/{id}', [PembelianController::class, 'updateVendor'])->name('pembelian.vendor.update');
             Route::get('/pembelian/vendor/{id}', [PembelianController::class, 'showVendor'])->name('pembelian.vendor.show');
-            Route::delete('/pembelian/vendor/{id}', [PembelianController::class, 'destroyVendor'])->name('pembelian.vendor.destroy');
+            Route::delete('/pembelian/vendor/{id}', [PembelianController::class, 'destroyVendor'])->middleware('role:Pemilik')->name('pembelian.vendor.destroy');
             Route::get('/laporan-pembelian', [LaporanPembelianController::class, 'index'])->name('laporan.pembelian');
             Route::get('/laporan-pembelian/filter', [LaporanPembelianController::class, 'index'])->name('laporan.pembelian.filter');
 
@@ -200,7 +200,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/beban-belanja', [BebanBelanjaController::class, 'index'])->name('beban-belanja.index');
             Route::post('/beban-belanja', [BebanBelanjaController::class, 'store'])->name('beban-belanja.store');
             Route::put('/beban-belanja/{id}', [BebanBelanjaController::class, 'update'])->name('beban-belanja.update');
-            Route::delete('/beban-belanja/{id}', [BebanBelanjaController::class, 'destroy'])->name('beban-belanja.destroy');
+            Route::delete('/beban-belanja/{id}', [BebanBelanjaController::class, 'destroy'])->middleware('role:Pemilik')->name('beban-belanja.destroy');
             Route::post('/beban-belanja/{id}/request-unlock', [BebanBelanjaController::class, 'requestUnlock'])->name('beban-belanja.request-unlock');
             Route::post('/beban-belanja/{id}/unlock', [BebanBelanjaController::class, 'unlock'])->middleware('role:Pemilik')->name('beban-belanja.unlock');
             Route::post('/beban-belanja/{id}/lock', [BebanBelanjaController::class, 'lock'])->middleware('role:Pemilik')->name('beban-belanja.lock');
@@ -210,7 +210,7 @@ Route::group(['middleware' => ['auth']], function () {
             // ROUTE KATEGORI BEBAN
             Route::post('/kategori-beban', [KategoriBebanController::class, 'store'])->name('kategori-beban.store');
             Route::put('/kategori-beban/{id}', [KategoriBebanController::class, 'update'])->name('kategori-beban.update');
-            Route::delete('/kategori-beban/{id}', [KategoriBebanController::class, 'destroy'])->name('kategori-beban.destroy');
+            Route::delete('/kategori-beban/{id}', [KategoriBebanController::class, 'destroy'])->middleware('role:Pemilik')->name('kategori-beban.destroy');
 
             // ROUTE SPT MASA
             Route::get('/spt-masa', [SptMasaController::class, 'index'])->name('spt-masa.index');
@@ -219,14 +219,14 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/spt-masa/{id}/bukti-potong', [SptMasaController::class, 'storeBuktiPotong'])->name('spt-masa.bpu.store');
             Route::post('/spt-masa/{id}/bukti-potong/sync', [SptMasaController::class, 'syncBuktiPotongTotal'])->name('spt-masa.bpu.sync');
             Route::get('/spt-masa/bukti-potong/{bpuId}/dokumen', [SptMasaController::class, 'dokumenBuktiPotong'])->name('spt-masa.bpu.dokumen');
-            Route::delete('/spt-masa/bukti-potong/{bpuId}', [SptMasaController::class, 'destroyBuktiPotong'])->name('spt-masa.bpu.destroy');
+            Route::delete('/spt-masa/bukti-potong/{bpuId}', [SptMasaController::class, 'destroyBuktiPotong'])->middleware('role:Pemilik')->name('spt-masa.bpu.destroy');
             Route::post('/spt-masa', [SptMasaController::class, 'store'])->name('spt-masa.store');
             Route::post('/spt-masa/bulk-update', [SptMasaController::class, 'bulkUpdate'])->name('spt-masa.bulk-update');
-            Route::post('/spt-masa/bulk-delete', [SptMasaController::class, 'bulkDelete'])->name('spt-masa.bulk-delete');
+            Route::post('/spt-masa/bulk-delete', [SptMasaController::class, 'bulkDelete'])->middleware('role:Pemilik')->name('spt-masa.bulk-delete');
             Route::post('/spt-masa/bulk-unlock', [SptMasaController::class, 'bulkUnlock'])->middleware('role:Pemilik')->name('spt-masa.bulk-unlock');
             Route::put('/spt-masa/{id}', [SptMasaController::class, 'update'])->name('spt-masa.update');
             Route::post('/spt-masa/{id}/bayar', [SptMasaController::class, 'bayar'])->name('spt-masa.bayar');
-            Route::delete('/spt-masa/{id}', [SptMasaController::class, 'destroy'])->name('spt-masa.destroy');
+            Route::delete('/spt-masa/{id}', [SptMasaController::class, 'destroy'])->middleware('role:Pemilik')->name('spt-masa.destroy');
             Route::post('/spt-masa/{id}/request-unlock', [SptMasaController::class, 'requestUnlock'])->name('spt-masa.request-unlock');
             Route::post('/spt-masa/{id}/unlock', [SptMasaController::class, 'unlock'])->middleware('role:Pemilik')->name('spt-masa.unlock');
             Route::post('/spt-masa/{id}/lock', [SptMasaController::class, 'lock'])->middleware('role:Pemilik')->name('spt-masa.lock');
@@ -259,7 +259,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/store-spj', [SpjController::class, 'store']);
             Route::get('/cetak-spj/{id}', [SpjController::class, 'cetak']);
             Route::get('/lihat-spj/{id}', [SpjController::class, 'lihat']);
-            Route::delete('/delete-spj/{id}', [SpjController::class, 'destroy']);
+            Route::delete('/delete-spj/{id}', [SpjController::class, 'destroy'])->middleware('role:Pemilik');
             Route::put('/update-spj/{id}', [SpjController::class, 'update']);
             Route::get('/edit-spj/{id}', [SpjController::class, 'edit']);
 
@@ -274,10 +274,10 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/cetak-spl/{id}', [SplController::class, 'cetak'])->name('spl.cetak');
             Route::get('/download-spl-pdf/{id}', [SplController::class, 'downloadPdf'])->name('spl.pdf');
             Route::post('/spl-request/{id}', [SplController::class, 'submitRequest'])->name('spl.request');
-            Route::get('/spl-approval/{id}', [SplController::class, 'approvalPage'])->name('spl.approval.page');
-            Route::post('/spl-approval/{id}/approve', [SplController::class, 'approveRequest'])->name('spl.approval.approve');
-            Route::post('/spl-approval/{id}/reject', [SplController::class, 'rejectRequest'])->name('spl.approval.reject');
-            Route::post('/spl-approval/{id}/lock', [SplController::class, 'lockSpl'])->name('spl.approval.lock');
+            Route::get('/spl-approval/{id}', [SplController::class, 'approvalPage'])->middleware('role:Pemilik')->name('spl.approval.page');
+            Route::post('/spl-approval/{id}/approve', [SplController::class, 'approveRequest'])->middleware('role:Pemilik')->name('spl.approval.approve');
+            Route::post('/spl-approval/{id}/reject', [SplController::class, 'rejectRequest'])->middleware('role:Pemilik')->name('spl.approval.reject');
+            Route::post('/spl-approval/{id}/lock', [SplController::class, 'lockSpl'])->middleware('role:Pemilik')->name('spl.approval.lock');
 
             // ROUTE SPH (SURAT PENAWARAN HARGA)
             Route::get('/daftar-sph', [SphController::class, 'index'])->name('sph.index');
@@ -306,8 +306,8 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('listBarang', [BarangController::class, 'index'])->name('listBarang');
             Route::get('addBarang', [BarangController::class, 'create']);
             Route::post('barang', [BarangController::class, 'store'])->name('barang.store');
-            Route::delete('deleteBarang/{id}', [BarangController::class, 'destroy'])->name('barang.destroy');
-            Route::delete('invoice/deleteBarang/{id}', [BarangController::class, 'destroy']);
+            Route::delete('deleteBarang/{id}', [BarangController::class, 'destroy'])->middleware('role:Pemilik')->name('barang.destroy');
+            Route::delete('invoice/deleteBarang/{id}', [BarangController::class, 'destroy'])->middleware('role:Pemilik');
             Route::get('/edit-stok/{id}', [BarangController::class, 'edit']);
             Route::put('/update-stok/{id}', [BarangController::class, 'update']);
 

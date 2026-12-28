@@ -577,12 +577,14 @@
                                                             <i class="ri-edit-line text-warning fs-15 me-2"></i>Edit SPB
                                                         </a>
                                                     </li>
+                                                    @if(Auth::check() && Auth::user()->isOwner())
                                                     <li><hr class="dropdown-divider"></li>
                                                     <li>
                                                         <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" value="{{ $value->id }}" data-url="{{ url('delete-spb/'.$value->id) }}" class="dropdown-item text-danger hapus-btn">
                                                             <i class="ri-delete-bin-line fs-15 me-2 text-danger"></i>Hapus
                                                         </button>
                                                     </li>
+                                                    @endif
                                                 </ul>
                                             </div>
                                         </td>

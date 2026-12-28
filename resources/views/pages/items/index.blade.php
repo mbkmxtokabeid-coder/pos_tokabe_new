@@ -552,6 +552,7 @@
                                                             title="Edit Item">
                                                         <i class="ri-edit-line"></i>
                                                     </button>
+                                                    @if(Auth::check() && Auth::user()->isOwner())
                                                     <form id="form-delete-{{ $item->id }}" action="{{ route('item.destroy', $item->id) }}" method="POST" class="m-0">
                                                         @csrf
                                                         @method('DELETE')
@@ -559,6 +560,7 @@
                                                             <i class="ri-delete-bin-line"></i>
                                                         </button>
                                                     </form>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>

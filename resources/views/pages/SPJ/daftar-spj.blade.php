@@ -475,6 +475,7 @@
                               <i class="ri-edit-line text-warning fs-15 me-2"></i>Edit SPJ
                             </a>
                           </li>
+                          @if(Auth::check() && Auth::user()->isOwner())
                           <li><hr class="dropdown-divider"></li>
                           <li>
                             <form action="{{ url('/invoice/delete-spj/'.$item->id) }}" method="POST" id="deletespj{{ $item->id }}" class="m-0">
@@ -485,6 +486,7 @@
                               </button>
                             </form>
                           </li>
+                          @endif
                         </ul>
                       </div>
                     </td>

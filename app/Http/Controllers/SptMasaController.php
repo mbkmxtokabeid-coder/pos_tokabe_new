@@ -978,7 +978,7 @@ class SptMasaController extends Controller
             'approval' => 'Pending',
         ]);
 
-        Alert::success('Permintaan Terkirim', 'Permintaan izin buka kunci (edit/hapus) untuk SPT #' . $spt->nomor_spt . ' telah dikirim ke Owner.');
+        Alert::success('Permintaan Terkirim', 'Permintaan izin buka kunci (edit) untuk SPT #' . $spt->nomor_spt . ' telah dikirim ke Owner.');
         return redirect()->back();
     }
 
@@ -997,7 +997,7 @@ class SptMasaController extends Controller
             'request_status' => 'Approved',
         ]);
 
-        Alert::success('Akses Dibuka', 'Akses edit/hapus untuk SPT #' . $spt->nomor_spt . ' berhasil dibuka selama ' . self::EDIT_UNLOCK_HOURS . ' jam.');
+        Alert::success('Akses Dibuka', 'Akses edit untuk SPT #' . $spt->nomor_spt . ' berhasil dibuka selama ' . self::EDIT_UNLOCK_HOURS . ' jam.');
         return redirect()->back();
     }
 
@@ -1016,7 +1016,7 @@ class SptMasaController extends Controller
             'request_status' => $spt->request_status === 'Pending' ? 'Rejected' : $spt->request_status,
         ]);
 
-        Alert::success('Akses Dikunci', 'Akses edit/hapus untuk SPT #' . $spt->nomor_spt . ' berhasil dikunci kembali.');
+        Alert::success('Akses Dikunci', 'Akses edit untuk SPT #' . $spt->nomor_spt . ' berhasil dikunci kembali.');
         return redirect()->back();
     }
 
@@ -1337,13 +1337,12 @@ class SptMasaController extends Controller
 
     public function destroy($id)
     {
-        $this->autoLockExpiredUnlocks();
-        $spt = SptMasa::findOrFail($id);
-        if (!$this->isOwner() && !$this->hasActiveEditUnlock($spt)) {
-            Alert::error('Akses Terkunci', 'Akses hapus SPT Masa terkunci. Silakan kirim Request Hapus ke Owner via WhatsApp terlebih dahulu.');
+        if (!$this->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menghapus data SPT Masa. Silakan kirim Request Hapus ke Owner via WhatsApp.');
             return redirect()->route('spt-masa.index');
         }
 
+        $spt = SptMasa::findOrFail($id);
         $spt->delete();
 
         Alert::success('Berhasil', 'Data SPT Masa berhasil dihapus.');
@@ -1352,33 +1351,29 @@ class SptMasaController extends Controller
 
     public function bulkDelete(Request $request)
     {
-        $this->autoLockExpiredUnlocks();
+        if (!$this->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menghapus data SPT Masa secara massal. Silakan kirim Request Hapus ke Owner via WhatsApp.');
+            return redirect()->route('spt-masa.index');
+        }
+
         $ids = array_filter((array) $request->input('ids', []), fn ($v) => is_numeric($v));
         if (empty($ids)) {
             Alert::warning('Belum Ada Pilihan', 'Silakan centang minimal 1 data SPT Masa yang ingin dihapus.');
             return redirect()->back();
         }
 
-        $isOwner = $this->isOwner();
         $records = SptMasa::whereIn('id', $ids)->get();
         $deleted = 0;
-        $skippedLocked = 0;
 
         foreach ($records as $spt) {
-            if (!$isOwner && !$this->hasActiveEditUnlock($spt)) {
-                $skippedLocked++;
-                continue;
-            }
             $spt->delete();
             $deleted++;
         }
 
-        if ($deleted > 0 && $skippedLocked > 0) {
-            Alert::warning('Sebagian Dihapus', "{$deleted} data SPT Masa dihapus, {$skippedLocked} data dilewati karena masih terkunci.");
-        } elseif ($deleted > 0) {
+        if ($deleted > 0) {
             Alert::success('Berhasil Dihapus', "{$deleted} data SPT Masa terpilih berhasil dihapus.");
         } else {
-            Alert::error('Akses Terkunci', 'Seluruh data yang dipilih masih terkunci. Silakan minta persetujuan Owner terlebih dahulu.');
+            Alert::warning('Tidak Ada Data', 'Tidak ada data SPT Masa yang dihapus.');
         }
 
         return redirect()->back();
@@ -1465,7 +1460,7 @@ class SptMasaController extends Controller
     public function bulkUnlock(Request $request)
     {
         if (!$this->isOwner()) {
-            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat membuka akses edit/hapus SPT Masa.');
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat membuka akses edit SPT Masa.');
             return redirect()->back();
         }
 
@@ -1482,7 +1477,7 @@ class SptMasaController extends Controller
             'request_status' => 'Approved',
         ]);
 
-        Alert::success('Akses Dibuka', "Akses edit/hapus berhasil dibuka untuk {$count} data SPT Masa terpilih (berlaku " . self::EDIT_UNLOCK_HOURS . " jam).");
+        Alert::success('Akses Dibuka', "Akses edit berhasil dibuka untuk {$count} data SPT Masa terpilih (berlaku " . self::EDIT_UNLOCK_HOURS . " jam).");
         return redirect()->back();
     }
 
@@ -1718,6 +1713,11 @@ class SptMasaController extends Controller
      */
     public function destroyBuktiPotong($bpuId)
     {
+        if (!$this->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menghapus Bukti Potong (BPU).');
+            return redirect()->back();
+        }
+
         $bpu = SptMasaBuktiPotong::findOrFail($bpuId);
         $nomor = $bpu->nomor_bpu;
         $filePath = $bpu->file_path;

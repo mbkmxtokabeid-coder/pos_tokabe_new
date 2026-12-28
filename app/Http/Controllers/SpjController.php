@@ -6,6 +6,7 @@ use DateTimeZone;
 use App\Models\Spj;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
 use RealRashid\SweetAlert\Facades\Alert;
 
 
@@ -207,6 +208,11 @@ class SpjController extends Controller
      */
     public function destroy(string $id)
     {
+        if (!Auth::check() || !Auth::user()->isOwner()) {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik (Owner) yang dapat menghapus SPJ.');
+            return redirect('daftar-spj');
+        }
+
         $spj = Spj::findOrFail($id);
         
         $spj->delete();
