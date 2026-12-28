@@ -236,7 +236,6 @@
         <thead>
             <tr>
                 <th class="text-center" style="width: 25px;">No</th>
-                <th style="width: 110px;">No. Bukti</th>
                 <th class="text-center" style="width: 75px;">Tanggal</th>
                 <th style="width: 125px;">Kategori Beban</th>
                 <th>Deskripsi Belanja</th>
@@ -250,9 +249,6 @@
             @forelse($records as $index => $item)
                 <tr>
                     <td class="text-center">{{ $index + 1 }}</td>
-                    <td style="font-family: monospace; font-size: 7.5pt; font-weight: bold; color: #334155;">
-                        {{ $item->nomor_beban }}
-                    </td>
                     <td class="text-center">
                         {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d M Y') }}
                     </td>
@@ -286,7 +282,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="text-center" style="padding: 24px; color: #94a3b8; font-style: italic;">
+                    <td colspan="8" class="text-center" style="padding: 24px; color: #94a3b8; font-style: italic;">
                         Tidak ada catatan pengeluaran beban belanja untuk filter yang dipilih.
                     </td>
                 </tr>
@@ -295,7 +291,7 @@
         @if(count($records) > 0)
             <tfoot>
                 <tr class="total-row">
-                    <td colspan="6" class="text-right" style="letter-spacing: 0.5px;">
+                    <td colspan="5" class="text-right" style="letter-spacing: 0.5px;">
                         TOTAL PENGELUARAN BEBAN BELANJA:
                     </td>
                     <td class="text-right" style="font-size: 9.5pt; font-family: monospace; color: #1e1b4b;">

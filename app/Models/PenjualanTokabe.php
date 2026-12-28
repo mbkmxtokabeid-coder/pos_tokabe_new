@@ -51,6 +51,7 @@ class PenjualanTokabe extends Model
         'is_padi_umkm',
         'kategori_invoice_id',
         'npwp',
+        'jenis_identitas_pajak',
         'no_faktur_pajak',
         'no_po',
         'no_bast',
@@ -105,6 +106,18 @@ class PenjualanTokabe extends Model
     public function latestApprovalRequest()
     {
         return $this->hasOne(InvoiceApprovalRequest::class, 'invoice_id')->latestOfMany();
+    }
+
+    /**
+     * Resolve effective tax identity type for legacy and new invoices
+     */
+    public function getEffectiveJenisIdentitasPajakAttribute(): string
+    {
+        $jenis = trim((string) ($this->jenis_identitas_pajak ?? ''));
+        if (in_array($jenis, ['NPWP', 'NIK', 'Non-PKP'], true)) {
+            return $jenis;
+        }
+        return !empty($this->npwp) ? 'NPWP' : 'Non-PKP';
     }
 
     /**

@@ -175,12 +175,32 @@
                                        </div>
                                       </div>
 
+                                         @php
+                                             $currentJenisIdentitas = old('jenis_identitas_pajak', $inv->effective_jenis_identitas_pajak);
+                                         @endphp
                                          <div class="row mb-3" style="margin-top: -10px;">
                                            <div class="col-lg-5">
-                                               <label for="npwp" class="form-label col-form-label col-form-label-md">NPWP</label>
+                                               <label for="jenis_identitas_pajak" class="form-label col-form-label col-form-label-md">Jenis Identitas Pajak</label>
                                            </div>
                                            <div class="col-lg-7">
-                                               <input type="text" class="form-control @error('npwp') is-invalid @enderror" id="npwp" name="npwp" placeholder="Contoh: 01.234.567.8-901.000" value="{{ old('npwp', $inv->npwp) }}" maxlength="50" {{ $isLocked ? 'readonly' : '' }}>
+                                               <select class="form-select @error('jenis_identitas_pajak') is-invalid @enderror" id="jenis_identitas_pajak" name="jenis_identitas_pajak" onchange="syncJenisIdentitasPajak(true)" {{ $isLocked ? 'disabled' : '' }}>
+                                                   <option value="NPWP" {{ $currentJenisIdentitas === 'NPWP' ? 'selected' : '' }}>NPWP</option>
+                                                   <option value="NIK" {{ $currentJenisIdentitas === 'NIK' ? 'selected' : '' }}>NIK</option>
+                                                   <option value="Non-PKP" {{ $currentJenisIdentitas === 'Non-PKP' ? 'selected' : '' }}>Non-PKP</option>
+                                               </select>
+                                               @error('jenis_identitas_pajak')
+                                                   <div class="invalid-feedback">{{ $message }}</div>
+                                               @enderror
+                                           </div>
+                                         </div>
+
+                                         <div class="row mb-3" id="row-identitas-pajak-input" style="margin-top: -10px; {{ $currentJenisIdentitas === 'Non-PKP' ? 'display: none;' : '' }}">
+                                           <div class="col-lg-5">
+                                               <label for="npwp" id="label-identitas-pajak" class="form-label col-form-label col-form-label-md">{{ $currentJenisIdentitas === 'NIK' ? 'NIK' : 'NPWP' }}</label>
+                                           </div>
+                                           <div class="col-lg-7">
+                                               <input type="text" class="form-control @error('npwp') is-invalid @enderror" id="npwp" name="npwp" placeholder="{{ $currentJenisIdentitas === 'NIK' ? 'Contoh: 1271012345670001 (16 digit)' : 'Contoh: 01.234.567.8-901.000' }}" value="{{ old('npwp', $inv->npwp) }}" maxlength="{{ $currentJenisIdentitas === 'NIK' ? '16' : '50' }}" inputmode="{{ $currentJenisIdentitas === 'NIK' ? 'numeric' : 'text' }}" {{ $isLocked ? 'readonly' : '' }}>
+                                               <small class="text-muted d-block mt-1" id="hint-identitas-pajak">{{ $currentJenisIdentitas === 'NIK' ? 'Masukkan 16 digit NIK sesuai KTP.' : 'Masukkan nomor NPWP pelanggan jika tersedia.' }}</small>
                                                @error('npwp')
                                                    <div class="invalid-feedback">{{ $message }}</div>
                                                @enderror
@@ -724,7 +744,7 @@
 <script src="{{asset('js/halaman/tabel-item-tokabe.js')}}?v=20261223b"></script>
 <script src="{{asset('js/halaman/invoice.js')}}"></script>
 <script src="{{asset('js/halaman/searchable-item-select.js')}}"></script>
-<script src="{{asset('js/halaman/draft-invoice-tokabe.js')}}?v=20261223b"></script>
+<script src="{{asset('js/halaman/draft-invoice-tokabe.js')}}?v=20261224a"></script>
 
 <script>
     // Fallback inline untuk Layanan & Pengantaran agar selalu jalan meski browser/hosting men-cache JS eksternal
@@ -1168,6 +1188,41 @@
 
     document.querySelectorAll('select[name^="item_id"]').forEach(function(el) {
       updateItemTaxType(el, false);
+    });
+
+    function syncJenisIdentitasPajak(clearOnNonPkp) {
+      var sel = document.getElementById('jenis_identitas_pajak');
+      var row = document.getElementById('row-identitas-pajak-input');
+      var label = document.getElementById('label-identitas-pajak');
+      var input = document.getElementById('npwp');
+      var hint = document.getElementById('hint-identitas-pajak');
+      if (!sel || !row || !input) return;
+
+      var val = sel.value;
+      if (val === 'Non-PKP') {
+        row.style.display = 'none';
+        if (clearOnNonPkp) input.value = '';
+        input.setAttribute('inputmode', 'text');
+        input.setAttribute('maxlength', '50');
+      } else if (val === 'NIK') {
+        row.style.display = '';
+        if (label) label.textContent = 'NIK';
+        input.setAttribute('placeholder', 'Contoh: 1271012345670001 (16 digit)');
+        input.setAttribute('maxlength', '16');
+        input.setAttribute('inputmode', 'numeric');
+        if (hint) hint.textContent = 'Masukkan 16 digit NIK sesuai KTP.';
+      } else {
+        row.style.display = '';
+        if (label) label.textContent = 'NPWP';
+        input.setAttribute('placeholder', 'Contoh: 01.234.567.8-901.000');
+        input.setAttribute('maxlength', '50');
+        input.setAttribute('inputmode', 'text');
+        if (hint) hint.textContent = 'Masukkan nomor NPWP pelanggan jika tersedia.';
+      }
+    }
+    window.syncJenisIdentitasPajak = syncJenisIdentitasPajak;
+    document.addEventListener('DOMContentLoaded', function () {
+      syncJenisIdentitasPajak(false);
     });
 
     $('#invoice_form').on('submit', function() {

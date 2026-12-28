@@ -246,6 +246,13 @@
         background-color: #212529 !important;
         color: #FFFFFF !important;
     }
+    .dropdown-menu-custom .dropdown-item.dropdown-item-danger {
+        color: #F87171 !important;
+    }
+    .dropdown-menu-custom .dropdown-item.dropdown-item-danger:hover {
+        background-color: rgba(239, 68, 68, 0.14) !important;
+        color: #FCA5A5 !important;
+    }
 
     /* DataTables Dark Theme Overrides */
     .dataTables_wrapper {
@@ -450,6 +457,21 @@
                             </form>
                           </li>
                           @endif
+                          @if (Auth::id() !== $user->id)
+                          <li><hr class="dropdown-divider my-1 border-secondary opacity-25"></li>
+                          <li>
+                            <form method="POST" action="{{ route('user.destroy', $user->id) }}" class="m-0 form-delete-user">
+                              @csrf
+                              @method('DELETE')
+                              <button type="button"
+                                      class="dropdown-item dropdown-item-danger w-100 border-0 bg-transparent text-start btn-delete-user"
+                                      data-user-name="{{ $user->nama }}"
+                                      data-user-email="{{ $user->email }}">
+                                <i class="ri-delete-bin-line fs-15 me-2"></i>Hapus Karyawan
+                              </button>
+                            </form>
+                          </li>
+                          @endif
                         </ul>
                       </div>
                       @else
@@ -474,4 +496,40 @@
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
 <script src="{{ asset('js/pages/datatables.init.js') }}"></script>
+<script>
+  function escapeHtmlUser(str) {
+    return String(str || '').replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn-delete-user');
+    if (!btn) return;
+    e.preventDefault();
+
+    var form = btn.closest('form');
+    var userName = btn.getAttribute('data-user-name') || 'karyawan ini';
+    var userEmail = btn.getAttribute('data-user-email') || '';
+
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        title: 'Hapus Karyawan?',
+        html: 'Anda yakin ingin menghapus akun <strong>' + escapeHtmlUser(userName) + '</strong>' + (userEmail ? '<br><small class="text-muted">' + escapeHtmlUser(userEmail) + '</small>' : '') + '?<br><span class="text-danger fs-12 d-inline-block mt-2">Tindakan ini tidak dapat dibatalkan.</span>',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#EF4444',
+        cancelButtonColor: '#1E293B',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal'
+      }).then(function (result) {
+        if (result.isConfirmed && form) {
+          form.submit();
+        }
+      });
+    } else if (confirm('Yakin ingin menghapus karyawan ' + userName + '?')) {
+      if (form) form.submit();
+    }
+  });
+</script>
 @endsection

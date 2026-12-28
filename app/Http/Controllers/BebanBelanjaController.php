@@ -284,7 +284,7 @@ class BebanBelanjaController extends Controller
             'approval' => 'Pending',
         ]);
 
-        Alert::success('Permintaan Terkirim', 'Permintaan izin buka kunci (edit/hapus) untuk #' . $beban->nomor_beban . ' telah dikirim ke Owner.');
+        Alert::success('Permintaan Terkirim', 'Permintaan izin buka kunci (edit/hapus) untuk "' . $beban->nama_beban . '" telah dikirim ke Owner.');
         return redirect()->back();
     }
 
@@ -301,7 +301,7 @@ class BebanBelanjaController extends Controller
             'approved_at' => now(),
         ]);
 
-        Alert::success('Akses Dibuka', 'Akses edit/hapus untuk #' . $beban->nomor_beban . ' berhasil dibuka untuk Admin.');
+        Alert::success('Akses Dibuka', 'Akses edit/hapus untuk "' . $beban->nama_beban . '" berhasil dibuka untuk Admin.');
         return redirect()->back();
     }
 
@@ -318,7 +318,7 @@ class BebanBelanjaController extends Controller
             'approved_at' => null,
         ]);
 
-        Alert::success('Akses Dikunci', 'Akses edit/hapus untuk #' . $beban->nomor_beban . ' berhasil dikunci kembali.');
+        Alert::success('Akses Dikunci', 'Akses edit/hapus untuk "' . $beban->nama_beban . '" berhasil dikunci kembali.');
         return redirect()->back();
     }
 

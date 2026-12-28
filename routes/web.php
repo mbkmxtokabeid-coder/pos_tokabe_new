@@ -79,6 +79,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/toggle-invoice-signer/{id}', [UserController::class, 'toggleInvoiceSigner'])->name('user.toggle_invoice_signer');
             Route::get('/edit-user/{id}', [UserController::class, 'edit'])->name('user.edit');
             Route::put('/update-user/{id}', [UserController::class, 'update'])->name('user.update');
+            Route::delete('/delete-user/{id}', [UserController::class, 'destroy'])->name('user.destroy');
 
             // ROUTE BUDGET
             Route::get('/tambah-budget', [BudgetController::class, 'tambah'])->name('budget.add');

@@ -686,8 +686,13 @@
                         <div class="info-text">Perusahaan: <strong>{{ $penjualan->perusahaan }}</strong></div>
                     @endif
                     <div class="info-text">Telepon: {{ $penjualan->no_telepon }}</div>
-                    @if($showNpwp && !empty($penjualan->npwp))
-                        <div class="info-text">NPWP: <strong>{{ $penjualan->npwp }}</strong></div>
+                    @if($showNpwp)
+                        @php $jenisIdentitasPdf = $penjualan->effective_jenis_identitas_pajak; @endphp
+                        @if($jenisIdentitasPdf === 'Non-PKP')
+                            <div class="info-text">Status Pajak: <strong>Non-PKP</strong></div>
+                        @elseif(!empty($penjualan->npwp))
+                            <div class="info-text">{{ $jenisIdentitasPdf === 'NIK' ? 'NIK' : 'NPWP' }}: <strong>{{ $penjualan->npwp }}</strong></div>
+                        @endif
                     @endif
                 </td>
                 <td style="width: 2%;"></td>

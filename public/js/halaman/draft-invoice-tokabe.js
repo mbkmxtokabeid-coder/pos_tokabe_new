@@ -49,6 +49,7 @@
                 noInvoiceCustom: $('#noInvoiceCustom').val() || '',
                 pelanggan: $('[name="pelanggan"]').val() || '',
                 perusahaan: $('[name="perusahaan"]').val() || '',
+                jenis_identitas_pajak: $('#jenis_identitas_pajak').val() || '',
                 npwp: $('[name="npwp"]').val() || '',
                 tlp: $('[name="tlp"]').val() || '',
                 adm: $('[name="adm"]').val() || '',
@@ -157,6 +158,12 @@
         }
         if (header.pelanggan) $('[name="pelanggan"]').val(header.pelanggan).trigger('change');
         if (header.perusahaan) $('[name="perusahaan"]').val(header.perusahaan);
+        if (header.jenis_identitas_pajak && $('#jenis_identitas_pajak').length) {
+            $('#jenis_identitas_pajak').val(header.jenis_identitas_pajak);
+            if (typeof window.syncJenisIdentitasPajak === 'function') {
+                window.syncJenisIdentitasPajak(false);
+            }
+        }
         if (header.npwp) $('[name="npwp"]').val(header.npwp);
         if (header.tlp) $('[name="tlp"]').val(header.tlp);
         if (header.adm) $('[name="adm"]').val(header.adm).trigger('change');

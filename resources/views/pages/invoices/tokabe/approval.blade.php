@@ -40,9 +40,20 @@
             <p class="text-base text-gray-800">{{ $invoice->customer }}</p>
         </div>
 
+        @php
+            $jenisIdentitasApproval = $invoice->effective_jenis_identitas_pajak;
+        @endphp
         <div class="mb-4">
-            <p class="text-sm text-gray-700 mb-1">NPWP Customer:</p>
-            <p class="text-base text-gray-800 font-semibold">{{ $invoice->npwp ?? 'Tidak diisi / Non-NPWP' }}</p>
+            <p class="text-sm text-gray-700 mb-1">
+                {{ $jenisIdentitasApproval === 'NIK' ? 'NIK Customer:' : ($jenisIdentitasApproval === 'Non-PKP' ? 'Status Pajak Customer:' : 'NPWP Customer:') }}
+            </p>
+            <p class="text-base text-gray-800 font-semibold">
+                @if($jenisIdentitasApproval === 'Non-PKP')
+                    Non-PKP
+                @else
+                    {{ $invoice->npwp ?: 'Tidak diisi' }}
+                @endif
+            </p>
         </div>
 
         <div class="mb-4">

@@ -427,7 +427,7 @@ $(document).ready(function () {
                                           <input type="text" class="form-control form-control-md @error('pelanggan') is-invalid @enderror" name="pelanggan" id="customer" placeholder="Nama Customer" value="{{ old('pelanggan') }}" list="customerList" required>
                                           <datalist id="customerList">
                                               @foreach ($kontak as $data)
-                                                  <option value="{{ $data->customer }}" data-company="{{ $data->perusahaan }}" data-phone="{{ $data->no_telepon }}" data-npwp="{{ $data->npwp ?? '' }}">{{ $data->customer }}</option>
+                                                  <option value="{{ $data->customer }}" data-company="{{ $data->perusahaan }}" data-phone="{{ $data->no_telepon }}" data-npwp="{{ $data->npwp ?? '' }}" data-jenis-identitas="{{ $data->jenis_identitas_pajak ?? (!empty($data->npwp) ? 'NPWP' : 'Non-PKP') }}">{{ $data->customer }}</option>
                                               @endforeach
                                           </datalist>
                                           @error('pelanggan')
@@ -436,12 +436,32 @@ $(document).ready(function () {
                                       </div>
                                   </div>
 
+                                  @php
+                                      $defaultJenisIdentitas = old('jenis_identitas_pajak', 'NPWP');
+                                  @endphp
                                   <div class="row mb-3" style="margin-top: -10px;">
                                       <div class="col-lg-5">
-                                          <label for="npwp" class="form-label col-form-label col-form-label-md">NPWP</label>
+                                          <label for="jenis_identitas_pajak" class="form-label col-form-label col-form-label-md">Jenis Identitas Pajak</label>
                                       </div>
                                       <div class="col-lg-7">
-                                          <input type="text" class="form-control @error('npwp') is-invalid @enderror" id="npwp" name="npwp" placeholder="Contoh: 01.234.567.8-901.000" value="{{ old('npwp') }}" maxlength="50">
+                                          <select class="form-select @error('jenis_identitas_pajak') is-invalid @enderror" id="jenis_identitas_pajak" name="jenis_identitas_pajak" onchange="syncJenisIdentitasPajak(true)">
+                                              <option value="NPWP" {{ $defaultJenisIdentitas === 'NPWP' ? 'selected' : '' }}>NPWP</option>
+                                              <option value="NIK" {{ $defaultJenisIdentitas === 'NIK' ? 'selected' : '' }}>NIK</option>
+                                              <option value="Non-PKP" {{ $defaultJenisIdentitas === 'Non-PKP' ? 'selected' : '' }}>Non-PKP</option>
+                                          </select>
+                                          @error('jenis_identitas_pajak')
+                                              <div class="invalid-feedback">{{ $message }}</div>
+                                          @enderror
+                                      </div>
+                                  </div>
+
+                                  <div class="row mb-3" id="row-identitas-pajak-input" style="margin-top: -10px; {{ $defaultJenisIdentitas === 'Non-PKP' ? 'display: none;' : '' }}">
+                                      <div class="col-lg-5">
+                                          <label for="npwp" id="label-identitas-pajak" class="form-label col-form-label col-form-label-md">{{ $defaultJenisIdentitas === 'NIK' ? 'NIK' : 'NPWP' }}</label>
+                                      </div>
+                                      <div class="col-lg-7">
+                                          <input type="text" class="form-control @error('npwp') is-invalid @enderror" id="npwp" name="npwp" placeholder="{{ $defaultJenisIdentitas === 'NIK' ? 'Contoh: 1271012345670001 (16 digit)' : 'Contoh: 01.234.567.8-901.000' }}" value="{{ old('npwp') }}" maxlength="{{ $defaultJenisIdentitas === 'NIK' ? '16' : '50' }}" inputmode="{{ $defaultJenisIdentitas === 'NIK' ? 'numeric' : 'text' }}">
+                                          <small class="text-muted d-block mt-1" id="hint-identitas-pajak">{{ $defaultJenisIdentitas === 'NIK' ? 'Masukkan 16 digit NIK sesuai KTP.' : 'Masukkan nomor NPWP pelanggan jika tersedia.' }}</small>
                                           @error('npwp')
                                               <div class="invalid-feedback">{{ $message }}</div>
                                           @enderror
@@ -872,16 +892,59 @@ $(document).ready(function () {
                     <!--end row-->
                 <!-- container-fluid -->
              <script>
+               function syncJenisIdentitasPajak(clearOnNonPkp) {
+                   var sel = document.getElementById('jenis_identitas_pajak');
+                   var row = document.getElementById('row-identitas-pajak-input');
+                   var label = document.getElementById('label-identitas-pajak');
+                   var input = document.getElementById('npwp');
+                   var hint = document.getElementById('hint-identitas-pajak');
+                   if (!sel || !row || !input) return;
+
+                   var val = sel.value;
+                   if (val === 'Non-PKP') {
+                       row.style.display = 'none';
+                       if (clearOnNonPkp) input.value = '';
+                       input.setAttribute('inputmode', 'text');
+                       input.setAttribute('maxlength', '50');
+                   } else if (val === 'NIK') {
+                       row.style.display = '';
+                       if (label) label.textContent = 'NIK';
+                       input.setAttribute('placeholder', 'Contoh: 1271012345670001 (16 digit)');
+                       input.setAttribute('maxlength', '16');
+                       input.setAttribute('inputmode', 'numeric');
+                       if (hint) hint.textContent = 'Masukkan 16 digit NIK sesuai KTP.';
+                   } else {
+                       row.style.display = '';
+                       if (label) label.textContent = 'NPWP';
+                       input.setAttribute('placeholder', 'Contoh: 01.234.567.8-901.000');
+                       input.setAttribute('maxlength', '50');
+                       input.setAttribute('inputmode', 'text');
+                       if (hint) hint.textContent = 'Masukkan nomor NPWP pelanggan jika tersedia.';
+                   }
+               }
+               window.syncJenisIdentitasPajak = syncJenisIdentitasPajak;
+               document.addEventListener('DOMContentLoaded', function () {
+                   syncJenisIdentitasPajak(false);
+               });
+
                document.getElementById('customer').addEventListener('change', function() {
                    var selectedOption = this.value;
                    var dataList = document.getElementById('customerList').getElementsByTagName('option');
                    for (var i = 0; i < dataList.length; i++) {
                        var option = dataList[i];
                        if (option.value === selectedOption) {
-                           document.getElementById('usaha').value = option.getAttribute('data-company');
-                           document.getElementById('phone-number').value = option.getAttribute('data-phone');
+                           var usahaEl = document.getElementById('usaha');
+                           if (usahaEl) usahaEl.value = option.getAttribute('data-company') || '';
+                           var phoneEl = document.getElementById('phone-number');
+                           if (phoneEl) phoneEl.value = option.getAttribute('data-phone') || '';
+                           var jenisVal = option.getAttribute('data-jenis-identitas');
                            var npwpVal = option.getAttribute('data-npwp');
-                           if (npwpVal && document.getElementById('npwp')) {
+                           var jenisEl = document.getElementById('jenis_identitas_pajak');
+                           if (jenisEl && (jenisVal === 'NPWP' || jenisVal === 'NIK' || jenisVal === 'Non-PKP')) {
+                               jenisEl.value = jenisVal;
+                               syncJenisIdentitasPajak(true);
+                           }
+                           if (npwpVal && document.getElementById('npwp') && (!jenisEl || jenisEl.value !== 'Non-PKP')) {
                                document.getElementById('npwp').value = npwpVal;
                            }
                            break;
@@ -1069,7 +1132,7 @@ $(document).ready(function () {
 <script src="{{asset('js/halaman/tabel-item-tokabe.js')}}?v=20261223b"></script>
 <script src="{{asset('js/halaman/invoice.js')}}"></script>
 <script src="{{asset('js/halaman/searchable-item-select.js')}}"></script>
-<script src="{{asset('js/halaman/draft-invoice-tokabe.js')}}?v=20261223b"></script>
+<script src="{{asset('js/halaman/draft-invoice-tokabe.js')}}?v=20261224a"></script>
 {{-- <script src="{{asset('js/halaman/form-masks.js')}}"></script> --}}
 
 <script>

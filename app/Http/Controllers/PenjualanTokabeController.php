@@ -1213,7 +1213,7 @@ class PenjualanTokabeController extends Controller
         }
         $jenisBarang = $catalogItems;
 
-        $kontak = PenjualanTokabe::select('customer', 'no_telepon', 'perusahaan', 'npwp')->whereNotNull('customer')->get();
+        $kontak = PenjualanTokabe::select('customer', 'no_telepon', 'perusahaan', 'npwp', 'jenis_identitas_pajak')->whereNotNull('customer')->get();
         try {
             $rekenings = Rekening::orderBy('id')->get();
         } catch (\Throwable $e) {
@@ -1396,9 +1396,10 @@ class PenjualanTokabeController extends Controller
     public function storeInvoiceTokabe(Request $request)
     {
         $rules = [
-            'pelanggan'   => ['required', 'string', 'max:255'],
-            'npwp'        => ['nullable', 'string', 'max:50'],
-            'tlp'         => ['required', 'string', 'max:50'],
+            'pelanggan'             => ['required', 'string', 'max:255'],
+            'jenis_identitas_pajak' => ['nullable', 'in:NPWP,NIK,Non-PKP'],
+            'npwp'                  => ['nullable', 'string', 'max:50'],
+            'tlp'                   => ['required', 'string', 'max:50'],
             'adm'         => ['required'],
             'order'       => ['required', 'string'],
             'tgl_jual'    => ['required', 'string'],
@@ -1680,11 +1681,20 @@ class PenjualanTokabeController extends Controller
         $sisa_pem = max(0, $tot_pem - $dp);
     }
 
+    $jenisIdentitasPajak = $request->input('jenis_identitas_pajak');
+    if (!in_array($jenisIdentitasPajak, ['NPWP', 'NIK', 'Non-PKP'], true)) {
+        $jenisIdentitasPajak = $request->filled('npwp') ? 'NPWP' : 'Non-PKP';
+    }
+    $npwpVal = ($jenisIdentitasPajak === 'Non-PKP')
+        ? null
+        : ($request->filled('npwp') ? trim((string) $request->input('npwp')) : null);
+
     // Bungkus pembuatan invoice + generate nomor + potong stok dalam transaksi DB agar atomik
     DB::transaction(function () use (
         $request, $invoice, $kategoriInvoiceObj, $nmr_inv, $tanggalPenjualan, $layanan,
         $biayaExpress, $pengantaran, $ongkir, $alamatPengiriman, $item, $dp, $norek,
-        $tot_harga, $status, $ppnVal, $kodePpn, $pphVal, $tot_pem, $sisa_pem
+        $tot_harga, $status, $ppnVal, $kodePpn, $pphVal, $tot_pem, $sisa_pem,
+        $jenisIdentitasPajak, $npwpVal
     ) {
         if (!$request->filled('nomor_invoice_custom') && !($kategoriInvoiceObj && $kategoriInvoiceObj->use_custom_format)) {
             $nmr_inv = $this->generateNoInvoice($request->tgl_jual, true);
@@ -1724,7 +1734,8 @@ class PenjualanTokabeController extends Controller
 
         $existingPenjualan->total_pembayaran = $tot_pem;
         $existingPenjualan->sisa_pembayaran = $sisa_pem;
-        $existingPenjualan->npwp = $request->filled('npwp') ? trim($request->input('npwp')) : null;
+        $existingPenjualan->jenis_identitas_pajak = $jenisIdentitasPajak;
+        $existingPenjualan->npwp = $npwpVal;
         $existingPenjualan->no_faktur_pajak = null;
         $existingPenjualan->faktur_pajak_status = 'Belum Diisi';
         $existingPenjualan->approval = 'Lock';
@@ -1823,7 +1834,8 @@ class PenjualanTokabeController extends Controller
 
         $penjualan->total_pembayaran = $tot_pem;
         $penjualan->sisa_pembayaran = $sisa_pem;
-        $penjualan->npwp = $request->filled('npwp') ? trim($request->input('npwp')) : null;
+        $penjualan->jenis_identitas_pajak = $jenisIdentitasPajak;
+        $penjualan->npwp = $npwpVal;
         $penjualan->no_faktur_pajak = null;
         $penjualan->faktur_pajak_status = 'Belum Diisi';
         $penjualan->approval = 'Lock';
@@ -2116,6 +2128,7 @@ class PenjualanTokabeController extends Controller
         // 1. VALIDASI INPUT TERLEBIH DAHULU (Penting agar data tidak hilang!)
         $request->validate([
             'item_id.*' => ['nullable', 'integer', 'exists:items,id'],
+            'jenis_identitas_pajak' => ['nullable', 'in:NPWP,NIK,Non-PKP'],
             'npwp' => ['nullable', 'string', 'max:50'],
             'no_faktur_pajak' => ['nullable', 'string', 'max:50'],
             'layanan' => ['required', 'in:Reguler,Express'],
@@ -2326,7 +2339,18 @@ class PenjualanTokabeController extends Controller
 
             $penjualan->total_pembayaran = $tot_pem > 0 ? $tot_pem : $penjualan->total_pembayaran;
             $penjualan->sisa_pembayaran = $sisa_pem;
-            $penjualan->npwp = $request->filled('npwp') ? trim($request->input('npwp')) : $penjualan->npwp;
+            if ($request->has('jenis_identitas_pajak')) {
+                $jenisIdentitasPajak = $request->input('jenis_identitas_pajak');
+                if (!in_array($jenisIdentitasPajak, ['NPWP', 'NIK', 'Non-PKP'], true)) {
+                    $jenisIdentitasPajak = $request->filled('npwp') ? 'NPWP' : 'Non-PKP';
+                }
+                $penjualan->jenis_identitas_pajak = $jenisIdentitasPajak;
+                $penjualan->npwp = ($jenisIdentitasPajak === 'Non-PKP')
+                    ? null
+                    : ($request->filled('npwp') ? trim((string) $request->input('npwp')) : null);
+            } else {
+                $penjualan->npwp = $request->filled('npwp') ? trim($request->input('npwp')) : $penjualan->npwp;
+            }
             if ($request->has('kategori_invoice_id')) {
                 $penjualan->kategori_invoice_id = $request->input('kategori_invoice_id') ?: null;
             }

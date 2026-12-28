@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\PenjualanTokabe;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -225,5 +227,52 @@ class UserController extends Controller
         $user->update($data);
         Alert::success('Profile berhasil di update');
         return redirect('/profile');
+    }
+
+    public function destroy($id)
+    {
+        $user = User::find($id);
+        if (!$user) {
+            Alert::error('User Tidak Ditemukan', 'Data karyawan tidak ditemukan atau sudah dihapus.');
+            return redirect()->route('user.index');
+        }
+
+        if ($user->isDeveloper()) {
+            Alert::error('Akses Ditolak', 'Akun Developer tidak dapat dihapus.');
+            return redirect()->route('user.index');
+        }
+
+        if (Auth::id() == $user->id) {
+            Alert::error('Tidak Dapat Menghapus', 'Anda tidak dapat menghapus akun yang sedang Anda gunakan.');
+            return redirect()->route('user.index');
+        }
+
+        if (strcasecmp((string) $user->role, 'Pemilik') === 0) {
+            $otherOwnerCount = User::where('role', 'Pemilik')->where('id', '!=', $user->id)->count();
+            if ($otherOwnerCount === 0) {
+                Alert::error('Tidak Dapat Menghapus', 'Minimal harus tersisa satu akun Pemilik pada sistem.');
+                return redirect()->route('user.index');
+            }
+        }
+
+        // Lindungi riwayat invoice karena relasi penjualan_tokabe.admin menggunakan ON DELETE CASCADE
+        $linkedInvoiceCount = PenjualanTokabe::where('admin', $user->id)->count();
+        if ($linkedInvoiceCount > 0) {
+            Alert::error(
+                'Tidak Dapat Menghapus Karyawan',
+                "{$user->nama} masih terhubung dengan {$linkedInvoiceCount} data invoice. Gunakan fitur Non-aktifkan agar riwayat invoice tetap aman."
+            );
+            return redirect()->route('user.index');
+        }
+
+        try {
+            $nama = $user->nama;
+            $user->delete();
+            Alert::success('Karyawan Dihapus', "Akun karyawan {$nama} berhasil dihapus.");
+        } catch (QueryException $e) {
+            Alert::error('Gagal Menghapus', 'Karyawan masih terhubung dengan data transaksi lain. Silakan Non-aktifkan akun ini saja.');
+        }
+
+        return redirect()->route('user.index');
     }
 }

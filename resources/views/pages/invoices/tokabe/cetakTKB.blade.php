@@ -82,6 +82,10 @@
       No. Faktur Pajak : {{$penjualan->no_faktur_pajak}}<br>
       @endif
     </div>
+    @php
+      $jenisIdentitasPajakCetak = $penjualan->effective_jenis_identitas_pajak;
+      $hasIdentitasPajakCetak = ($jenisIdentitasPajakCetak === 'Non-PKP') || !empty($penjualan->npwp);
+    @endphp
     <div class="column" style="text-align:right; font-size: 12px;">
       <div style="position: absolute; left: 400px;top: 10px;">
         Kepada :<br>
@@ -89,8 +93,8 @@
         Perusahaan :<br>
         @endif
         No. Telp :
-        @if(!empty($penjualan->npwp))
-        <br>NPWP :
+        @if($hasIdentitasPajakCetak)
+        <br>{{ $jenisIdentitasPajakCetak === 'NIK' ? 'NIK' : ($jenisIdentitasPajakCetak === 'Non-PKP' ? 'Status Pajak' : 'NPWP') }} :
         @endif
       </div>
     </div>
@@ -101,8 +105,8 @@
         <span>{{$penjualan->perusahaan}}</span><br>
         @endif
         <b>{{$penjualan->no_telepon}}</b>
-        @if(!empty($penjualan->npwp))
-        <br><span>{{$penjualan->npwp}}</span>
+        @if($hasIdentitasPajakCetak)
+        <br><span>{{ $jenisIdentitasPajakCetak === 'Non-PKP' ? 'Non-PKP' : $penjualan->npwp }}</span>
         @endif
       </div>
     </div>
