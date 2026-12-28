@@ -1053,7 +1053,9 @@
                                         @php
                                             $bpuList = $item->buktiPotong ?? collect();
                                             $bpuCount = $bpuList->count();
+                                            $isPph21Row = stripos((string) $item->jenis_pajak, '21') !== false;
                                             $isPph23Row = stripos((string) $item->jenis_pajak, '23') !== false || stripos((string) $item->jenis_pajak, 'Unifikasi') !== false;
+                                            $showBpuBadge = $isPph23Row || $isPph21Row || $bpuCount > 0;
                                             $bpuPayload = [
                                                 'id'            => $item->id,
                                                 'nomor_spt'     => $item->nomor_spt,
@@ -1134,14 +1136,18 @@
                                                 @elseif($bpCodeMatch)
                                                     <small style="color: #A5B4FC;" class="ms-1">({{ $bpCodeMatch }})</small>
                                                 @endif
-                                                @if($isPph23Row || $bpuCount > 0)
+                                                @if($showBpuBadge)
                                                     <button type="button"
                                                         class="badge border-0 ms-1 py-1 px-2 fs-10 fw-semibold d-inline-flex align-items-center gap-1"
                                                         style="cursor: pointer; background: {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.2)' : 'rgba(56, 189, 248, 0.14)' }}; color: {{ $bpuCount > 0 ? '#A5B4FC' : '#38BDF8' }}; border: 1px solid {{ $bpuCount > 0 ? 'rgba(99, 102, 241, 0.4)' : 'rgba(56, 189, 248, 0.35)' }} !important;"
                                                         onclick="openModalBpu({{ Js::from($bpuPayload) }})"
-                                                        title="Upload / lihat daftar Bukti Potong (BPU)">
+                                                        title="{{ $isPph21Row ? 'Upload / lihat Lampiran Daftar Pemotongan (LIST-IA) & Karyawan PPh 21' : 'Upload / lihat daftar Bukti Potong (BPU)' }}">
                                                         <i class="ri-file-copy-2-line"></i>
-                                                        {{ $bpuCount > 0 ? ($bpuCount . ' BPU') : '+ Upload BPU' }}
+                                                        @if($isPph21Row)
+                                                            {{ $bpuCount > 0 ? ($bpuCount . ' Karyawan') : '+ Upload Lampiran' }}
+                                                        @else
+                                                            {{ $bpuCount > 0 ? ($bpuCount . ' BPU') : '+ Upload BPU' }}
+                                                        @endif
                                                     </button>
                                                 @endif
                                             </div>
@@ -2596,8 +2602,8 @@
                     @csrf
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                         <div>
-                            <h6 class="text-white fw-semibold fs-13 mb-0"><i class="ri-upload-cloud-2-line text-primary me-1"></i>Tambah / Upload Banyak Bukti Potong (PDF)</h6>
-                            <small class="text-muted fs-11">Pilih beberapa file PDF BPU sekaligus (mis. <code>..._BPU_2609DHQWB.pdf</code>). Nomor BPU otomatis terbaca dari nama file.</small>
+                            <h6 class="text-white fw-semibold fs-13 mb-0"><i class="ri-upload-cloud-2-line text-primary me-1"></i>Tambah / Upload Bukti Potong atau Lampiran Coretax (PDF)</h6>
+                            <small class="text-muted fs-11">Mendukung <strong>banyak PDF BPU</strong> (PPh 23) maupun <strong>1 PDF Export Lampiran LIST-IA</strong> Coretax (PPh 21, otomatis baca semua baris karyawan).</small>
                         </div>
                         <label for="bpu_files_input" class="btn btn-sm btn-primary fw-semibold mb-0" style="cursor: pointer;">
                             <i class="ri-folder-open-line me-1"></i>Pilih File BPU (Bisa Banyak)
@@ -2664,8 +2670,9 @@
                         <thead style="background: #181E26; font-size: 11px; text-transform: uppercase;">
                             <tr>
                                 <th class="text-center" style="width: 45px;">No</th>
-                                <th>Nomor BPU</th>
-                                <th>Lawan Transaksi</th>
+                                <th>Nomor Bukti Potong</th>
+                                <th>Nama / Lawan Transaksi</th>
+                                <th class="text-end">DPP / Bruto</th>
                                 <th class="text-end">Nominal PPh</th>
                                 <th>Nama File</th>
                                 <th class="text-center" style="width: 165px;">Aksi</th>
@@ -2673,7 +2680,7 @@
                         </thead>
                         <tbody id="bpu_saved_tbody">
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-4">Belum ada Bukti Potong (BPU) yang diunggah.</td>
+                                <td colspan="7" class="text-center text-muted py-4">Belum ada Bukti Potong / Lampiran yang diunggah.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -2911,6 +2918,28 @@
             if (mmYyyyIdx > 0 && /^[A-Z0-9\-\/]{6,30}$/i.test(allLines[mmYyyyIdx - 1])) {
                 nomorBuktiPotong = allLines[mmYyyyIdx - 1];
             }
+        }
+
+        // 3b-pre. Cek apakah ini file Export PDF Lampiran LIST-IA Coretax (multi-halaman tabel horizontal, mis. data.pdf PPh 21)
+        const listIaRows = await parseCoretaxListIaPdf(pdfDoc);
+        if (listIaRows.length > 0) {
+            const firstRow = listIaRows[0];
+            if (!detectedJenis && /21\b/.test(firstRow.jenis_pajak_raw || firstRow.kode_objek || '')) {
+                detectedJenis = 'PPh Pasal 21';
+            }
+            if (!bulan && firstRow.bulanNama) {
+                bulan = BULAN_INDONESIA_MAP[firstRow.bulanNama.toLowerCase()] || null;
+                bulanNama = bulan ? (BULAN_NAMA_BY_NUM[bulan] || firstRow.bulanNama) : firstRow.bulanNama;
+            }
+            if (!tahun && firstRow.tahun) {
+                tahun = firstRow.tahun;
+            }
+            if (pembetulanKe === null) pembetulanKe = 0;
+            pphDpp = listIaRows.reduce((acc, r) => acc + (Number(r.dpp) || 0), 0);
+            pphNominal = listIaRows.reduce((acc, r) => acc + (Number(r.nominal_pph) || 0), 0);
+            pphTarif = pphDpp > 0 ? Math.round(((pphNominal * 100) / pphDpp) * 100) / 100 : 0;
+            const namaList = listIaRows.map(r => r.nama_lawan).filter(Boolean).slice(0, 5);
+            objekPajak = `Lampiran LIST-IA (${listIaRows.length} Karyawan: ${namaList.join(', ')}${listIaRows.length > 5 ? ', ...' : ''})`;
         }
 
         // 3b. Tabel Kode Objek Pajak CoreTax (mis. 24-104-54 atau 22-101-02 -> Uraian multi-baris -> DPP -> Tarif -> PPh)
@@ -4586,8 +4615,94 @@
             .replace(/"/g, '&quot;');
     }
 
-    async function parseCoretaxBpuPdf(file) {
-        const result = {
+    async function extractPdfVisualLines(page) {
+        const tc = await page.getTextContent();
+        const buckets = new Map();
+        (tc.items || []).forEach(function (it) {
+            const str = String(it.str || '').trim();
+            if (!str) return;
+            const tr = it.transform || [1, 0, 0, 1, 0, 0];
+            const yKey = Math.round(tr[5] / 3) * 3;
+            if (!buckets.has(yKey)) buckets.set(yKey, []);
+            buckets.get(yKey).push({ x: tr[4], str: str });
+        });
+        return Array.from(buckets.entries())
+            .sort((a, b) => b[0] - a[0])
+            .map(([, cols]) => cols.sort((a, b) => a.x - b.x).map(c => c.str).join(' ').replace(/\s+/g, ' ').trim())
+            .filter(Boolean);
+    }
+
+    async function parseCoretaxListIaPdf(pdf) {
+        const part1Rows = [];
+        const part2Rows = [];
+        const numPages = pdf.numPages || 0;
+
+        for (let p = 1; p <= numPages; p++) {
+            const page = await pdf.getPage(p);
+            const lines = await extractPdfVisualLines(page);
+            const joined = lines.join(' ');
+
+            const isPart1 = /Nomor\s+Pemotongan/i.test(joined) && /Kode\s+Objek\s+Pajak/i.test(joined);
+            const isPart2 = /Nomor\s+Identitas\s+WP/i.test(joined) && /Dasar\s+Pengenaan\s+Pajak/i.test(joined);
+
+            if (isPart1) {
+                lines.forEach(function (line) {
+                    const m = line.match(/^(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})\s+([A-Z0-9]{6,20})\s+(Normal|Pembetulan[^\s]*)\s+(\d{15,24})\s+(.+?)\s+(\d{2}-\d{3}-\d{2})$/i);
+                    if (m) {
+                        part1Rows.push({
+                            bulanNama: m[1],
+                            tahun: parseInt(m[2], 10) || null,
+                            nomor_bpu: m[3].toUpperCase(),
+                            status: m[4],
+                            nitku: m[5],
+                            jenis_pajak_raw: m[6].trim(),
+                            kode_objek: m[7].trim()
+                        });
+                    }
+                });
+            } else if (isPart2) {
+                lines.forEach(function (line) {
+                    const m = line.match(/^(\d{15,16})\s+(.+?)\s+(\d{1,3}(?:\.\d{3})*)\s+(\d{1,3}(?:\.\d{3})*)\s+(.+?)\s+(true|false)$/i);
+                    if (m) {
+                        part2Rows.push({
+                            npwp_lawan: m[1].trim(),
+                            nama_lawan: m[2].trim(),
+                            dpp: parseInt(m[3].replace(/\./g, ''), 10) || 0,
+                            nominal_pph: parseInt(m[4].replace(/\./g, ''), 10) || 0,
+                            fasilitas: m[5].trim(),
+                            dilaporkan: m[6].toLowerCase() === 'true'
+                        });
+                    }
+                });
+            }
+        }
+
+        const totalRows = Math.max(part1Rows.length, part2Rows.length);
+        if (totalRows === 0) return [];
+
+        const merged = [];
+        for (let i = 0; i < totalRows; i++) {
+            const p1 = part1Rows[i] || {};
+            const p2 = part2Rows[i] || {};
+            merged.push({
+                nomor_bpu: p1.nomor_bpu || ('BP21-' + (i + 1)),
+                nama_lawan: p2.nama_lawan || '',
+                npwp_lawan: p2.npwp_lawan || '',
+                dpp: p2.dpp || 0,
+                nominal_pph: p2.nominal_pph || 0,
+                no_dokumen: [p1.kode_objek, p1.jenis_pajak_raw, p2.fasilitas].filter(Boolean).join(' • '),
+                bulanNama: p1.bulanNama || '',
+                tahun: p1.tahun || null,
+                jenis_pajak_raw: p1.jenis_pajak_raw || '',
+                kode_objek: p1.kode_objek || '',
+                is_list_ia: true
+            });
+        }
+        return merged;
+    }
+
+    async function parseCoretaxBpuPdfRows(file) {
+        const fallbackRow = {
             nomor_bpu: extractNomorBpuFromFilename(file.name),
             nama_lawan: '',
             npwp_lawan: '',
@@ -4596,12 +4711,20 @@
             no_dokumen: ''
         };
 
-        if (!/\.pdf$/i.test(file.name)) return result;
+        if (!/\.pdf$/i.test(file.name)) return [fallbackRow];
 
         try {
             const pdfjs = await ensurePdfJsLoaded();
             const buf = await file.arrayBuffer();
             const pdf = await pdfjs.getDocument({ data: buf }).promise;
+
+            // 1. Cek apakah file ini adalah PDF Export Lampiran LIST-IA Coretax (1 PDF berisi banyak baris karyawan)
+            const listIaRows = await parseCoretaxListIaPdf(pdf);
+            if (listIaRows.length > 0) {
+                return listIaRows;
+            }
+
+            // 2. Jika bukan LIST-IA, parse sebagai 1 file PDF Bukti Potong (BPPU / BPMP) satuan
             let fullText = '';
             const maxPages = Math.min(pdf.numPages || 1, 2);
             for (let p = 1; p <= maxPages; p++) {
@@ -4612,33 +4735,28 @@
 
             const norm = fullText.replace(/\s+/g, ' ').trim();
 
-            // Nomor BPU sebelum masa pajak (mis. "2609DHQWB 12-2026 TIDAK FINAL")
             const mNomor = norm.match(/\b([A-Z0-9]{8,14})\s+\d{2}-\d{4}\s+(?:TIDAK\s+FINAL|FINAL)/i);
-            if (mNomor) result.nomor_bpu = mNomor[1].toUpperCase();
+            if (mNomor) fallbackRow.nomor_bpu = mNomor[1].toUpperCase();
 
-            // A.1 NPWP / NIK
             const mNpwp = norm.match(/A\.1\s+NPWP\s*\/\s*NIK\s*:\s*([0-9.\-]+)/i);
-            if (mNpwp) result.npwp_lawan = mNpwp[1].trim();
+            if (mNpwp) fallbackRow.npwp_lawan = mNpwp[1].trim();
 
-            // A.2 NAMA lawan transaksi
             const mNama = norm.match(/A\.2\s+NAMA\s*:\s*(.+?)\s+A\.3\s+NOMOR/i);
-            if (mNama) result.nama_lawan = mNama[1].trim();
+            if (mNama) fallbackRow.nama_lawan = mNama[1].trim();
 
-            // B.3 - B.7: Kode Objek Pajak (24-104-34) ... DPP TARIF PPH
             const mTax = norm.match(/\b\d{2}-\d{3}-\d{2}\b[\s\S]*?(\d{1,3}(?:\.\d{3})+)\s+(\d+(?:[.,]\d+)?)\s+(\d{1,3}(?:\.\d{3})+)/);
             if (mTax) {
-                result.dpp = parseInt(mTax[1].replace(/\./g, ''), 10) || 0;
-                result.nominal_pph = parseInt(mTax[3].replace(/\./g, ''), 10) || 0;
+                fallbackRow.dpp = parseInt(mTax[1].replace(/\./g, ''), 10) || 0;
+                fallbackRow.nominal_pph = parseInt(mTax[3].replace(/\./g, ''), 10) || 0;
             }
 
-            // B.9 Nomor Dokumen
             const mDok = norm.match(/B\.9\s+Nomor\s+Dokumen\s*:\s*([^\s]+(?:\s+[^\s]+){0,3}?)(?:\s+B\.10|\s+Untuk\s+Instansi)/i);
-            if (mDok) result.no_dokumen = mDok[1].trim();
+            if (mDok) fallbackRow.no_dokumen = mDok[1].trim();
         } catch (err) {
             // Fallback ke ekstrak nama file jika PDF tidak terbaca
         }
 
-        return result;
+        return [fallbackRow];
     }
 
     function recalcBpuPreviewTotals() {
@@ -4672,25 +4790,35 @@
         wrap.classList.remove('d-none');
         if (statusEl) statusEl.classList.remove('d-none');
 
-        const parsedList = await Promise.all(files.map(f => parseCoretaxBpuPdf(f)));
+        const parsedPerFile = await Promise.all(files.map(f => parseCoretaxBpuPdfRows(f)));
 
         if (statusEl) statusEl.classList.add('d-none');
 
-        tbody.innerHTML = files.map(function (file, idx) {
-            const parsed = parsedList[idx] || {};
-            const dppFmt = parsed.dpp > 0 ? parsed.dpp.toLocaleString('id-ID') : '';
-            const pphFmt = parsed.nominal_pph > 0 ? parsed.nominal_pph.toLocaleString('id-ID') : '';
+        const expandedRows = [];
+        files.forEach(function (file, fileIdx) {
+            const rows = parsedPerFile[fileIdx] || [];
+            rows.forEach(function (parsed) {
+                expandedRows.push({ file, fileIdx, parsed });
+            });
+        });
+
+        tbody.innerHTML = expandedRows.map(function (entry, idx) {
+            const parsed = entry.parsed || {};
+            const dppFmt = parsed.dpp > 0 ? parsed.dpp.toLocaleString('id-ID') : '0';
+            const pphFmt = parsed.nominal_pph > 0 ? parsed.nominal_pph.toLocaleString('id-ID') : '0';
             return `
                 <tr>
                     <td class="text-center text-muted">${idx + 1}</td>
                     <td>
                         <input type="text" name="nomor_bpu[${idx}]" class="form-control form-control-sm font-monospace fw-bold text-info"
-                               value="${escapeBpuHtml(parsed.nomor_bpu || '')}" required placeholder="Nomor BPU">
+                               value="${escapeBpuHtml(parsed.nomor_bpu || '')}" required placeholder="Nomor Bukti Potong">
                         <input type="hidden" name="npwp_lawan[${idx}]" value="${escapeBpuHtml(parsed.npwp_lawan || '')}">
+                        <input type="hidden" name="file_index[${idx}]" value="${entry.fileIdx}">
                     </td>
                     <td>
                         <input type="text" name="nama_lawan_transaksi[${idx}]" class="form-control form-control-sm"
-                               value="${escapeBpuHtml(parsed.nama_lawan || '')}" placeholder="Nama vendor / lawan">
+                               value="${escapeBpuHtml(parsed.nama_lawan || '')}" placeholder="Nama karyawan / vendor">
+                        ${parsed.npwp_lawan ? `<div class="fs-10 text-muted font-monospace mt-0.5">${escapeBpuHtml(parsed.npwp_lawan)}</div>` : ''}
                     </td>
                     <td>
                         <input type="text" name="dpp[${idx}]" class="form-control form-control-sm text-end font-monospace"
@@ -4702,9 +4830,9 @@
                     </td>
                     <td>
                         <input type="text" name="keterangan[${idx}]" class="form-control form-control-sm mb-1"
-                               value="${escapeBpuHtml(parsed.no_dokumen || '')}" placeholder="No. dokumen / catatan">
-                        <div class="fs-11 text-muted text-truncate" style="max-width: 220px;" title="${escapeBpuHtml(file.name)}">
-                            <i class="ri-file-pdf-line text-danger me-1"></i>${escapeBpuHtml(file.name)}
+                               value="${escapeBpuHtml(parsed.no_dokumen || '')}" placeholder="Kode objek / catatan">
+                        <div class="fs-11 text-muted text-truncate" style="max-width: 220px;" title="${escapeBpuHtml(entry.file.name)}">
+                            <i class="ri-file-pdf-line text-danger me-1"></i>${escapeBpuHtml(entry.file.name)}
                         </div>
                     </td>
                 </tr>
@@ -4732,14 +4860,15 @@
         document.getElementById('bpu_info_nominal').textContent = 'Rp ' + Number(payload.nominal_pajak || 0).toLocaleString('id-ID');
 
         const items = Array.isArray(payload.items) ? payload.items : [];
-        document.getElementById('bpu_info_count').textContent = items.length + ' BPU';
+        const isPph21Modal = /21\b/.test(String(payload.jenis_pajak || ''));
+        document.getElementById('bpu_info_count').textContent = items.length + (isPph21Modal ? ' Karyawan' : ' BPU');
 
         const totalPphBpu = items.reduce((acc, it) => acc + Number(it.nominal_pph || 0), 0);
         const totalDppBpu = items.reduce((acc, it) => acc + Number(it.dpp || 0), 0);
         const compareEl = document.getElementById('bpu_sum_compare');
         if (compareEl) {
-            compareEl.textContent = totalPphBpu > 0
-                ? ('Total BPU: DPP Rp ' + totalDppBpu.toLocaleString('id-ID') + ' • PPh Rp ' + totalPphBpu.toLocaleString('id-ID'))
+            compareEl.textContent = (totalDppBpu > 0 || totalPphBpu > 0)
+                ? ('Total: DPP Rp ' + totalDppBpu.toLocaleString('id-ID') + ' • PPh Rp ' + totalPphBpu.toLocaleString('id-ID'))
                 : '';
         }
         const syncForm = document.getElementById('formSyncBpuTotal');
@@ -4751,17 +4880,19 @@
         const tbody = document.getElementById('bpu_saved_tbody');
         if (tbody) {
             if (items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada Bukti Potong (BPU) yang diunggah untuk Kode Billing ini.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada Bukti Potong / Lampiran yang diunggah untuk SPT ini.</td></tr>';
             } else {
                 tbody.innerHTML = items.map(function (it, idx) {
-                    const pphText = Number(it.nominal_pph || 0) > 0 ? ('Rp ' + Number(it.nominal_pph).toLocaleString('id-ID')) : '-';
+                    const dppText = Number(it.dpp || 0) > 0 ? ('Rp ' + Number(it.dpp).toLocaleString('id-ID')) : 'Rp 0';
+                    const pphText = 'Rp ' + Number(it.nominal_pph || 0).toLocaleString('id-ID');
                     return `
                         <tr>
                             <td class="text-center text-muted">${idx + 1}</td>
                             <td><span class="badge font-monospace fs-12 px-2 py-1" style="background: rgba(99,102,241,0.16); color: #A5B4FC; border: 1px solid rgba(99,102,241,0.35);">${escapeBpuHtml(it.nomor_bpu)}</span></td>
                             <td>${escapeBpuHtml(it.nama_lawan_transaksi || '-')}</td>
-                            <td class="text-end font-monospace">${pphText}</td>
-                            <td class="fs-12 text-muted text-truncate" style="max-width: 240px;" title="${escapeBpuHtml(it.original_name)}">${escapeBpuHtml(it.original_name)}</td>
+                            <td class="text-end font-monospace text-white">${dppText}</td>
+                            <td class="text-end font-monospace text-info">${pphText}</td>
+                            <td class="fs-12 text-muted text-truncate" style="max-width: 220px;" title="${escapeBpuHtml(it.original_name)}">${escapeBpuHtml(it.original_name)}</td>
                             <td class="text-center">
                                 <div class="d-inline-flex gap-1">
                                     <a href="${it.dokumen_url}" target="_blank" class="btn btn-sm btn-outline-info py-1 px-2 fs-11">
@@ -4770,7 +4901,7 @@
                                     <form method="POST" action="${it.delete_url}" class="d-inline" onsubmit="return confirm('Hapus Bukti Potong ${escapeBpuHtml(it.nomor_bpu)}?')">
                                         <input type="hidden" name="_token" value="${SPT_CSRF_TOKEN}">
                                         <input type="hidden" name="_method" value="DELETE">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2 fs-11" title="Hapus BPU">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2 fs-11" title="Hapus">
                                             <i class="ri-delete-bin-line"></i>
                                         </button>
                                     </form>

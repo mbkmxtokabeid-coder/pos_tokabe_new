@@ -1436,6 +1436,8 @@ class SptMasaController extends Controller
         $request->validate([
             'files'                  => ['required', 'array', 'min:1'],
             'files.*'                => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'file_index'             => ['nullable', 'array'],
+            'file_index.*'           => ['nullable', 'integer', 'min:0'],
             'nomor_bpu'              => ['nullable', 'array'],
             'nomor_bpu.*'            => ['nullable', 'string', 'max:100'],
             'nama_lawan_transaksi'   => ['nullable', 'array'],
@@ -1447,7 +1449,7 @@ class SptMasaController extends Controller
             'keterangan'             => ['nullable', 'array'],
             'keterangan.*'           => ['nullable', 'string', 'max:255'],
         ], [
-            'files.required'   => 'Pilih minimal 1 file Bukti Potong (PDF/gambar).',
+            'files.required'   => 'Pilih minimal 1 file Bukti Potong / Lampiran (PDF/gambar).',
             'files.*.mimes'    => 'File Bukti Potong harus berupa PDF, JPG, PNG, atau WEBP.',
             'files.*.max'      => 'Ukuran tiap file Bukti Potong maksimal 10 MB.',
         ]);
@@ -1459,7 +1461,8 @@ class SptMasaController extends Controller
 
         $savedCount = 0;
         $skippedNumbers = [];
-        $files = $request->file('files', []);
+        $files = array_values($request->file('files', []));
+        $fileIndexList = $request->input('file_index', []);
         $manualNumbers = $request->input('nomor_bpu', []);
         $lawanList = $request->input('nama_lawan_transaksi', []);
         $npwpList = $request->input('npwp_lawan', []);
@@ -1467,19 +1470,46 @@ class SptMasaController extends Controller
         $pphList = $request->input('nominal_pph', []);
         $ketList = $request->input('keterangan', []);
 
-        foreach ($files as $idx => $file) {
+        // Simpan setiap file fisik 1x saja (mendukung 1 file PDF LIST-IA berisi banyak baris karyawan)
+        $storedFiles = [];
+        foreach ($files as $fIdx => $file) {
             if (!$file || !$file->isValid()) {
                 continue;
             }
-
             $origName = $file->getClientOriginalName();
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+            $safeBase = preg_replace('/[^A-Za-z0-9\-_]/', '_', pathinfo($origName, PATHINFO_FILENAME));
+            $safeBase = substr($safeBase ?: 'lampiran', 0, 40);
+            $storedName = 'bpu_' . $spt->id . '_' . $safeBase . '_' . time() . '_' . $fIdx . '.' . $ext;
+            $file->move($uploadDir, $storedName);
+
+            $storedFiles[$fIdx] = [
+                'file_path'     => 'uploads/spt_masa_bpu/' . $storedName,
+                'original_name' => $origName,
+            ];
+        }
+
+        // Tentukan jumlah baris: bisa lebih banyak dari jumlah file jika 1 PDF berisi banyak baris (LIST-IA)
+        $rowCount = max(count($manualNumbers), count($storedFiles));
+
+        for ($idx = 0; $idx < $rowCount; $idx++) {
+            $mappedFileIdx = isset($fileIndexList[$idx]) && is_numeric($fileIndexList[$idx])
+                ? (int) $fileIndexList[$idx]
+                : (isset($storedFiles[$idx]) ? $idx : 0);
+
+            $fileMeta = $storedFiles[$mappedFileIdx] ?? (reset($storedFiles) ?: null);
+            if (!$fileMeta) {
+                continue;
+            }
+
+            $origName = $fileMeta['original_name'];
             $rawNomor = trim((string) ($manualNumbers[$idx] ?? ''));
             $nomorBpu = $rawNomor !== ''
                 ? strtoupper($rawNomor)
                 : SptMasaBuktiPotong::extractNomorBpuFromFilename($origName);
 
             if ($nomorBpu === '') {
-                $nomorBpu = 'BPU-' . strtoupper(substr(md5($origName . microtime(true)), 0, 8));
+                $nomorBpu = 'BPU-' . strtoupper(substr(md5($origName . microtime(true) . $idx), 0, 8));
             }
 
             $exists = SptMasaBuktiPotong::where('spt_masa_id', $spt->id)
@@ -1491,11 +1521,6 @@ class SptMasaController extends Controller
                 continue;
             }
 
-            $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
-            $safeBpu = preg_replace('/[^A-Za-z0-9\-_]/', '_', $nomorBpu);
-            $storedName = 'bpu_' . $spt->id . '_' . $safeBpu . '_' . time() . '_' . $idx . '.' . $ext;
-            $file->move($uploadDir, $storedName);
-
             $dppClean = (int) preg_replace('/[^0-9]/', '', (string) ($dppList[$idx] ?? '0'));
             $pphClean = (int) preg_replace('/[^0-9]/', '', (string) ($pphList[$idx] ?? '0'));
 
@@ -1506,7 +1531,7 @@ class SptMasaController extends Controller
                 'npwp_lawan'           => trim((string) ($npwpList[$idx] ?? '')) ?: null,
                 'dpp'                  => $dppClean,
                 'nominal_pph'          => $pphClean,
-                'file_path'            => 'uploads/spt_masa_bpu/' . $storedName,
+                'file_path'            => $fileMeta['file_path'],
                 'original_name'        => $origName,
                 'keterangan'           => trim((string) ($ketList[$idx] ?? '')) ?: null,
                 'uploaded_by'          => Auth::id(),
@@ -1515,7 +1540,18 @@ class SptMasaController extends Controller
             $savedCount++;
         }
 
-        // Opsional: sinkronkan total DPP & Nominal PPh pada Kode Billing dari jumlah semua BPU
+        // Bersihkan file fisik yang tidak dipakai sama sekali (misal semua baris duplikat)
+        foreach ($storedFiles as $fileMeta) {
+            $used = SptMasaBuktiPotong::where('file_path', $fileMeta['file_path'])->exists();
+            if (!$used) {
+                $full = public_path($fileMeta['file_path']);
+                if (File::isFile($full)) {
+                    @unlink($full);
+                }
+            }
+        }
+
+        // Opsional: sinkronkan total DPP & Nominal PPh pada baris SPT dari jumlah semua Bukti Potong
         if ($savedCount > 0 && $request->boolean('sync_total_to_spt')) {
             $sumDpp = (int) $spt->buktiPotong()->sum('dpp');
             $sumPph = (int) $spt->buktiPotong()->sum('nominal_pph');
@@ -1581,15 +1617,20 @@ class SptMasaController extends Controller
     {
         $bpu = SptMasaBuktiPotong::findOrFail($bpuId);
         $nomor = $bpu->nomor_bpu;
-
-        if (!empty($bpu->file_path)) {
-            $fullPath = public_path(ltrim(str_replace('\\', '/', $bpu->file_path), '/'));
-            if (File::isFile($fullPath)) {
-                @unlink($fullPath);
-            }
-        }
+        $filePath = $bpu->file_path;
 
         $bpu->delete();
+
+        // Hanya hapus file fisik jika tidak dipakai oleh baris bukti potong lain (mis. 1 PDF LIST-IA untuk banyak karyawan)
+        if (!empty($filePath)) {
+            $stillUsed = SptMasaBuktiPotong::where('file_path', $filePath)->exists();
+            if (!$stillUsed) {
+                $fullPath = public_path(ltrim(str_replace('\\', '/', $filePath), '/'));
+                if (File::isFile($fullPath)) {
+                    @unlink($fullPath);
+                }
+            }
+        }
 
         Alert::success('Dihapus', "Bukti Potong (BPU) {$nomor} berhasil dihapus.");
         return redirect()->back();
