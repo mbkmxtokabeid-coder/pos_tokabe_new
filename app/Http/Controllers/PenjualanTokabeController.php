@@ -136,7 +136,7 @@ class PenjualanTokabeController extends Controller
             ->where(function ($q) {
                 $q->whereNull('status')->orWhere('status', '<>', 'Batal');
             })
-            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn')
+            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn', 'biaya_express', 'ongkir', 'is_telkomsel')
             ->get();
 
         $ppnTotal = 0;
@@ -170,7 +170,7 @@ class PenjualanTokabeController extends Controller
                 $ppnTotal += $nominalPpn;
                 $ppnTotalCount++;
 
-                $kode = $inv->kode_ppn ?? '01';
+                $kode = $inv->kode_ppn ?: (!empty($inv->is_telkomsel) ? '03' : '01');
                 if ($kode == '01') {
                     $ppn01 += $nominalPpn;
                     $ppn01Count++;
@@ -187,7 +187,7 @@ class PenjualanTokabeController extends Controller
             }
 
             if ($hasPph) {
-                $nominalPph = ($inv->pph / 100) * ($inv->total_harga ?? 0);
+                $nominalPph = $inv->pph_nominal_calc;
                 $pphTotal += $nominalPph;
                 $pphTotalCount++;
             }
@@ -689,7 +689,7 @@ class PenjualanTokabeController extends Controller
 
         // Pajak PPN & PPh
         $dataPajak = (clone $queryAktif)
-            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn')
+            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn', 'biaya_express', 'ongkir', 'is_telkomsel')
             ->get();
         $ppnTotal = 0;
         $ppnTotalCount = 0;
@@ -722,7 +722,7 @@ class PenjualanTokabeController extends Controller
                 $ppnTotal += $nominalPpn;
                 $ppnTotalCount++;
 
-                $kode = $inv->kode_ppn ?? '01';
+                $kode = $inv->kode_ppn ?: (!empty($inv->is_telkomsel) ? '03' : '01');
                 if ($kode == '01') {
                     $ppn01 += $nominalPpn;
                     $ppn01Count++;
@@ -739,7 +739,7 @@ class PenjualanTokabeController extends Controller
             }
 
             if ($hasPph) {
-                $nominalPph = ($inv->pph / 100) * ($inv->total_harga ?? 0);
+                $nominalPph = $inv->pph_nominal_calc;
                 $pphTotal += $nominalPph;
                 $pphTotalCount++;
             }
@@ -852,7 +852,7 @@ class PenjualanTokabeController extends Controller
                 $q->whereNull('status')->orWhere('status', '<>', 'Batal');
             })
             ->whereYear('tgl_penjualan', $yearNow)
-            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn')
+            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn', 'biaya_express', 'ongkir', 'is_telkomsel')
             ->get();
 
         $ppnTotal = 0;
@@ -886,7 +886,7 @@ class PenjualanTokabeController extends Controller
                 $ppnTotal += $nominalPpn;
                 $ppnTotalCount++;
 
-                $kode = $inv->kode_ppn ?? '01';
+                $kode = $inv->kode_ppn ?: (!empty($inv->is_telkomsel) ? '03' : '01');
                 if ($kode == '01') {
                     $ppn01 += $nominalPpn;
                     $ppn01Count++;
@@ -903,7 +903,7 @@ class PenjualanTokabeController extends Controller
             }
 
             if ($hasPph) {
-                $nominalPph = ($inv->pph / 100) * ($inv->total_harga ?? 0);
+                $nominalPph = $inv->pph_nominal_calc;
                 $pphTotal += $nominalPph;
                 $pphTotalCount++;
             }
@@ -1103,7 +1103,7 @@ class PenjualanTokabeController extends Controller
 
         // Pajak PPN & PPh
         $dataPajak = (clone $queryAktif)
-            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn')
+            ->select('ppn', 'diskon', 'potongan', 'pph', 'total_pembayaran', 'total_harga', 'kode_ppn', 'biaya_express', 'ongkir', 'is_telkomsel')
             ->get();
         $ppnTotal = 0;
         $ppnTotalCount = 0;
@@ -1136,7 +1136,7 @@ class PenjualanTokabeController extends Controller
                 $ppnTotal += $nominalPpn;
                 $ppnTotalCount++;
 
-                $kode = $inv->kode_ppn ?? '01';
+                $kode = $inv->kode_ppn ?: (!empty($inv->is_telkomsel) ? '03' : '01');
                 if ($kode == '01') {
                     $ppn01 += $nominalPpn;
                     $ppn01Count++;
@@ -1153,7 +1153,7 @@ class PenjualanTokabeController extends Controller
             }
 
             if ($hasPph) {
-                $nominalPph = ($inv->pph / 100) * ($inv->total_harga ?? 0);
+                $nominalPph = $inv->pph_nominal_calc;
                 $pphTotal += $nominalPph;
                 $pphTotalCount++;
             }
@@ -1358,6 +1358,48 @@ class PenjualanTokabeController extends Controller
         }
 
         return $hasLine ? $subtotal : $this->parseCurrencyInt($request->tot_harga ?? '0');
+    }
+
+    private function calculateSubmittedPphBase(Request $request, int $fallbackSubtotal): int
+    {
+        $keys = array_unique(array_merge(
+            array_keys((array) $request->input('item_id', [])),
+            array_keys((array) $request->input('barang_id', []))
+        ));
+
+        $itemIds = [];
+        $rows = [];
+        foreach ($keys as $key) {
+            $itemVal = $request->input("item_id.$key") ?? $request->input("barang_id.$key");
+            if (empty($itemVal)) {
+                continue;
+            }
+            $qty = (float) ($request->input("qty.$key") ?? 0);
+            $harga = $this->parseCurrencyInt($request->input("hrg.$key", 0));
+            if ($qty > 0 && $harga > 0) {
+                $idInt = (int) $itemVal;
+                $itemIds[] = $idInt;
+                $rows[] = ['id' => $idInt, 'total' => (int) round($qty * $harga)];
+            }
+        }
+
+        if (empty($rows)) {
+            return $fallbackSubtotal;
+        }
+
+        $taxMap = Item::whereIn('id', array_unique($itemIds))->pluck('jenis_pajak', 'id')->all();
+        $pphSubtotal = 0;
+        $hasPphItem = false;
+
+        foreach ($rows as $row) {
+            $jp = $taxMap[$row['id']] ?? null;
+            if (in_array($jp, ['pph', 'ppn_pph'], true)) {
+                $pphSubtotal += $row['total'];
+                $hasPphItem = true;
+            }
+        }
+
+        return $hasPphItem ? $pphSubtotal : $fallbackSubtotal;
     }
 
     private function convertToRoman($number)
@@ -1665,8 +1707,11 @@ class PenjualanTokabeController extends Controller
         : null;
 
     $nominalPpn = $ppnVal ? (int) round($tot_harga * ($ppnVal / 100)) : 0;
-    $nominalPph = $pphVal ? (int) round($tot_harga * ($pphVal / 100)) : 0;
-    $tot_pem = max(0, $tot_harga + $nominalPpn - $nominalPph + $biayaExpress + $ongkir);
+    $pphBase = $pphVal ? $this->calculateSubmittedPphBase($request, $tot_harga) : 0;
+    $nominalPph = $pphVal ? (int) round($pphBase * ($pphVal / 100)) : 0;
+    $isWapuPpn = $ppnVal && in_array((string) $kodePpn, ['02', '03'], true);
+    $ppnDitagihKas = $isWapuPpn ? 0 : $nominalPpn;
+    $tot_pem = max(0, $tot_harga + $ppnDitagihKas - $nominalPph + $biayaExpress + $ongkir);
 
     if ($status !== 'Lunas' && $dp > $tot_pem) {
         return response()->json([
@@ -1729,6 +1774,7 @@ class PenjualanTokabeController extends Controller
         $existingPenjualan->ppn = $ppnVal;
         $existingPenjualan->kode_ppn = $kodePpn;
         $existingPenjualan->pph = $pphVal;
+        $existingPenjualan->no_bukti_potong_pph = $pphVal ? (trim((string) $request->input('no_bukti_potong_pph', '')) ?: null) : null;
         $existingPenjualan->diskon = null;
         $existingPenjualan->potongan = null;
 
@@ -1829,6 +1875,7 @@ class PenjualanTokabeController extends Controller
         $penjualan->ppn = $ppnVal;
         $penjualan->kode_ppn = $kodePpn;
         $penjualan->pph = $pphVal;
+        $penjualan->no_bukti_potong_pph = $pphVal ? (trim((string) $request->input('no_bukti_potong_pph', '')) ?: null) : null;
         $penjualan->diskon = null;
         $penjualan->potongan = null;
 
@@ -2257,8 +2304,11 @@ class PenjualanTokabeController extends Controller
             : null;
 
         $nominalPpn = $ppnVal ? (int) round($tot_harga * ($ppnVal / 100)) : 0;
-        $nominalPph = $pphVal ? (int) round($tot_harga * ($pphVal / 100)) : 0;
-        $tot_pem = max(0, $tot_harga + $nominalPpn - $nominalPph + $biayaExpress + $ongkir);
+        $pphBase = $pphVal ? $this->calculateSubmittedPphBase($request, $tot_harga) : 0;
+        $nominalPph = $pphVal ? (int) round($pphBase * ($pphVal / 100)) : 0;
+        $isWapuPpn = $ppnVal && in_array((string) $kodePpn, ['02', '03'], true);
+        $ppnDitagihKas = $isWapuPpn ? 0 : $nominalPpn;
+        $tot_pem = max(0, $tot_harga + $ppnDitagihKas - $nominalPph + $biayaExpress + $ongkir);
 
         if ($status !== 'Lunas' && $dp > $tot_pem) {
             Alert::error('DP Melebihi Tagihan', 'Nominal DP (Rp ' . number_format($dp, 0, ',', '.') . ') tidak boleh melebihi total tagihan (Rp ' . number_format($tot_pem, 0, ',', '.') . ').');
@@ -2334,6 +2384,7 @@ class PenjualanTokabeController extends Controller
             $penjualan->ppn = $ppnVal;
             $penjualan->kode_ppn = $kodePpn;
             $penjualan->pph = $pphVal;
+        $penjualan->no_bukti_potong_pph = $pphVal ? (trim((string) $request->input('no_bukti_potong_pph', '')) ?: null) : null;
             $penjualan->diskon = null;
             $penjualan->potongan = null;
 

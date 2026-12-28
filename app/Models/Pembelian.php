@@ -18,6 +18,10 @@ class Pembelian extends Model
         'jenis_invoice',
         'ppn_persen',
         'ppn_nominal',
+        'no_faktur_pajak',
+        'tgl_faktur_pajak',
+        'kode_faktur_pajak',
+        'is_ppn_kredit',
         'pph_persen',
         'pph_nominal',
         'tanggal',
@@ -39,8 +43,10 @@ class Pembelian extends Model
         'tgl_jto'     => 'date',
         'tgl_lunas'   => 'date',
         'approved_at' => 'datetime',
-        'ppn_persen'  => 'decimal:2',
-        'pph_persen'  => 'decimal:2',
+        'ppn_persen'       => 'decimal:2',
+        'pph_persen'       => 'decimal:2',
+        'tgl_faktur_pajak' => 'date',
+        'is_ppn_kredit'    => 'boolean',
     ];
 
     public function vendor()

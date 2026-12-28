@@ -381,14 +381,38 @@
                                 </div>
 
                                 <div class="row mb-2 align-items-center g-2">
+                                    <label for="kode_ppn" class="col-md-4 col-form-label col-form-label-md mb-0">Kode Faktur PPN</label>
+                                    <div class="col-md-8">
+                                        <select class="form-select bg-light border-0" id="kode_ppn" name="kode_ppn">
+                                            <option value="03" {{ old('kode_ppn', '03') === '03' ? 'selected' : '' }}>03 - Pemungut BUMN / Telkomsel (WAPU)</option>
+                                            <option value="02" {{ old('kode_ppn') === '02' ? 'selected' : '' }}>02 - Pemungut Instansi Pemerintah (WAPU)</option>
+                                            <option value="01" {{ old('kode_ppn') === '01' ? 'selected' : '' }}>01 - Non Pemungut PPN (Swasta)</option>
+                                            <option value="04" {{ old('kode_ppn') === '04' ? 'selected' : '' }}>04 - DPP Nilai Lain</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-2 align-items-center g-2">
                                     <label for="dispVat" class="col-md-4 col-form-label col-form-label-md mb-0">VAT (<span id="dispPpnPct">11</span>%)</label>
                                     <div class="col-md-8">
                                         <input type="text" class="form-control bg-light border-0" id="dispVat" value="IDR 0" readonly>
+                                        <small class="text-info d-none" id="wapuHint">PPN dipungut &amp; disetor langsung oleh Pemungut (WAPU), tidak menambah tagihan kas.</small>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-2 align-items-center g-2">
+                                    <label for="pph" class="col-md-4 col-form-label col-form-label-md mb-0">PPh 23 (%)</label>
+                                    <div class="col-md-8">
+                                        <div class="input-group">
+                                            <input type="number" step="0.01" min="0" max="100" class="form-control bg-light border-0" id="pph" name="pph" value="{{ old('pph', 0) }}">
+                                            <span class="input-group-text bg-light border-0 text-muted">%</span>
+                                        </div>
+                                        <small class="text-danger" id="dispPph"></small>
                                     </div>
                                 </div>
 
                                 <div class="row mb-1 align-items-center g-2">
-                                    <label for="dispNet" class="col-md-4 col-form-label col-form-label-md mb-0">Net Amount</label>
+                                    <label for="dispNet" class="col-md-4 col-form-label col-form-label-md mb-0">Net Amount (Tagihan)</label>
                                     <div class="col-md-8">
                                         <input type="text" class="form-control bg-light border-0 fw-bold" id="dispNet" value="IDR 0" style="color: #34D399 !important;" readonly>
                                     </div>
@@ -419,6 +443,8 @@
     const itemsBody = document.getElementById('itemsBody');
     const btnAddRow = document.getElementById('btnAddRow');
     const ppnInput = document.getElementById('ppn');
+    const kodePpnInput = document.getElementById('kode_ppn');
+    const pphInput = document.getElementById('pph');
     const tglJual = document.getElementById('tgl_jual');
     const nomorInv = document.getElementById('nomor_invoice');
 
@@ -448,12 +474,20 @@
         });
 
         const ppnPct = Math.max(0, parseFloat(ppnInput.value) || 0);
+        const kodePpn = kodePpnInput ? kodePpnInput.value : '03';
+        const pphPct = pphInput ? Math.max(0, parseFloat(pphInput.value) || 0) : 0;
         const vat = Math.round((ppnPct / 100) * gross);
-        const net = gross + vat;
+        const pphNom = Math.round((pphPct / 100) * gross);
+        const isWapu = ppnPct > 0 && (kodePpn === '02' || kodePpn === '03');
+        const net = Math.max(0, gross + (isWapu ? 0 : vat) - pphNom);
 
         document.getElementById('dispPpnPct').textContent = ppnPct;
         document.getElementById('dispGross').value = 'IDR ' + formatIDR(gross);
-        document.getElementById('dispVat').value = 'IDR ' + formatIDR(vat);
+        document.getElementById('dispVat').value = 'IDR ' + formatIDR(vat) + (isWapu ? ' (WAPU)' : '');
+        const wapuHint = document.getElementById('wapuHint');
+        if (wapuHint) wapuHint.classList.toggle('d-none', !isWapu);
+        const dispPph = document.getElementById('dispPph');
+        if (dispPph) dispPph.textContent = pphNom > 0 ? ('Potongan PPh: - IDR ' + formatIDR(pphNom)) : '';
         document.getElementById('dispNet').value = 'IDR ' + formatIDR(net);
     }
 
@@ -518,6 +552,8 @@
     });
 
     ppnInput.addEventListener('input', recalcSummary);
+    if (kodePpnInput) kodePpnInput.addEventListener('change', recalcSummary);
+    if (pphInput) pphInput.addEventListener('input', recalcSummary);
 
     // Update nomor invoice otomatis mengikuti template standar Tokabe saat tanggal berubah
     tglJual.addEventListener('change', () => {

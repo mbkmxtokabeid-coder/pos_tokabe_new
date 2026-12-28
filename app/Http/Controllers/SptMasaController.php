@@ -19,6 +19,9 @@ class SptMasaController extends Controller
         'SPT Masa PPN',
         'PPh Pasal 23',
         'PPh Pasal 21',
+        'PPh Pasal 4 Ayat (2) / Final',
+        'PPh Pasal 22',
+        'PPh Pasal 25',
     ];
 
     public const OWNER_WA_NUMBER = '628116029999';
@@ -218,68 +221,165 @@ class SptMasaController extends Controller
         // 1. Data Penjualan (Pajak Keluaran - Bagian I)
         $invoices = PenjualanTokabe::whereYear('tgl_penjualan', $tahun)
             ->whereMonth('tgl_penjualan', $bulan)
-            ->where('status', '!=', 'Batal')
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '!=', 'Batal');
+            })
+            ->where(function ($q) {
+                $q->whereNull('jenis_pembayaran')->orWhere('jenis_pembayaran', '!=', 'PO');
+            })
             ->get();
 
-        // I.A.2: Dipungut sendiri dengan DPP Nilai Lain (Kode Faktur 04 / 05)
-        $inv04 = $invoices->where('ppn', '>', 0)->whereIn('kode_ppn', ['04', '05']);
-        $ia2HargaJual = (int) round($inv04->sum('jumlah_harga'));
+        // Hitung DPP (total_harga) & nominal PPN Rupiah per invoice (kolom `ppn` di penjualan_tokabe adalah persentase, bukan Rupiah)
+        $calcInvPpn = function ($inv): array {
+            $dpp = (float) ($inv->total_harga ?? 0);
+            $ppnPct = (float) ($inv->ppn ?? 0);
+            $hasDiskon = (float) ($inv->diskon ?? 0) > 0;
+            $hasPotongan = (float) ($inv->potongan ?? 0) > 0;
+            $hasPph = (float) ($inv->pph ?? 0) > 0;
+
+            if ($ppnPct > 0) {
+                $ppnNom = (int) round($dpp * ($ppnPct / 100));
+            } elseif (!$hasDiskon && !$hasPotongan && !$hasPph && (float) ($inv->total_pembayaran ?? 0) > $dpp && $dpp > 0) {
+                $ppnNom = (int) round((float) $inv->total_pembayaran - $dpp);
+            } else {
+                $ppnNom = 0;
+            }
+
+            $kode = trim((string) ($inv->kode_ppn ?? ''));
+            if ($kode === '' && !empty($inv->is_telkomsel)) {
+                $kode = '03';
+            }
+
+            return [
+                'dpp'  => (int) round($dpp),
+                'ppn'  => $ppnNom,
+                'kode' => $kode,
+            ];
+        };
+
+        $ia2HargaJual = 0;
+        $ia2Ppn = 0;
+        $ia4HargaJual = 0;
+        $ia4Ppn = 0;
+        $ia6HargaJual = 0;
+        $ia6Ppn = 0;
+        $ibTidakTerutang = 0;
+
+        foreach ($invoices as $inv) {
+            $row = $calcInvPpn($inv);
+            if ($row['ppn'] <= 0) {
+                $ibTidakTerutang += $row['dpp'];
+                continue;
+            }
+
+            if (in_array($row['kode'], ['04', '05'], true)) {
+                // I.A.2: Dipungut sendiri dengan DPP Nilai Lain (Kode Faktur 04 / 05)
+                $ia2HargaJual += $row['dpp'];
+                $ia2Ppn += $row['ppn'];
+            } elseif (in_array($row['kode'], ['02', '03'], true)) {
+                // I.A.6: Dipungut oleh Pemungut PPN (Kode Faktur 02 / 03 - Instansi Pemerintah / BUMN)
+                $ia6HargaJual += $row['dpp'];
+                $ia6Ppn += $row['ppn'];
+            } else {
+                // I.A.4: Dipungut sendiri lainnya (Kode Faktur 01, 09, 10, atau kosong namun ada PPN)
+                $ia4HargaJual += $row['dpp'];
+                $ia4Ppn += $row['ppn'];
+            }
+        }
+
         $ia2DppNilaiLain = (int) round($ia2HargaJual * 11 / 12);
-        $ia2Ppn = (int) round($inv04->sum('ppn'));
-
-        // I.A.4: Dipungut sendiri lainnya (Kode Faktur 01, 09, 10, atau kosong namun ada PPN)
-        $inv01 = $invoices->where('ppn', '>', 0)->filter(function ($inv) {
-            return !in_array($inv->kode_ppn, ['02', '03', '04', '05', '07', '08'], true);
-        });
-        $ia4HargaJual = (int) round($inv01->sum('jumlah_harga'));
         $ia4Dpp = $ia4HargaJual;
-        $ia4Ppn = (int) round($inv01->sum('ppn'));
-
-        // I.A.6: Dipungut oleh Pemungut PPN (Kode Faktur 02 dan 03 - Instansi Pemerintah / BUMN)
-        $inv0203 = $invoices->where('ppn', '>', 0)->whereIn('kode_ppn', ['02', '03']);
-        $ia6HargaJual = (int) round($inv0203->sum('jumlah_harga'));
         $ia6DppNilaiLain = (int) round($ia6HargaJual * 11 / 12);
-        $ia6Ppn = (int) round($inv0203->sum('ppn'));
 
-        // I.B: Penyerahan tidak terutang PPN
-        $invNoPpn = $invoices->filter(fn ($inv) => (float) ($inv->ppn ?? 0) <= 0);
-        $ibTidakTerutang = (int) round($invNoPpn->sum('jumlah_harga'));
-
-        // 2. Data Pembelian Vendor (Pajak Masukan - Bagian II)
-        $pembelians = Pembelian::whereYear('tanggal', $tahun)
+        // 2. Data Pembelian Vendor (Pajak Masukan - Bagian II & PPh 23 Terutang)
+        $pembelians = Pembelian::with('vendor')
+            ->whereYear('tanggal', $tahun)
             ->whereMonth('tanggal', $bulan)
-            ->where('status', '!=', 'Batal')
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '!=', 'Batal');
+            })
             ->get();
 
-        $pembelianPpn = $pembelians->filter(fn ($p) => (float) ($p->ppn_nominal ?? 0) > 0);
-        $iibHargaPerolehan = (int) round($pembelianPpn->sum(function ($p) {
-            return (float) $p->jumlah_harga - (float) ($p->ppn_nominal ?? 0) + (float) ($p->pph_nominal ?? 0);
-        }));
+        $iibHargaPerolehan = 0;
+        $iibPpnMasukan = 0;
+        $iicHargaPerolehan = 0;
+        $iicPpnMasukan = 0;
+        $iihPerolehanNonKredit = 0;
+
+        $pph23Dpp = 0;
+        $pph23Nominal = 0;
+        $pph23Count = 0;
+        $pph23SummaryParts = [];
+
+        foreach ($pembelians as $p) {
+            $ppnNom = (float) ($p->ppn_nominal ?? 0);
+            $pphNom = (float) ($p->pph_nominal ?? 0);
+            $dppPembelian = max(0, (float) $p->jumlah_harga - $ppnNom + $pphNom);
+
+            if ($ppnNom > 0) {
+                $canCredit = $p->is_ppn_kredit === null ? true : (bool) $p->is_ppn_kredit;
+                $kodeFp = trim((string) ($p->kode_faktur_pajak ?? '04'));
+                if (!$canCredit) {
+                    $iihPerolehanNonKredit += (int) round($dppPembelian);
+                } elseif (in_array($kodeFp, ['01', '09', '10'], true)) {
+                    $iicHargaPerolehan += (int) round($dppPembelian);
+                    $iicPpnMasukan += (int) round($ppnNom);
+                } else {
+                    $iibHargaPerolehan += (int) round($dppPembelian);
+                    $iibPpnMasukan += (int) round($ppnNom);
+                }
+            } else {
+                $iihPerolehanNonKredit += (int) round((float) $p->jumlah_harga);
+            }
+
+            if ($pphNom > 0) {
+                $pph23Dpp += (int) round($dppPembelian);
+                $pph23Nominal += (int) round($pphNom);
+                $pph23Count++;
+                if (count($pph23SummaryParts) < 5) {
+                    $vName = optional($p->vendor)->nama_vendor ?: 'Vendor';
+                    $pph23SummaryParts[] = "{$vName} ({$p->nomor_inv})";
+                }
+            }
+        }
+
         $iibDppNilaiLain = (int) round($iibHargaPerolehan * 11 / 12);
-        $iibPpnMasukan = (int) round($pembelianPpn->sum('ppn_nominal'));
+        $iicDpp = $iicHargaPerolehan;
 
-        $pembelianNonPpn = $pembelians->filter(fn ($p) => (float) ($p->ppn_nominal ?? 0) <= 0);
-        $iihPerolehanNonKredit = (int) round($pembelianNonPpn->sum('jumlah_harga'));
-
-        // 3. Cek Kompensasi Kelebihan PPN Masa Sebelumnya (II.E)
+        // 3. Cek Kompensasi Kelebihan PPN Masa Sebelumnya (II.E) — hanya jika BUKAN Restitusi, ambil pembetulan terbaru
         $prevDate = Carbon::createFromDate($tahun, $bulan, 1)->subMonth();
         $prevSpt = SptMasa::where('masa_pajak_tahun', $prevDate->year)
             ->where('masa_pajak_bulan', $prevDate->month)
             ->whereIn('jenis_pajak', ['SPT Masa PPN', 'PPN Masa'])
-            ->where('status_kb_lb', 'Lebih Bayar')
+            ->orderByDesc('pembetulan_ke')
             ->orderByDesc('id')
             ->first();
 
-        $iieKompensasiSebelumnya = $prevSpt ? (int) ($prevSpt->nominal_lebih_bayar ?? 0) : 0;
+        $iieKompensasiSebelumnya = (
+            $prevSpt
+            && $prevSpt->status_kb_lb === 'Lebih Bayar'
+            && stripos((string) ($prevSpt->opsi_lebih_bayar ?? ''), 'Restitusi') === false
+        ) ? (int) ($prevSpt->nominal_lebih_bayar ?? 0) : 0;
 
-        // Jatuh tempo SPT Masa PPN = akhir bulan berikutnya
+        // Jatuh tempo SPT Masa PPN = akhir bulan berikutnya; PPh Masa = tanggal 15 bulan berikutnya
         $jatuhTempoPpn = Carbon::createFromDate($tahun, $bulan, 1)->addMonth()->endOfMonth()->toDateString();
+        $jatuhTempoPph = Carbon::createFromDate($tahun, $bulan, 1)->addMonth()->day(15)->toDateString();
 
         return response()->json([
             'success' => true,
             'jatuh_tempo_ppn' => $jatuhTempoPpn,
+            'jatuh_tempo_pph' => $jatuhTempoPph,
             'jumlah_invoice' => $invoices->count(),
             'jumlah_pembelian' => $pembelians->count(),
+            'pph23_vendor' => [
+                'dpp' => $pph23Dpp,
+                'nominal_pph' => $pph23Nominal,
+                'tarif' => $pph23Dpp > 0 ? round(($pph23Nominal * 100) / $pph23Dpp, 2) : 2,
+                'count' => $pph23Count,
+                'keterangan' => $pph23Count > 0
+                    ? ('Potongan PPh 23 dari ' . $pph23Count . ' Pembelian Vendor: ' . implode(', ', $pph23SummaryParts) . ($pph23Count > 5 ? ', ...' : ''))
+                    : '',
+            ],
             'data' => [
                 'ia2_harga_jual'   => $ia2HargaJual,
                 'ia2_dpp'          => $ia2DppNilaiLain,
@@ -294,6 +394,9 @@ class SptMasaController extends Controller
                 'iib_harga'        => $iibHargaPerolehan,
                 'iib_dpp'          => $iibDppNilaiLain,
                 'iib_ppn'          => $iibPpnMasukan,
+                'iic_harga'        => $iicHargaPerolehan,
+                'iic_dpp'          => $iicDpp,
+                'iic_ppn'          => $iicPpnMasukan,
                 'iie_kompensasi'   => $iieKompensasiSebelumnya,
                 'iih_non_kredit'   => $iihPerolehanNonKredit,
             ],

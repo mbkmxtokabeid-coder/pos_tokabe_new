@@ -846,16 +846,17 @@
                             @php
                                 $ppnVal = !empty($penjualan->ppn) ? $penjualan->ppn : $autoPpnPersen;
                                 $ppnAmount = !empty($penjualan->ppn) ? (($penjualan->ppn / 100) * $penjualan->total_harga) : $autoPpnNominal;
+                                $isWapuPpn = $penjualan->is_wapu;
                             @endphp
                             <tr>
-                                <td class="sum-label">PPN ({{ $ppnVal }}%)</td>
-                                <td class="sum-val">+ Rp {{ number_format($ppnAmount, 0, ',', '.') }}</td>
+                                <td class="sum-label">PPN ({{ $ppnVal }}%){{ $isWapuPpn ? ' (WAPU ' . $penjualan->kode_ppn . ')' : '' }}</td>
+                                <td class="sum-val">{{ $isWapuPpn ? 'Rp ' . number_format($ppnAmount, 0, ',', '.') . ' (Dipungut Pemungut)' : '+ Rp ' . number_format($ppnAmount, 0, ',', '.') }}</td>
                             </tr>
                             @endif
                             @if ($hasPph)
                             <tr>
                                 <td class="sum-label">PPH ({{ $penjualan->pph }}%)</td>
-                                <td class="sum-val">- Rp {{ number_format(($penjualan->pph / 100) * $penjualan->total_harga, 0, ',', '.') }}</td>
+                                <td class="sum-val">- Rp {{ number_format($penjualan->pph_nominal_calc, 0, ',', '.') }}</td>
                             </tr>
                             @endif
                             @if ($hasBiayaExpress)

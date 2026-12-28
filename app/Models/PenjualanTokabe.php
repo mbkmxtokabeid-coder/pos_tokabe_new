@@ -53,6 +53,7 @@ class PenjualanTokabe extends Model
         'npwp',
         'jenis_identitas_pajak',
         'no_faktur_pajak',
+        'no_bukti_potong_pph',
         'no_po',
         'no_bast',
         'reference_buyer',
@@ -126,6 +127,51 @@ class PenjualanTokabe extends Model
     public function isFakturPajakLengkap(): bool
     {
         return !empty($this->no_faktur_pajak);
+    }
+
+    /**
+     * PPN dipungut oleh Pemungut (WAPU) — Kode Faktur 02 / 03: PPN tidak ditagihkan ke kas.
+     */
+    public function getIsWapuAttribute(): bool
+    {
+        return (float) ($this->ppn ?? 0) > 0
+            && in_array((string) ($this->kode_ppn ?? ''), ['02', '03'], true);
+    }
+
+    /**
+     * Nominal PPN (Rupiah) dari persentase × DPP.
+     */
+    public function getPpnNominalCalcAttribute(): int
+    {
+        $pct = (float) ($this->ppn ?? 0);
+        return $pct > 0 ? (int) round($this->total_harga * $pct / 100) : 0;
+    }
+
+    /**
+     * Nominal PPh (Rupiah) yang benar-benar dipotong. Mendukung PPh khusus item jasa
+     * dengan menurunkannya dari total tersimpan; fallback ke persen × DPP untuk data lama.
+     */
+    public function getPphNominalCalcAttribute(): int
+    {
+        $pct = (float) ($this->pph ?? 0);
+        if ($pct <= 0) {
+            return 0;
+        }
+
+        $fullPph = (int) round($this->total_harga * $pct / 100);
+        $hasLegacyAdj = (float) ($this->diskon ?? 0) > 0 || (float) ($this->potongan ?? 0) > 0;
+        if ($hasLegacyAdj) {
+            return $fullPph;
+        }
+
+        $ppnTagih = $this->is_wapu ? 0 : $this->ppn_nominal_calc;
+        $derived = (int) round(
+            (float) $this->total_harga + $ppnTagih
+            + (float) ($this->biaya_express ?? 0) + (float) ($this->ongkir ?? 0)
+            - (float) $this->total_pembayaran
+        );
+
+        return ($derived > 0 && $derived <= $fullPph + 1) ? $derived : $fullPph;
     }
 
     /**

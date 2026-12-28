@@ -120,6 +120,8 @@ class InvoiceTelkomselController extends Controller
             'jns_pem' => 'required|in:PO,Transfer DP,Transfer Lunas,Cash Belum Lunas',
             'no_rek' => 'nullable|string|max:100',
             'ppn' => 'nullable|numeric|min:0|max:100',
+            'kode_ppn' => 'nullable|in:01,02,03,04',
+            'pph' => 'nullable|numeric|min:0|max:100',
             'deskripsi_item' => 'required|array|min:1',
             'deskripsi_item.*' => 'required|string',
             'qty' => 'required|array|min:1',
@@ -194,8 +196,12 @@ class InvoiceTelkomselController extends Controller
             }
 
             $ppnPct = (float) ($request->input('ppn', 11) ?: 0);
+            $kodePpn = $ppnPct > 0 ? ($request->input('kode_ppn') ?: '03') : null;
+            $pphPct = (float) ($request->input('pph', 0) ?: 0);
             $vatAmount = round(($ppnPct / 100) * $grossAmount);
-            $netAmount = $grossAmount + $vatAmount;
+            $pphAmount = round(($pphPct / 100) * $grossAmount);
+            $isWapu = $ppnPct > 0 && in_array($kodePpn, ['02', '03'], true);
+            $netAmount = max(0, $grossAmount + ($isWapu ? 0 : $vatAmount) - $pphAmount);
 
             $jenisPembayaran = $request->jns_pem;
             $dp = (float) preg_replace('/[^0-9]/', '', (string) $request->input('dp', 0));
@@ -237,7 +243,8 @@ class InvoiceTelkomselController extends Controller
                 'potongan' => 0,
                 'diskon' => 0,
                 'ppn' => $ppnPct,
-                'pph' => 0,
+                'kode_ppn' => $kodePpn,
+                'pph' => $pphPct,
                 'jenis_pembayaran' => $jenisPembayaran,
                 'no_rek' => trim((string) ($request->input('no_rek') ?: 'Bank Mandiri')),
                 'total_harga' => $grossAmount,
@@ -365,6 +372,8 @@ class InvoiceTelkomselController extends Controller
             'jns_pem' => 'required|in:PO,Transfer DP,Transfer Lunas,Cash Belum Lunas',
             'no_rek' => 'nullable|string|max:100',
             'ppn' => 'nullable|numeric|min:0|max:100',
+            'kode_ppn' => 'nullable|in:01,02,03,04',
+            'pph' => 'nullable|numeric|min:0|max:100',
             'deskripsi_item' => 'required|array|min:1',
             'deskripsi_item.*' => 'required|string',
             'qty' => 'required|array|min:1',
@@ -420,8 +429,12 @@ class InvoiceTelkomselController extends Controller
             }
 
             $ppnPct = (float) ($request->input('ppn', 11) ?: 0);
+            $kodePpn = $ppnPct > 0 ? ($request->input('kode_ppn') ?: '03') : null;
+            $pphPct = (float) ($request->input('pph', 0) ?: 0);
             $vatAmount = round(($ppnPct / 100) * $grossAmount);
-            $netAmount = $grossAmount + $vatAmount;
+            $pphAmount = round(($pphPct / 100) * $grossAmount);
+            $isWapu = $ppnPct > 0 && in_array($kodePpn, ['02', '03'], true);
+            $netAmount = max(0, $grossAmount + ($isWapu ? 0 : $vatAmount) - $pphAmount);
 
             $jenisPembayaran = $request->jns_pem;
             $dp = (float) preg_replace('/[^0-9]/', '', (string) $request->input('dp', 0));
@@ -459,6 +472,8 @@ class InvoiceTelkomselController extends Controller
                 'jumlah_item' => count($lines),
                 'dp' => $dp > 0 ? $dp : null,
                 'ppn' => $ppnPct,
+                'kode_ppn' => $kodePpn,
+                'pph' => $pphPct,
                 'jenis_pembayaran' => $jenisPembayaran,
                 'no_rek' => trim((string) ($request->input('no_rek') ?: 'Bank Mandiri')),
                 'total_harga' => $grossAmount,
@@ -590,6 +605,9 @@ class InvoiceTelkomselController extends Controller
         } else {
             $vatAmount = 0;
         }
+        $pphPct = (float) ($penjualan->pph ?? 0);
+        $pphAmount = $pphPct > 0 ? round(($pphPct / 100) * $grossAmount) : 0;
+        $isWapu = $penjualan->is_wapu;
         $netAmount = (float) $penjualan->total_pembayaran;
 
         $logoBase64 = null;
@@ -633,6 +651,10 @@ class InvoiceTelkomselController extends Controller
             'grossAmount' => $grossAmount,
             'ppnPct' => $ppnPct,
             'vatAmount' => $vatAmount,
+            'pphPct' => $pphPct,
+            'pphAmount' => $pphAmount,
+            'isWapu' => $isWapu,
+            'kodePpn' => $penjualan->kode_ppn,
             'netAmount' => $netAmount,
             'logoBase64' => $logoBase64,
             'type' => $type,

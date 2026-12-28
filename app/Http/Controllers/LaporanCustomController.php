@@ -94,18 +94,21 @@ class LaporanCustomController extends Controller
                 $hasPpn = true;
             }
 
+            $lainParts = [];
             if ($hasDiskon) {
-                $inv->lain = 'dsc ' . $inv->diskon . '%';
-            } elseif ($hasPpn) {
-                $ppnVal = !empty($inv->ppn) ? $inv->ppn : $autoPpnPersen;
-                $inv->lain = 'ppn ' . $ppnVal . '%';
-            } elseif ($hasPph) {
-                $inv->lain = 'pph ' . $inv->pph . '%';
-            } elseif ($hasPotongan) {
-                $inv->lain = 'pot Rp.' . number_format($inv->potongan, 0, ',', '.');
-            } else {
-                $inv->lain = '-';
+                $lainParts[] = 'dsc ' . $inv->diskon . '%';
             }
+            if ($hasPpn) {
+                $ppnVal = !empty($inv->ppn) ? $inv->ppn : $autoPpnPersen;
+                $lainParts[] = 'ppn ' . $ppnVal . '%';
+            }
+            if ($hasPph) {
+                $lainParts[] = 'pph ' . $inv->pph . '%';
+            }
+            if ($hasPotongan) {
+                $lainParts[] = 'pot Rp.' . number_format($inv->potongan, 0, ',', '.');
+            }
+            $inv->lain = !empty($lainParts) ? implode(', ', $lainParts) : '-';
 
             if (isset($inv->id)) {
                 $tableRelasi = 'penjualan_jasa_tokabe';

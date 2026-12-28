@@ -686,6 +686,14 @@ $(document).ready(function () {
                                     </div>
                                   </div>
                                   {{-- End Input PPh --}}
+                                  <div class="row mb-2" id="row-bupot-pph" style="display: none;">
+                                    <div class="col-lg-4">
+                                      <label for="input-bupot-pph" class="form-label col-form-label col-form-label-md">No. Bukti Potong PPh</label>
+                                    </div>
+                                    <div class="col-lg-6">
+                                      <input type="text" class="form-control bg-light border-0" id="input-bupot-pph" name="no_bukti_potong_pph" placeholder="No. Bukti Potong PPh 23 dari Customer (opsional)" value="{{ old('no_bukti_potong_pph') }}">
+                                    </div>
+                                  </div>
                                   <div class="row mb-1">
                                    <div class="col-lg-4">
                                    <label for="totalPembayaran" class="form-label col-form-label col-form-label-md">Total Pembayaran</label>

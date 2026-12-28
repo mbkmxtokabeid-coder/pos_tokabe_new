@@ -341,6 +341,27 @@
                     <span class="input-group-text fw-semibold" id="ppn-nominal-badge">+ Rp 0</span>
                   </div>
                   <small class="text-helper">Nominal PPN ditambahkan ke Total Pembayaran</small>
+                  <div class="row g-2 mt-2">
+                    <div class="col-md-6">
+                      <input type="text" name="no_faktur_pajak" class="form-control form-control-sm" value="{{ old('no_faktur_pajak') }}" placeholder="No. Faktur Pajak Masukan (opsional)">
+                    </div>
+                    <div class="col-md-6">
+                      <input type="date" name="tgl_faktur_pajak" class="form-control form-control-sm" value="{{ old('tgl_faktur_pajak') }}" title="Tanggal Faktur Pajak Masukan">
+                    </div>
+                    <div class="col-md-6">
+                      <select name="kode_faktur_pajak" class="form-select form-select-sm">
+                        <option value="04" {{ old('kode_faktur_pajak', '04') === '04' ? 'selected' : '' }}>Kode 04 - DPP Nilai Lain (II.B)</option>
+                        <option value="01" {{ old('kode_faktur_pajak') === '01' ? 'selected' : '' }}>Kode 01 - PPN Biasa (II.C)</option>
+                        <option value="05" {{ old('kode_faktur_pajak') === '05' ? 'selected' : '' }}>Kode 05 - Besaran Tertentu (II.B)</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <select name="is_ppn_kredit" class="form-select form-select-sm">
+                        <option value="1" {{ old('is_ppn_kredit', '1') == '1' ? 'selected' : '' }}>Dapat Dikreditkan (PM)</option>
+                        <option value="0" {{ old('is_ppn_kredit') === '0' ? 'selected' : '' }}>Tidak Dapat Dikreditkan (II.H)</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -616,12 +637,7 @@
       pphContainer.style.display = 'none';
       ppnRow.style.display = 'table-row';
       pphRow.style.display = 'none';
-    } else if (jenis === 'Jasa') {
-      ppnContainer.style.display = 'none';
-      pphContainer.style.display = 'flex';
-      ppnRow.style.display = 'none';
-      pphRow.style.display = 'table-row';
-    } else if (jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan') {
+    } else if (jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan') {
       ppnContainer.style.display = 'flex';
       pphContainer.style.display = 'flex';
       ppnRow.style.display = 'table-row';
@@ -640,7 +656,7 @@
     const subtotal = getSubtotalHarga();
     const jenis = document.getElementById('jenis_invoice').value;
 
-    let ppnPersen = (jenis === 'Barang' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
+    let ppnPersen = (jenis === 'Barang' || jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
       ? (parseFloat(document.getElementById('ppn_persen').value) || 0) : 0;
     let pphPersen = (jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
       ? (parseFloat(document.getElementById('pph_persen').value) || 0) : 0;
@@ -703,7 +719,7 @@
     const status = statusEl ? statusEl.value : 'Cicil';
     const subtotal = getSubtotalHarga();
     const jenis = document.getElementById('jenis_invoice').value;
-    let ppnPersen = (jenis === 'Barang' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
+    let ppnPersen = (jenis === 'Barang' || jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
       ? (parseFloat(document.getElementById('ppn_persen').value) || 0) : 0;
     let pphPersen = (jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
       ? (parseFloat(document.getElementById('pph_persen').value) || 0) : 0;
@@ -739,7 +755,7 @@
   function handleTerbayarChange() {
     const subtotal = getSubtotalHarga();
     const jenis = document.getElementById('jenis_invoice').value;
-    let ppnPersen = (jenis === 'Barang' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
+    let ppnPersen = (jenis === 'Barang' || jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
       ? (parseFloat(document.getElementById('ppn_persen').value) || 0) : 0;
     let pphPersen = (jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
       ? (parseFloat(document.getElementById('pph_persen').value) || 0) : 0;

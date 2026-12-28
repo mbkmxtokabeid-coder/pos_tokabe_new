@@ -183,16 +183,17 @@
             @php
                 $ppnVal = !empty($penjualan->ppn) ? $penjualan->ppn : $autoPpnPersen;
                 $ppnAmount = !empty($penjualan->ppn) ? (($penjualan->ppn / 100) * $penjualan->total_harga) : $autoPpnNominal;
+                $isWapuPpn = $penjualan->is_wapu;
             @endphp
             <tr>
-                <td style="text-align: left; padding: 1px 5px;"><b>PPN ({{$ppnVal}}%)</b></td>
-                <td style="text-align: right; padding: 1px 5px;"><b>+ Rp. {{ number_format($ppnAmount, 0, ',', '.') }}</b></td>
+                <td style="text-align: left; padding: 1px 5px;"><b>PPN ({{$ppnVal}}%){{ $isWapuPpn ? ' (WAPU)' : '' }}</b></td>
+                <td style="text-align: right; padding: 1px 5px;"><b>{{ $isWapuPpn ? 'Rp. ' . number_format($ppnAmount, 0, ',', '.') . ' (Dipungut Pemungut)' : '+ Rp. ' . number_format($ppnAmount, 0, ',', '.') }}</b></td>
             </tr>
             @endif
             @if ($hasPph)
             <tr>
                 <td style="text-align: left; padding: 1px 5px;"><b>PPH ({{$penjualan->pph}}%)</b></td>
-                <td style="text-align: right; padding: 1px 5px;"><b>- Rp. {{ number_format(($penjualan->pph / 100) * $penjualan->total_harga, 0, ',', '.') }}</b></td>
+                <td style="text-align: right; padding: 1px 5px;"><b>- Rp. {{ number_format($penjualan->pph_nominal_calc, 0, ',', '.') }}</b></td>
             </tr>
             @endif
             <tr>

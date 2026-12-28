@@ -118,18 +118,43 @@ function syncLayananPengantaran(isUserChange) {
   }
 }
 
+function getPphBaseFromRows(fallbackTotal) {
+  var rows = document.querySelectorAll('.product');
+  var pphSubtotal = 0;
+  var hasPphItem = false;
+
+  rows.forEach(function (row) {
+    var sel = row.querySelector('select[name="item_id[]"], select[name="barang_id[]"]');
+    if (!sel || sel.selectedIndex < 0) return;
+    var opt = sel.options[sel.selectedIndex];
+    var jp = opt ? (opt.getAttribute('data-jenis-pajak') || '') : '';
+    if (jp === 'pph' || jp === 'ppn_pph') {
+      var lineElem = row.querySelector('.product-line-price');
+      var lineVal = lineElem ? parseNumber(lineElem.value) : 0;
+      pphSubtotal += lineVal;
+      hasPphItem = true;
+    }
+  });
+
+  return hasPphItem ? pphSubtotal : fallbackTotal;
+}
+
 function totalPembayaran() {
   var totalHargaElem = document.getElementById('total-harga');
   var totalHarga = totalHargaElem ? parseNumber(totalHargaElem.value) : 0;
 
   var inputPpn = document.getElementById('input-ppn');
   var inputPph = document.getElementById('input-pph');
+  var selectKodePpn = document.getElementById('select-kode-ppn');
 
   var ppnPersen = inputPpn ? (parseFloat(inputPpn.value.replace(/,/g, '.')) || 0) : 0;
   var pphPersen = inputPph ? (parseFloat(inputPph.value.replace(/,/g, '.')) || 0) : 0;
+  var kodePpn = selectKodePpn ? String(selectKodePpn.value || '01') : '01';
+  var isWapu = ppnPersen > 0 && (kodePpn === '02' || kodePpn === '03');
 
   var nominalPpn = (ppnPersen > 0) ? Math.round((ppnPersen / 100) * totalHarga) : 0;
-  var nominalPph = (pphPersen > 0) ? Math.round((pphPersen / 100) * totalHarga) : 0;
+  var pphBase = (pphPersen > 0) ? getPphBaseFromRows(totalHarga) : 0;
+  var nominalPph = (pphPersen > 0) ? Math.round((pphPersen / 100) * pphBase) : 0;
 
   var selectLayanan = document.getElementById('select-layanan');
   var inputBiayaExpress = document.getElementById('input-biaya-express');
@@ -143,7 +168,8 @@ function totalPembayaran() {
     ? parseNumber(inputOngkir.value)
     : 0;
 
-  var total = Math.max(0, Math.round(totalHarga + nominalPpn - nominalPph + biayaExpress + biayaOngkir));
+  var ppnDitagihKas = isWapu ? 0 : nominalPpn;
+  var total = Math.max(0, Math.round(totalHarga + ppnDitagihKas - nominalPph + biayaExpress + biayaOngkir));
 
   var totalField = document.getElementById('total-pembelian');
   if (totalField) {
@@ -154,7 +180,9 @@ function totalPembayaran() {
   var ppnNominalLabel = document.getElementById('preview-nominal-ppn');
   if (ppnNominalLabel) {
     if (nominalPpn > 0) {
-      ppnNominalLabel.innerText = '+ Rp. ' + formatNumber(nominalPpn);
+      ppnNominalLabel.innerText = isWapu
+        ? ('Rp. ' + formatNumber(nominalPpn) + ' (Dipungut Pemungut ' + kodePpn + ' — tidak menambah tagihan kas)')
+        : ('+ Rp. ' + formatNumber(nominalPpn));
       ppnNominalLabel.style.display = 'block';
     } else {
       ppnNominalLabel.innerText = '';
@@ -165,7 +193,10 @@ function totalPembayaran() {
   var pphNominalLabel = document.getElementById('preview-nominal-pph');
   if (pphNominalLabel) {
     if (nominalPph > 0) {
-      pphNominalLabel.innerText = '- Rp. ' + formatNumber(nominalPph);
+      var pphInfo = (pphBase > 0 && pphBase < totalHarga)
+        ? ('- Rp. ' + formatNumber(nominalPph) + ' (dari DPP Jasa Rp. ' + formatNumber(pphBase) + ')')
+        : ('- Rp. ' + formatNumber(nominalPph));
+      pphNominalLabel.innerText = pphInfo;
       pphNominalLabel.style.display = 'block';
     } else {
       pphNominalLabel.innerText = '';
@@ -173,10 +204,14 @@ function totalPembayaran() {
     }
   }
 
-  // Toggle Kode Transaksi PPN row
+  // Toggle Kode Transaksi PPN row & No. Bukti Potong PPh row
   var rowKodePpn = document.getElementById('row-kode-ppn');
   if (rowKodePpn) {
     rowKodePpn.style.display = ppnPersen > 0 ? 'flex' : 'none';
+  }
+  var rowBupotPph = document.getElementById('row-bupot-pph');
+  if (rowBupotPph) {
+    rowBupotPph.style.display = pphPersen > 0 ? 'flex' : 'none';
   }
 
   dP();
@@ -245,6 +280,9 @@ if (paymentTypeSelect) {
 if (document.getElementById('input-ppn')) {
   document.getElementById('input-ppn').addEventListener('input', totalPembayaran);
   document.getElementById('input-ppn').addEventListener('change', totalPembayaran);
+}
+if (document.getElementById('select-kode-ppn')) {
+  document.getElementById('select-kode-ppn').addEventListener('change', totalPembayaran);
 }
 if (document.getElementById('input-pph')) {
   document.getElementById('input-pph').addEventListener('input', totalPembayaran);

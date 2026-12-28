@@ -60,8 +60,12 @@ class PembelianController extends Controller
             'id_vendor'     => ['required', 'exists:vendor,id'],
             'nomor_inv'     => ['required', 'string', 'max:100'],
             'jenis_invoice' => ['required', 'in:Barang,Jasa,Barang dan Jasa,Jasa Iklan,Tanpa Pajak'],
-            'ppn_persen'    => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'pph_persen'    => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'ppn_persen'        => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'no_faktur_pajak'   => ['nullable', 'string', 'max:100'],
+            'tgl_faktur_pajak'  => ['nullable', 'date'],
+            'kode_faktur_pajak' => ['nullable', 'in:01,04,05'],
+            'is_ppn_kredit'     => ['nullable', 'boolean'],
+            'pph_persen'        => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tanggal'       => ['required', 'date'],
             'tanggal_jto'   => ['nullable', 'date'],
             'anggaran'      => ['nullable', 'exists:budget,id'],
@@ -80,7 +84,7 @@ class PembelianController extends Controller
             }));
 
             $jenisInvoice = $request->jenis_invoice;
-            $ppnPersen = in_array($jenisInvoice, ['Barang', 'Barang dan Jasa', 'Jasa Iklan'], true)
+            $ppnPersen = in_array($jenisInvoice, ['Barang', 'Jasa', 'Barang dan Jasa', 'Jasa Iklan'], true)
                 ? (float) ($request->ppn_persen ?? 0) : 0;
             $pphPersen = in_array($jenisInvoice, ['Jasa', 'Barang dan Jasa', 'Jasa Iklan'], true)
                 ? (float) ($request->pph_persen ?? 0) : 0;
@@ -107,9 +111,13 @@ class PembelianController extends Controller
                 'id_vendor'     => $request->id_vendor,
                 'nomor_inv'     => $request->nomor_inv,
                 'jenis_invoice' => $jenisInvoice,
-                'ppn_persen'    => $ppnPersen,
-                'ppn_nominal'   => $ppnNominal,
-                'pph_persen'    => $pphPersen,
+                'ppn_persen'        => $ppnPersen,
+                'ppn_nominal'       => $ppnNominal,
+                'no_faktur_pajak'   => $ppnPersen > 0 ? (trim((string) $request->input('no_faktur_pajak', '')) ?: null) : null,
+                'tgl_faktur_pajak'  => $ppnPersen > 0 ? ($request->input('tgl_faktur_pajak') ?: null) : null,
+                'kode_faktur_pajak' => $ppnPersen > 0 ? ($request->input('kode_faktur_pajak') ?: '04') : null,
+                'is_ppn_kredit'     => $ppnPersen > 0 ? $request->boolean('is_ppn_kredit', true) : false,
+                'pph_persen'        => $pphPersen,
                 'pph_nominal'   => $pphNominal,
                 'tanggal'       => $request->tanggal,
                 'tanggal_jto'   => $tglJto,
@@ -207,8 +215,12 @@ class PembelianController extends Controller
             'id_vendor'     => ['required', 'exists:vendor,id'],
             'nomor_inv'     => ['required', 'string', 'max:100'],
             'jenis_invoice' => ['required', 'in:Barang,Jasa,Barang dan Jasa,Jasa Iklan,Tanpa Pajak'],
-            'ppn_persen'    => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'pph_persen'    => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'ppn_persen'        => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'no_faktur_pajak'   => ['nullable', 'string', 'max:100'],
+            'tgl_faktur_pajak'  => ['nullable', 'date'],
+            'kode_faktur_pajak' => ['nullable', 'in:01,04,05'],
+            'is_ppn_kredit'     => ['nullable', 'boolean'],
+            'pph_persen'        => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tanggal'       => ['required', 'date'],
             'tanggal_jto'   => ['nullable', 'date'],
             'anggaran'      => ['nullable', 'exists:budget,id'],
@@ -228,7 +240,7 @@ class PembelianController extends Controller
             }));
 
             $jenisInvoice = $request->jenis_invoice;
-            $ppnPersen = in_array($jenisInvoice, ['Barang', 'Barang dan Jasa', 'Jasa Iklan'], true)
+            $ppnPersen = in_array($jenisInvoice, ['Barang', 'Jasa', 'Barang dan Jasa', 'Jasa Iklan'], true)
                 ? (float) ($request->ppn_persen ?? 0) : 0;
             $pphPersen = in_array($jenisInvoice, ['Jasa', 'Barang dan Jasa', 'Jasa Iklan'], true)
                 ? (float) ($request->pph_persen ?? 0) : 0;
@@ -260,9 +272,13 @@ class PembelianController extends Controller
                 'anggaran'      => $anggaranId,
                 'nomor_inv'     => $request->nomor_inv,
                 'jenis_invoice' => $jenisInvoice,
-                'ppn_persen'    => $ppnPersen,
-                'ppn_nominal'   => $ppnNominal,
-                'pph_persen'    => $pphPersen,
+                'ppn_persen'        => $ppnPersen,
+                'ppn_nominal'       => $ppnNominal,
+                'no_faktur_pajak'   => $ppnPersen > 0 ? (trim((string) $request->input('no_faktur_pajak', '')) ?: null) : null,
+                'tgl_faktur_pajak'  => $ppnPersen > 0 ? ($request->input('tgl_faktur_pajak') ?: null) : null,
+                'kode_faktur_pajak' => $ppnPersen > 0 ? ($request->input('kode_faktur_pajak') ?: '04') : null,
+                'is_ppn_kredit'     => $ppnPersen > 0 ? $request->boolean('is_ppn_kredit', true) : false,
+                'pph_persen'        => $pphPersen,
                 'pph_nominal'   => $pphNominal,
                 'tanggal'       => $request->tanggal,
                 'tanggal_jto'   => $tglJto,

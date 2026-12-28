@@ -691,7 +691,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="3" rowspan="3" class="bank-cell">
+                                        <td colspan="3" rowspan="{{ ($pphAmount ?? 0) > 0 ? 4 : 3 }}" class="bank-cell">
                                             <div>{{ $rekAn ?: 'PT. Total Karya Berkah' }}</div>
                                             <div>{{ $rekBank ?: 'Bank Mandiri' }}</div>
                                             <div>{{ $rekNo ?: '1050009589999' }}</div>
@@ -705,7 +705,12 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="sum-lbl-cell">VAT</td>
+                                        <td class="sum-lbl-cell">
+                                            VAT{{ !empty($isWapu) ? ' (WAPU ' . ($kodePpn ?: '03') . ')' : '' }}
+                                            @if(!empty($isWapu))
+                                                <div style="font-size: 0.7em; font-weight: 400; color: #555;">Dipungut Pemungut</div>
+                                            @endif
+                                        </td>
                                         <td class="sum-val-cell">
                                             <div class="idr-split">
                                                 <span>IDR</span>
@@ -713,6 +718,17 @@
                                             </div>
                                         </td>
                                     </tr>
+                                    @if(($pphAmount ?? 0) > 0)
+                                    <tr>
+                                        <td class="sum-lbl-cell">PPh 23 ({{ $pphPct }}%)</td>
+                                        <td class="sum-val-cell">
+                                            <div class="idr-split">
+                                                <span>IDR</span>
+                                                <span>- {{ number_format($pphAmount, 0, ',', '.') }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @endif
                                     <tr>
                                         <td class="sum-lbl-cell">Net Amount</td>
                                         <td class="sum-val-cell">

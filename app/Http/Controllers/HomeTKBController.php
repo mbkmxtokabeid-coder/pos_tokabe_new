@@ -94,8 +94,8 @@ class HomeTKBController extends Controller
        
 
 
-        $jumlahPerBulan = number_format(PenjualanTokabe::where('jenis_pembayaran', '<>', 'PO')->whereMonth('tgl_penjualan', $monthNow)->whereYear('tgl_penjualan', $yearNow)->sum('total_pembayaran'), 0, ',', ',');
-        $jumlahPerTahun = number_format(PenjualanTokabe::where('jenis_pembayaran', '<>', 'PO')->whereYear('tgl_penjualan', $yearNow)->sum('total_pembayaran'), 0, ',', ',');
+        $jumlahPerBulan = number_format(PenjualanTokabe::where('jenis_pembayaran', '<>', 'PO')->where(function ($q) { $q->whereNull('status')->orWhere('status', '<>', 'Batal'); })->whereMonth('tgl_penjualan', $monthNow)->whereYear('tgl_penjualan', $yearNow)->sum('total_harga'), 0, ',', ',');
+        $jumlahPerTahun = number_format(PenjualanTokabe::where('jenis_pembayaran', '<>', 'PO')->where(function ($q) { $q->whereNull('status')->orWhere('status', '<>', 'Batal'); })->whereYear('tgl_penjualan', $yearNow)->sum('total_harga'), 0, ',', ',');
 
         $jumlahBBPerTahun = number_format(PenjualanTokabe::where('jenis_pembayaran', '<>', 'PO')->whereYear('tgl_penjualan', $yearNow)->where('status', 'Belum Lunas')->sum('sisa_pembayaran'), 0, ',', ',');
         $jumlahBBPerBulan = number_format(PenjualanTokabe::where('jenis_pembayaran', '<>', 'PO')->whereMonth('tgl_penjualan', $monthNow)->whereYear('tgl_penjualan', $yearNow)->where('status', 'Belum Lunas')->sum('sisa_pembayaran'), 0, ',', ',');
@@ -432,8 +432,8 @@ class HomeTKBController extends Controller
                     nomor_invoice,
                     DATE_FORMAT(MAX(tgl_penjualan), '%Y-%m-%d') AS tanggal,
                     MAX(CASE
-                        WHEN status = 'Lunas' THEN COALESCE(total_pembayaran, 0)
-                        WHEN status = 'Belum Lunas' THEN COALESCE(dp, 0)
+                        WHEN status = 'Lunas' THEN COALESCE(total_harga, 0)
+                        WHEN status = 'Belum Lunas' THEN LEAST(COALESCE(dp, 0), COALESCE(total_harga, 0))
                         ELSE 0
                     END) AS kas_masuk
                 FROM penjualan_tokabe
@@ -499,6 +499,7 @@ class HomeTKBController extends Controller
             $rows = DB::table('spt_masa')
                 ->whereNull('deleted_at')
                 ->where('status', 'Lunas')
+                ->whereNotIn('jenis_pajak', ['SPT Masa PPN', 'PPN Masa'])
                 ->whereBetween(
                     DB::raw("COALESCE(DATE(tgl_bayar), STR_TO_DATE(CONCAT(masa_pajak_tahun, '-', LPAD(masa_pajak_bulan, 2, '0'), '-01'), '%Y-%m-%d'))"),
                     [$startDate, $endDate]

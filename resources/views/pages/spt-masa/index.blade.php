@@ -3602,6 +3602,24 @@
             .then(res => res.json())
             .then(res => {
                 if (res.success && res.data) {
+                    const jenisVal = document.getElementById(`${prefix}_jenis_pajak`)?.value || '';
+
+                    // Jika sedang mode PPh Pasal 23, isi otomatis dari potongan PPh 23 Pembelian Vendor bulan tsb
+                    if (/23\b/.test(jenisVal) && res.pph23_vendor) {
+                        const p23 = res.pph23_vendor;
+                        setFormattedVal(`${prefix}_dpp`, Number(p23.dpp) || 0);
+                        const tarifEl = document.getElementById(`${prefix}_tarif_persen`);
+                        if (tarifEl) tarifEl.value = p23.tarif ?? 2;
+                        setFormattedVal(`${prefix}_nominal_pajak`, Number(p23.nominal_pph) || 0);
+                        if (res.jatuh_tempo_pph) {
+                            const jtoEl = document.getElementById(`${prefix}_tgl_jatuh_tempo`);
+                            if (jtoEl) jtoEl.value = res.jatuh_tempo_pph;
+                        }
+                        const ketEl = document.getElementById(`${prefix}_keterangan`);
+                        if (ketEl && p23.keterangan) ketEl.value = p23.keterangan;
+                        return;
+                    }
+
                     const d = res.data;
 
                     // Populate detailed Induk fields

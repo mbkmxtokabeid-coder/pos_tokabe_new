@@ -12,7 +12,11 @@ class Vendor extends Model
     protected $table = 'vendor';
 
     protected $fillable = [
-        'nama_vendor', 'total_pembelian', 'pembelian_sisa', 'pembelian_terbayar',
+        'nama_vendor', 'npwp', 'is_pkp', 'total_pembelian', 'pembelian_sisa', 'pembelian_terbayar',
+    ];
+
+    protected $casts = [
+        'is_pkp' => 'boolean',
     ];
 
     public function pembelian()

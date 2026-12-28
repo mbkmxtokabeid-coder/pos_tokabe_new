@@ -848,6 +848,14 @@ $(document).ready(function () {
                                     </div>
                                   </div>
                                   {{-- End Input PPh --}}
+                                  <div class="row mb-2" id="row-bupot-pph" style="display: none;">
+                                    <div class="col-lg-4">
+                                      <label for="input-bupot-pph" class="form-label col-form-label col-form-label-md">No. Bukti Potong PPh</label>
+                                    </div>
+                                    <div class="col-lg-6">
+                                      <input type="text" class="form-control bg-light border-0" id="input-bupot-pph" name="no_bukti_potong_pph" placeholder="No. Bukti Potong PPh 23 dari Customer (opsional)" value="{{ old('no_bukti_potong_pph') }}">
+                                    </div>
+                                  </div>
                                   <div class="row mb-1">
                                    <div class="col-lg-4">
                                    <label for="totalPembayaran" class="form-label col-form-label col-form-label-md">Total Pembayaran</label>
@@ -1177,6 +1185,8 @@ $(document).ready(function () {
         var totalHarga = parseNumSafe((document.getElementById('total-harga') || {}).value);
         var ppnVal = parseFloat(((document.getElementById('input-ppn') || {}).value || '0').replace(/,/g, '.')) || 0;
         var pphVal = parseFloat(((document.getElementById('input-pph') || {}).value || '0').replace(/,/g, '.')) || 0;
+        var kodePpn = (document.getElementById('select-kode-ppn') || {}).value || '01';
+        var isWapu = ppnVal > 0 && (kodePpn === '02' || kodePpn === '03');
         var nomPpn = ppnVal > 0 ? Math.round((ppnVal / 100) * totalHarga) : 0;
         var nomPph = pphVal > 0 ? Math.round((pphVal / 100) * totalHarga) : 0;
         var selLayanan = document.getElementById('select-layanan');
@@ -1185,7 +1195,7 @@ $(document).ready(function () {
         var selPengantaran = document.getElementById('select-pengantaran');
         var inpOngkir = document.getElementById('input-ongkir');
         var biayaOngkir = (selPengantaran && selPengantaran.value === 'Dikirim' && inpOngkir) ? parseNumSafe(inpOngkir.value) : 0;
-        var grandTotal = Math.max(0, Math.round(totalHarga + nomPpn - nomPph + biayaExpress + biayaOngkir));
+        var grandTotal = Math.max(0, Math.round(totalHarga + (isWapu ? 0 : nomPpn) - nomPph + biayaExpress + biayaOngkir));
         var totalField = document.getElementById('total-pembelian');
         if (totalField) totalField.value = fmtNumSafe(grandTotal);
         if (typeof window.sisaPembayaran === 'function') window.sisaPembayaran();
