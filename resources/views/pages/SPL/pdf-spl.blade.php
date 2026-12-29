@@ -98,7 +98,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Plus Jakarta Sans', 'DejaVu Sans', sans-serif;
-            color: #1F1611;
+            color: #162A20;
             background: #FFFFFF;
             font-size: {{ $c['bodyFont'] }};
             line-height: 1.48;
@@ -108,8 +108,8 @@
         /* HEADER FULL-BLEED */
         .header-box {
             margin-top: -{{ $c['pagePadTop'] }};
-            background-color: #2A160E;
-            border-bottom: 3.5px solid #C58B3B;
+            background-color: #008F40;
+            border-bottom: 3.5px solid #00A84E;
             padding: {{ $c['headerPad'] }};
             padding-left: {{ $c['pagePadX'] }};
             padding-right: {{ $c['pagePadX'] }};
@@ -121,22 +121,23 @@
         .header-table td { vertical-align: top; padding: 0; }
         .brand-row { border-collapse: collapse; margin-bottom: 4px; }
         .brand-row td { vertical-align: middle; padding: 0; }
-        .logo-img { width: {{ $c['logoSize'] }}; height: {{ $c['logoSize'] }}; margin-right: 8px; }
+        .logo-img {
+            background: #FFFFFF; border-radius: 50%; padding: 0; border: none; width: {{ $c['logoSize'] }}; height: {{ $c['logoSize'] }}; margin-right: 8px; }
         .brand-name { font-size: {{ $c['brandFont'] }}; font-weight: 700; letter-spacing: 0.8px; color: #FFFFFF; }
-        .company-name { font-size: {{ $c['companyFont'] }}; font-weight: 700; color: #D4A359; letter-spacing: 0.6px; margin-top: 2px; }
-        .company-tagline { font-size: {{ $c['taglineFont'] }}; color: #C7B9AC; margin-top: 3px; line-height: 1.35; }
+        .company-name { font-size: {{ $c['companyFont'] }}; font-weight: 700; color: #D1FAE5; letter-spacing: 0.6px; margin-top: 2px; }
+        .company-tagline { font-size: {{ $c['taglineFont'] }}; color: #D1F2DF; margin-top: 3px; line-height: 1.35; }
         .inv-title { font-size: {{ $c['titleFont'] }}; font-weight: 700; color: #FFFFFF; letter-spacing: 1.6px; margin: 0; line-height: 1.1; }
-        .inv-subtitle { font-size: {{ $c['subTitleFont'] }}; font-weight: 600; color: #D4A359; letter-spacing: 0.5px; margin-top: 2px; text-transform: uppercase; }
+        .inv-subtitle { font-size: {{ $c['subTitleFont'] }}; font-weight: 600; color: #D1FAE5; letter-spacing: 0.5px; margin-top: 2px; text-transform: uppercase; }
         .inv-no-pill {
             display: inline-block;
             margin-top: 6px;
             padding: 4px 10px;
-            border: 1px solid #9A7138;
-            background-color: #3A2217;
+            border: 1px solid #A7F3D0;
+            background-color: #006B30;
             border-radius: 5px;
             font-size: {{ $c['invNoFont'] }};
             font-weight: 700;
-            color: #F5E6CC;
+            color: #FFFFFF;
         }
 
         .spl-date-right {
@@ -214,15 +215,15 @@
         }
         .sig-name {
             display: inline-block;
-            border-bottom: 1.2px solid #1F1611;
+            border-bottom: 1.2px solid #162A20;
             padding-bottom: 1.5px;
             font-size: {{ $c['bodyFont'] }};
             font-weight: 700;
-            color: #1F1611;
+            color: #162A20;
         }
         .sig-jabatan {
             font-size: {{ $c['smallFont'] }};
-            color: #5C4D43;
+            color: #3D5448;
             margin-top: 3px;
             font-weight: 600;
         }
@@ -234,12 +235,12 @@
             right: 0;
             bottom: -{{ $c['pagePadBot'] }};
             height: {{ $c['footerH'] }};
-            background-color: #FBF7F0;
-            border-top: 2px solid #C58B3B;
+            background-color: #F4FAF6;
+            border-top: 2px solid #00A84E;
             padding: 0 {{ $c['pagePadX'] }};
         }
         .footer-table { width: 100%; height: 100%; border-collapse: collapse; }
-        .footer-table td { font-size: {{ $c['footerFont'] }}; color: #5C4D43; padding: 0; vertical-align: middle; text-align: center; }
+        .footer-table td { font-size: {{ $c['footerFont'] }}; color: #3D5448; padding: 0; vertical-align: middle; text-align: center; }
     </style>
 </head>
 <body>

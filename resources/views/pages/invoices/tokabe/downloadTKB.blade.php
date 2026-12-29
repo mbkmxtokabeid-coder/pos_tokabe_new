@@ -87,15 +87,15 @@
 
     <style>
         :root {
-            --tkb-dark: #2A160E;
-            --tkb-dark-2: #3A2015;
-            --tkb-gold: #C58B3B;
-            --tkb-gold-light: #D4A359;
-            --tkb-cream: #FDFBF7;
-            --tkb-footer-bg: #FBF7F0;
-            --tkb-border: #E8DFD3;
-            --tkb-text: #2C1810;
-            --tkb-muted: #6E5D52;
+            --tkb-dark: #008F40;
+            --tkb-dark-2: #006B30;
+            --tkb-gold: #00A84E;
+            --tkb-gold-light: #D1FAE5;
+            --tkb-cream: #F4FAF6;
+            --tkb-footer-bg: #F4FAF6;
+            --tkb-border: #D6E6DC;
+            --tkb-text: #162A20;
+            --tkb-muted: #536B5E;
             --sheet-w: 210mm;
             --sheet-h: 297mm;
         }
@@ -110,7 +110,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-            background: #EAE5DF;
+            background: #EAF1ED;
             color: var(--tkb-text);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
@@ -121,9 +121,9 @@
             position: sticky;
             top: 0;
             z-index: 1000;
-            background: linear-gradient(135deg, #21110A 0%, #331B11 100%);
-            border-bottom: 3px solid var(--tkb-gold);
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+            background: linear-gradient(135deg, #005C29 0%, #007A37 100%);
+            border-bottom: 3px solid #34D399;
+            box-shadow: 0 4px 18px rgba(0, 56, 25, 0.22);
             padding: 10px 16px;
         }
         .toolbar-inner {
@@ -146,6 +146,9 @@
             height: 30px;
             border-radius: 50%;
             object-fit: cover;
+            background: #FFFFFF;
+            padding: 0;
+            border: none;
         }
         .toolbar-brand-text {
             display: flex;
@@ -173,8 +176,8 @@
         .control-group {
             display: inline-flex;
             align-items: center;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(212, 163, 89, 0.35);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 8px;
             padding: 3px;
             gap: 2px;
@@ -182,7 +185,7 @@
         .control-label {
             font-size: 11px;
             font-weight: 700;
-            color: #D4C5B9;
+            color: #D1FAE5;
             padding: 0 8px 0 6px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -191,7 +194,7 @@
         .seg-btn {
             border: none;
             background: transparent;
-            color: #E8DFD3;
+            color: #ECFDF5;
             font-family: inherit;
             font-size: 12px;
             font-weight: 600;
@@ -202,14 +205,14 @@
             white-space: nowrap;
         }
         .seg-btn:hover {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.16);
             color: #FFF;
         }
         .seg-btn.active {
-            background: var(--tkb-gold);
-            color: #1F1009;
+            background: #FFFFFF;
+            color: #006B30;
             font-weight: 700;
-            box-shadow: 0 2px 6px rgba(197, 139, 59, 0.4);
+            box-shadow: 0 2px 6px rgba(0, 56, 25, 0.25);
         }
 
         .toolbar-actions {
@@ -235,17 +238,18 @@
         }
         .btn-print {
             background: #FFFFFF;
-            color: #2A160E;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+            color: #006B30;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
         }
         .btn-print:hover {
-            background: #F5EFE6;
+            background: #ECFDF5;
             transform: translateY(-1px);
         }
         .btn-pdf {
-            background: linear-gradient(135deg, #D49A45 0%, #B87B28 100%);
-            color: #1E0F08;
-            box-shadow: 0 2px 8px rgba(197, 139, 59, 0.4);
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 2px 8px rgba(0, 56, 25, 0.3);
         }
         .btn-pdf:hover {
             filter: brightness(1.07);
@@ -276,7 +280,7 @@
             width: var(--sheet-w);
             min-height: var(--sheet-h);
             background: #FFFFFF;
-            box-shadow: 0 10px 36px rgba(34, 18, 11, 0.18);
+            box-shadow: 0 10px 36px rgba(0, 68, 30, 0.14);
             border-radius: 2px;
             overflow-x: hidden;
             display: flex;
@@ -299,7 +303,7 @@
             font-size: var(--fs-wm, 108px);
             font-weight: 800;
             letter-spacing: 12px;
-            color: rgba(44, 24, 16, 0.048);
+            color: rgba(0, 143, 64, 0.055);
             text-transform: uppercase;
             pointer-events: none;
             user-select: none;
@@ -315,10 +319,10 @@
             flex-direction: column;
         }
 
-        /* HEADER BANNER */
+        /* HEADER BANNER (IDENTIK LOGO TKB: HIJAU & PUTIH) */
         .inv-header {
-            background: linear-gradient(125deg, #23110A 0%, #341B11 52%, #24120B 100%);
-            border-bottom: var(--header-accent, 4px) solid var(--tkb-gold);
+            background: linear-gradient(125deg, #006B30 0%, #008F40 52%, #007A37 100%);
+            border-bottom: var(--header-accent, 4px) solid #34D399;
             padding: var(--header-pad, 18px 22px);
             padding-left: var(--pad-x, 8.5mm);
             padding-right: var(--pad-x, 8.5mm);
@@ -337,7 +341,7 @@
             right: 18%;
             width: 38%;
             height: 220%;
-            background: linear-gradient(90deg, rgba(212, 163, 89, 0) 0%, rgba(212, 163, 89, 0.07) 50%, rgba(212, 163, 89, 0) 100%);
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 100%);
             transform: rotate(22deg);
             pointer-events: none;
         }
@@ -358,6 +362,10 @@
             border-radius: 50%;
             object-fit: cover;
             flex-shrink: 0;
+            background: #FFFFFF;
+            padding: 0;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 48, 22, 0.22);
         }
         .hdr-brand-name {
             font-size: var(--fs-brand, 18px);
@@ -368,13 +376,13 @@
         .hdr-company {
             font-size: var(--fs-company, 10.5px);
             font-weight: 700;
-            color: var(--tkb-gold-light);
+            color: #E6F9EE;
             letter-spacing: 0.7px;
             text-transform: uppercase;
         }
         .hdr-tagline {
             font-size: var(--fs-tagline, 9.2px);
-            color: #C7B9AC;
+            color: #D1F2DF;
             margin-top: 3px;
             line-height: 1.38;
         }
@@ -394,19 +402,19 @@
         }
         .hdr-subtitle {
             font-size: var(--fs-tagline, 9.2px);
-            color: var(--tkb-gold-light);
+            color: #D1F2DF;
             margin-top: 2px;
         }
         .hdr-no-box {
             display: inline-block;
             margin-top: var(--pill-mt, 7px);
             padding: var(--pill-pad, 4px 11px);
-            border: 1px solid rgba(212, 163, 89, 0.55);
-            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.14);
             border-radius: 6px;
             font-size: var(--fs-invno, 10.5px);
             font-weight: 700;
-            color: #F5E6CC;
+            color: #FFFFFF;
             letter-spacing: 0.4px;
         }
         .hdr-status-wrap {
@@ -422,14 +430,14 @@
             text-transform: uppercase;
         }
         .status-pill.lunas {
-            background: rgba(16, 185, 129, 0.18);
-            border: 1px solid #34D399;
-            color: #6EE7B7;
+            background: #FFFFFF;
+            border: 1px solid #A7F3D0;
+            color: #006B30;
         }
         .status-pill.belum {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid #F87171;
-            color: #FCA5A5;
+            background: #FEF2F2;
+            border: 1px solid #FCA5A5;
+            color: #B91C1C;
         }
 
         /* INFO CARDS */
@@ -448,12 +456,12 @@
         .card-kicker {
             font-size: var(--fs-label, 9px);
             font-weight: 700;
-            color: #B8863B;
+            color: #007534;
             text-transform: uppercase;
             letter-spacing: 0.8px;
             padding-bottom: 5px;
             margin-bottom: var(--kicker-mb, 8px);
-            border-bottom: 1px solid #EAE0D5;
+            border-bottom: 1px solid #D6E6DC;
         }
         .customer-name {
             font-size: var(--fs-customer, 14px);
@@ -463,7 +471,7 @@
         }
         .info-line {
             font-size: var(--fs-body, 11px);
-            color: #4A3B32;
+            color: #2E4539;
             margin: 2px 0;
         }
         .meta-row {
@@ -484,7 +492,7 @@
         }
         .card-divider {
             border: none;
-            border-top: 1px solid #EAE0D5;
+            border-top: 1px solid #D6E6DC;
             margin: var(--div-my, 8px) 0;
         }
         .office-info {
@@ -493,7 +501,7 @@
             line-height: 1.48;
         }
         .office-info a {
-            color: #B8863B;
+            color: #007534;
             font-weight: 700;
             text-decoration: none;
         }
@@ -512,10 +520,10 @@
         }
         .items-table thead tr {
             background: var(--tkb-dark);
-            border-bottom: 2.5px solid var(--tkb-gold);
+            border-bottom: 2.5px solid var(--tkb-dark-2);
         }
         .items-table th {
-            color: #F5EFE6;
+            color: #FFFFFF;
             font-size: var(--fs-label, 9px);
             font-weight: 700;
             text-transform: uppercase;
@@ -527,7 +535,7 @@
             padding: var(--td-pad, 10px 12px);
             font-size: var(--fs-table, 10.8px);
             color: var(--tkb-text);
-            border-bottom: 1px solid #F1EAE0;
+            border-bottom: 1px solid #E5EFE9;
             vertical-align: top;
         }
         .items-table tbody tr:last-child td {
@@ -557,14 +565,14 @@
         .payment-card {
             background: var(--tkb-cream);
             border: 1px solid var(--tkb-border);
-            border-left: 3.5px solid var(--tkb-gold);
+            border-left: 3.5px solid var(--tkb-dark);
             border-radius: 7px;
             padding: var(--card-pad, 13px 15px);
         }
         .payment-title {
             font-size: var(--fs-label, 9px);
             font-weight: 800;
-            color: #B91C1C;
+            color: #006B30;
             text-transform: uppercase;
             letter-spacing: 0.6px;
             margin-bottom: 5px;
@@ -589,13 +597,13 @@
         .rek-table td.rek-lbl {
             width: var(--rek-lbl-w, 54px);
             font-weight: 700;
-            color: #5C4D43;
+            color: #465F52;
             white-space: nowrap;
         }
         .rek-table td.rek-sep {
             width: var(--rek-sep-w, 10px);
             font-weight: 700;
-            color: #5C4D43;
+            color: #465F52;
             text-align: center;
         }
         .rek-table td.rek-val {
@@ -624,13 +632,13 @@
         .summary-table td {
             padding: var(--sum-pad, 7px 13px);
             font-size: var(--fs-table, 10.8px);
-            border-bottom: 1px solid #F3ECE2;
+            border-bottom: 1px solid #E5EFE9;
         }
         .summary-table tr:last-child td {
             border-bottom: none;
         }
         .summary-table .s-lbl {
-            color: #5C4D43;
+            color: #465F52;
         }
         .summary-table .s-val {
             text-align: right;
@@ -639,13 +647,13 @@
             white-space: nowrap;
         }
         .summary-table tr.s-total td {
-            border-top: 1.5px solid var(--tkb-gold);
+            border-top: 1.5px solid var(--tkb-dark);
             font-weight: 800;
             color: var(--tkb-text);
         }
         .summary-table tr.s-sisa-lunas td {
-            background: #ECFDF5;
-            color: #059669;
+            background: #E6F7EE;
+            color: #006B30;
             font-weight: 800;
             font-size: var(--fs-sisa, 12px);
             border-top: 1px solid #A7F3D0;
@@ -666,13 +674,13 @@
         }
         .sig-date {
             font-size: var(--fs-small, 9.8px);
-            color: #4A3B32;
+            color: #3D5448;
         }
         .sig-space {
             height: var(--sig-h, 46px);
         }
         .sig-name {
-            border-top: 1.2px solid var(--tkb-text);
+            border-top: 1.2px solid var(--tkb-dark);
             padding-top: 5px;
             font-size: var(--fs-body, 11px);
             font-weight: 800;
@@ -690,7 +698,7 @@
             z-index: 1;
             margin-top: auto;
             background: var(--tkb-footer-bg);
-            border-top: 2px solid var(--tkb-gold);
+            border-top: 2px solid var(--tkb-dark);
             padding: var(--footer-pad, 9px 16px);
             padding-left: var(--pad-x, 8.5mm);
             padding-right: var(--pad-x, 8.5mm);
@@ -700,7 +708,7 @@
             text-align: center;
             gap: 10px;
             font-size: var(--fs-footer, 9.2px);
-            color: #5C4D43;
+            color: #465F52;
         }
         .inv-footer strong {
             color: var(--tkb-text);

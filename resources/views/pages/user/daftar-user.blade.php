@@ -451,7 +451,7 @@
                           <li>
                             <form method="POST" action="{{ route('developer.impersonate.start', $user->id) }}" class="m-0">
                               @csrf
-                              <button type="submit" class="dropdown-item w-100 border-0 bg-transparent text-start" style="color: #D8B4FE !important;">
+                              <button type="submit" class="dropdown-item w-100 border-0 bg-transparent text-start" style="color: #D8B4FE;">
                                 <i class="ri-spy-line fs-15 me-2" style="color: #C084FC;"></i>Login Sebagai User
                               </button>
                             </form>

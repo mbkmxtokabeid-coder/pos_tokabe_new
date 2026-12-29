@@ -2016,9 +2016,9 @@
               $mobilePageTitle = 'Daftar Pelanggan';
           } elseif (Request::is('rekening*') || Request::is('daftar-rekening*') || Request::is('tambah-rekening*')) {
               $mobilePageTitle = 'Rekening';
-          } elseif (Request::is('user*')) {
+          } elseif (Request::is('daftar-user*', 'add-user*', 'edit-user*', 'user*')) {
               $mobilePageTitle = 'Karyawan';
-          } elseif (Request::is('budget*')) {
+          } elseif (Request::is('daftar-budget*', 'tambah-budget*', 'edit-budget*', 'budget*')) {
               $mobilePageTitle = 'Anggaran';
           } elseif (Request::is('notifikasi*')) {
               $mobilePageTitle = 'Notifikasi';
@@ -2087,7 +2087,7 @@
                     <div class="org-info">
                         <div class="text-start overflow-hidden">
                             <span class="org-name text-truncate d-block">Tokabe</span>
-                            <span class="org-badge-pro">STORE</span>
+                            <span class="org-badge-pro">INVOICE</span>
                         </div>
                         <i class="ri-expand-up-down-line org-chevron ms-auto text-muted"></i>
                     </div>
@@ -2271,7 +2271,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link {{ Request::is('user*') ? 'active' : '' }}" href="{{ route('user.index') }}">
+                        <a class="nav-link menu-link {{ Request::is('daftar-user*', 'add-user*', 'edit-user*', 'user*') ? 'active' : '' }}" href="{{ route('user.index') }}">
                             <span class="icon-box"><i class="las la-users-cog menu-icon"></i></span>
                             <span class="menu-text">Karyawan</span>
                             <span class="badge sidebar-badge-beta">TIM</span>
@@ -2279,7 +2279,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link {{ Request::is('budget*') ? 'active' : '' }}" href="{{ route('budget.list') }}">
+                        <a class="nav-link menu-link {{ Request::is('daftar-budget*', 'tambah-budget*', 'edit-budget*', 'budget*') ? 'active' : '' }}" href="{{ route('budget.list') }}">
                             <span class="icon-box"><i class="las la-coins menu-icon"></i></span>
                             <span class="menu-text">Anggaran</span>
                         </a>

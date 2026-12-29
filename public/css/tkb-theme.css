@@ -60,25 +60,25 @@ html[data-theme="light"] body {
     --tkb-brand-soft: rgba(0, 143, 64, 0.10);
     --tkb-brand-border: rgba(0, 143, 64, 0.28);
 
-    /* Core Surfaces (Soft Mint-White, Tidak Silau) */
-    --bg-app: #F3F6F4;
+    /* Core Surfaces (TKB Green & Crisp White — Identik Logo TKB, Nyaman di Mata) */
+    --bg-app: #F4FAF6;
     --bg-surface: #FFFFFF;
-    --bg-surface-2: #EEF3F0;
-    --bg-surface-3: #E6EFE9;
-    --bg-hover: #EAF3EE;
-    --bg-active: #DFF0E6;
+    --bg-surface-2: #EBF6EF;
+    --bg-surface-3: #E0F1E7;
+    --bg-hover: #E6F5EC;
+    --bg-active: #D7EFE1;
 
     /* Borders */
-    --border-subtle: #DCE6DF;
-    --border-default: #CBDAD0;
-    --border-strong: #AFC5B7;
+    --border-subtle: #D5E8DC;
+    --border-default: #C1DEC9;
+    --border-strong: #9AC7AA;
     --border-focus: #008F40;
 
-    /* Typography (Deep Slate-Green — Kontras AA tanpa glare hitam pekat) */
-    --text-primary: #1A2B22;
-    --text-secondary: #465B50;
-    --text-tertiary: #607569;
-    --text-disabled: #8CA195;
+    /* Typography (Deep Forest Slate — Kontras AA tanpa glare) */
+    --text-primary: #142A1E;
+    --text-secondary: #3E594A;
+    --text-tertiary: #597566;
+    --text-disabled: #88A394;
 
     /* Brand & Semantic */
     --brand: #008F40;
@@ -133,12 +133,24 @@ html[data-theme="light"] body {
     --bb-border-strong: #AFC5B7;
     --bb-brand: #008F40;
     --bb-brand-hover: #007534;
-    --bb-brand-subtle: rgba(0, 143, 64, 0.10);
-    --bb-brand-border: rgba(0, 143, 64, 0.28);
+    --bb-brand-subtle: #E6F4EC;
+    --bb-brand-border: #B5DFC7;
+    --bb-brand-text: #006B30;
+    --bb-success-subtle: #E6F4EC;
+    --bb-success-border: #A7DFBF;
     --bb-success-text: #046C4E;
+    --bb-danger-subtle: #FEE2E2;
+    --bb-danger-border: #FCA5A5;
     --bb-danger-text: #B91C1C;
+    --bb-warning-subtle: #FEF3C7;
+    --bb-warning-border: #FCD34D;
     --bb-warning-text: #92400E;
+    --bb-info-subtle: #E0F2FE;
+    --bb-info-border: #BAE6FD;
     --bb-info-text: #0369A1;
+    --bb-purple-subtle: #F3E8FF;
+    --bb-purple-border: #D8B4FE;
+    --bb-purple-text: #6D28D9;
 
     /* Delete Invoice Scoped Variables Override (delete.blade.php) */
     --del-bg-card: #FFFFFF;
@@ -199,34 +211,42 @@ html[data-theme="light"] body .footer {
 }
 
 html[data-theme="light"] body #page-topbar,
-html[data-theme="light"] body .navbar-header,
-html[data-theme="light"] body .mobile-topbar {
+html[data-theme="light"] body .navbar-header {
     background: #FFFFFF !important;
     background-color: #FFFFFF !important;
     border-bottom: 1px solid var(--border-subtle) !important;
     color: var(--text-primary) !important;
 }
+html[data-theme="light"] body .mobile-topbar {
+    background: linear-gradient(135deg, #006B30 0%, #008F40 100%) !important;
+    border-bottom: 2px solid #34D399 !important;
+    color: #FFFFFF !important;
+}
 html[data-theme="light"] body .page-title-box,
 html[data-theme="light"] body .page-title-box h4,
-html[data-theme="light"] body .page-title-box .breadcrumb-item.active,
+html[data-theme="light"] body .page-title-box .breadcrumb-item.active {
+    color: var(--text-primary) !important;
+}
 html[data-theme="light"] body .mobile-brand-title,
 html[data-theme="light"] body .mobile-menu-toggle-btn,
 html[data-theme="light"] body .mobile-topbar-icon-btn {
-    color: var(--text-primary) !important;
+    color: #FFFFFF !important;
 }
-html[data-theme="light"] body .page-title-box .breadcrumb-item a,
+html[data-theme="light"] body .page-title-box .breadcrumb-item a {
+    color: #007534 !important;
+}
 html[data-theme="light"] body .mobile-brand-subtitle {
-    color: var(--text-secondary) !important;
+    color: #D1F2DF !important;
 }
 html[data-theme="light"] body .mobile-brand-logo,
 html[data-theme="light"] body .mobile-topbar-avatar {
-    background: #E6F4EC !important;
-    border-color: rgba(0, 143, 64, 0.28) !important;
+    background: #FFFFFF !important;
+    border-color: rgba(255, 255, 255, 0.85) !important;
     color: #006B30 !important;
 }
 
 /* ==========================================================================
-   SIDEBAR (LOGO TOKABE, MENU UTAMA, SPT MASA, SUBMENU & HOVER ANTI-HILANG)
+   SIDEBAR (IDENTIK LOGO TKB: HEADER HIJAU TKB + MENU AKTIF HIJAU + PUTIH)
    Spesifisitas tinggi untuk mengalahkan rule template.blade.php (0,5,0)
    ========================================================================== */
 html[data-theme="light"] body .app-menu,
@@ -235,54 +255,55 @@ html[data-theme="light"] body .navbar-menu.shadcn-sidebar {
     background: #FFFFFF !important;
     background-color: #FFFFFF !important;
     border-right: 1px solid var(--border-subtle) !important;
-    box-shadow: 2px 0 12px rgba(15, 42, 26, 0.04) !important;
+    box-shadow: 2px 0 14px rgba(0, 82, 36, 0.06) !important;
 }
 html[data-theme="light"][data-sidebar-size="sm-hover"] body .navbar-menu:hover {
-    box-shadow: 10px 0 28px rgba(15, 42, 26, 0.10) !important;
+    box-shadow: 10px 0 28px rgba(0, 82, 36, 0.12) !important;
 }
 
-/* Sidebar Org / Logo Box */
+/* Sidebar Org / Logo Box — Hijau TKB & Putih */
 html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box,
 html[data-theme="light"] body .sidebar-org-box {
-    border-bottom: 1px solid var(--border-subtle) !important;
-    background: #FFFFFF !important;
+    border-bottom: 2px solid #34D399 !important;
+    background: linear-gradient(135deg, #006B30 0%, #008F40 100%) !important;
 }
 html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-trigger-btn {
     background: transparent !important;
-    color: var(--text-primary) !important;
+    color: #FFFFFF !important;
 }
 html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-trigger-btn:hover {
-    background: #EAF3EE !important;
-    color: var(--text-primary) !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #FFFFFF !important;
 }
 html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-name,
 html[data-theme="light"] body .sidebar-org-box .org-name,
 html[data-theme="light"] body .sidebar-brand-title,
 html[data-theme="light"] body .navbar-brand-box span,
 html[data-theme="light"] body .navbar-brand-box h5 {
-    color: #1A2B22 !important;
+    color: #FFFFFF !important;
 }
 html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-avatar-badge {
-    background: #E6F4EC !important;
-    border: 1px solid rgba(0, 143, 64, 0.28) !important;
+    background: #FFFFFF !important;
+    border: none !important;
+    padding: 0 !important;
 }
 html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-badge-pro {
-    background: #E6F4EC !important;
-    color: #007534 !important;
-    border: 1px solid rgba(0, 143, 64, 0.25) !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.42) !important;
 }
 html[data-theme="light"] body .shadcn-sidebar .sidebar-org-box .org-chevron,
 html[data-theme="light"] body #mobile-sidebar-close {
-    color: var(--text-secondary) !important;
+    color: #E6F9EE !important;
 }
 html[data-theme="light"] body .navbar-menu .sidebar-divider {
     background: var(--border-subtle) !important;
 }
 
-/* Top-Level Nav Links (Normal, Hover, Active, Expanded Chevron) */
+/* Top-Level Nav Links (Normal, Hover, Active Hijau TKB Solid, Expanded Chevron) */
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link {
-    color: #31473B !important;
+    color: #254032 !important;
     background-color: transparent !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link .menu-text,
@@ -291,12 +312,12 @@ html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link .menu-icon,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link .menu-icon {
-    color: #546C5F !important;
+    color: #466B57 !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link:hover,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link:hover,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link:focus-visible {
-    background-color: #EAF3EE !important;
+    background-color: #E6F5EC !important;
     color: #006B30 !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link:hover .menu-icon,
@@ -306,42 +327,46 @@ html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link:
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link.active,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link.active {
-    background-color: #DFF0E6 !important;
-    color: #006B30 !important;
+    background: linear-gradient(135deg, #007A37 0%, #008F40 100%) !important;
+    color: #FFFFFF !important;
     font-weight: 600 !important;
+    box-shadow: 0 3px 10px rgba(0, 143, 64, 0.24) !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link.active .menu-icon,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .menu-link.active .menu-icon,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link.active .menu-text {
-    color: #006B30 !important;
+    color: #FFFFFF !important;
 }
 
 /* Collapse Chevron Arrows (SPT Masa, Surat, Laporan) */
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"]:after {
-    color: #546C5F !important;
+    color: #466B57 !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"]:hover:after,
-html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"][aria-expanded="true"]:after,
-html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"].active:after {
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"][aria-expanded="true"]:after {
     color: #006B30 !important;
+}
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"].active:after,
+html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .nav-link[data-bs-toggle="collapse"].active:hover:after {
+    color: #FFFFFF !important;
 }
 
 /* Sub-Menu List (SPT Masa PPN, PPh 23, PPh 21, SPB, SPJ, SPL, SPH, Laporan) */
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list:before {
-    background: #CBDAD0 !important;
+    background: #B8DCC6 !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .menu-link {
-    color: #3D5448 !important;
+    color: #2E4B3C !important;
     background: transparent !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link .sub-menu-icon {
-    color: #5C7367 !important;
+    color: #466B57 !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link:hover,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .menu-link:hover {
-    background: #EAF3EE !important;
-    background-color: #EAF3EE !important;
+    background: #E6F5EC !important;
+    background-color: #E6F5EC !important;
     color: #006B30 !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link:hover .sub-menu-icon,
@@ -350,10 +375,11 @@ html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link.active,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .menu-link.active {
-    background: #DFF0E6 !important;
-    background-color: #DFF0E6 !important;
+    background: #D7EFE1 !important;
+    background-color: #D7EFE1 !important;
     color: #006B30 !important;
     font-weight: 600 !important;
+    box-shadow: none !important;
 }
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link.active .sub-menu-icon,
 html[data-theme="light"] body .navbar-menu.shadcn-sidebar .navbar-nav .sub-menu-list .nav-link.active .menu-text {
@@ -375,6 +401,11 @@ html[data-theme="light"] body .navbar-menu .sidebar-badge-beta {
     background: #E6F4EC !important;
     color: #006B30 !important;
     border: 1px solid rgba(0, 143, 64, 0.28) !important;
+}
+html[data-theme="light"] body .navbar-menu .nav-link.active .sidebar-badge-beta {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
 }
 html[data-theme="light"] body .navbar-menu .nav-link .badge[style*="168,85,247"] {
     background: #F3E8FF !important;
@@ -721,7 +752,7 @@ html[data-theme="light"] body .spt-induk-input-table {
     border-color: var(--border-subtle) !important;
 }
 
-/* Table Headers */
+/* Table Headers (TKB Green Soft Tint + Garis Bawah Hijau TKB) */
 html[data-theme="light"] body .table thead tr,
 html[data-theme="light"] body .table thead th,
 html[data-theme="light"] body .dash-table thead th,
@@ -741,10 +772,11 @@ html[data-theme="light"] body .sph-items-mini th,
 html[data-theme="light"] body .spt-approval-table th,
 html[data-theme="light"] body .spt-induk-input-table thead th,
 html[data-theme="light"] body .invoice-table thead tr.table-active th {
-    background: #EEF3F0 !important;
-    background-color: #EEF3F0 !important;
-    color: #2E4237 !important;
-    border-color: var(--border-subtle) !important;
+    background: #E4F4EB !important;
+    background-color: #E4F4EB !important;
+    color: #005A28 !important;
+    border-color: #C3E3D0 !important;
+    border-bottom: 2px solid #008F40 !important;
 }
 
 /* Table Body Rows & Cells */
@@ -903,10 +935,10 @@ html[data-theme="light"] body #scroll-horizontal thead th,
 html[data-theme="light"] body #scroll-horizontal-custom thead th,
 html[data-theme="light"] body #scroll-horizontal_wrapper .dataTables_scrollHead thead th,
 html[data-theme="light"] body #scroll-horizontal-custom_wrapper .dataTables_scrollHead thead th {
-    background: #EEF3F0 !important;
-    background-color: #EEF3F0 !important;
-    color: #2E4237 !important;
-    border-bottom: 2px solid var(--border-default) !important;
+    background: #E4F4EB !important;
+    background-color: #E4F4EB !important;
+    color: #005A28 !important;
+    border-bottom: 2px solid #008F40 !important;
 }
 html[data-theme="light"] body #scroll-horizontal thead th.sorting:hover,
 html[data-theme="light"] body #scroll-horizontal thead th.sorting_asc:hover,
@@ -914,15 +946,15 @@ html[data-theme="light"] body #scroll-horizontal thead th.sorting_desc:hover,
 html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting:hover,
 html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_asc:hover,
 html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_desc:hover {
-    background: #E2EFE7 !important;
-    color: #006B30 !important;
+    background: #D4EEDF !important;
+    color: #005A28 !important;
 }
 html[data-theme="light"] body #scroll-horizontal thead th.sorting_asc,
 html[data-theme="light"] body #scroll-horizontal thead th.sorting_desc,
 html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_asc,
 html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_desc {
-    background: #DFF0E6 !important;
-    color: #006B30 !important;
+    background: #CDEBD9 !important;
+    color: #005A28 !important;
 }
 html[data-theme="light"] body #scroll-horizontal thead th.sorting::after,
 html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting::after {
@@ -938,16 +970,31 @@ html[data-theme="light"] body #scroll-horizontal-custom thead th.sorting_desc::a
 html[data-theme="light"] body #scroll-horizontal th:last-child,
 html[data-theme="light"] body #scroll-horizontal td:last-child,
 html[data-theme="light"] body #scroll-horizontal-custom th:last-child,
-html[data-theme="light"] body #scroll-horizontal-custom td:last-child {
+html[data-theme="light"] body #scroll-horizontal-custom td:last-child,
+html[data-theme="light"] body #spt-masa-main-table th:last-child,
+html[data-theme="light"] body #spt-masa-main-table td:last-child {
     background-color: #FFFFFF !important;
+    box-shadow: -4px 0 12px rgba(0, 68, 30, 0.08) !important;
 }
 html[data-theme="light"] body #scroll-horizontal tbody tr:hover td:last-child,
-html[data-theme="light"] body #scroll-horizontal-custom tbody tr:hover td:last-child {
+html[data-theme="light"] body #scroll-horizontal-custom tbody tr:hover td:last-child,
+html[data-theme="light"] body #spt-masa-main-table tbody tr:hover td:last-child {
     background-color: #EEF6F1 !important;
 }
 html[data-theme="light"] body #scroll-horizontal thead th:last-child,
-html[data-theme="light"] body #scroll-horizontal-custom thead th:last-child {
-    background-color: #EEF3F0 !important;
+html[data-theme="light"] body #scroll-horizontal-custom thead th:last-child,
+html[data-theme="light"] body #spt-masa-main-table thead th:last-child {
+    background-color: #E4F4EB !important;
+}
+
+/* Checkboxes, Radio & Switch -> Hijau TKB */
+html[data-theme="light"] body input[type="checkbox"],
+html[data-theme="light"] body input[type="radio"] {
+    accent-color: #008F40 !important;
+}
+html[data-theme="light"] body .form-check-input:checked {
+    background-color: #008F40 !important;
+    border-color: #008F40 !important;
 }
 html[data-theme="light"] body #bulk-invoice-bar {
     background: #EAF3EE !important;
@@ -1691,7 +1738,7 @@ html[data-theme="light"] body .diff-new {
     color: #046C4E !important;
 }
 
-/* SweetAlert2 (Centered Modals & Top-End Toasts) */
+/* SweetAlert2 (Centered Modals & Top-End Toasts — Spesifisitas Tinggi) */
 html[data-theme="light"] body .swal2-popup,
 html[data-theme="light"] body:not(.swal2-toast-shown) .swal2-popup:not(.swal2-toast),
 html[data-theme="light"] body .swal2-popup.swal2-toast {
@@ -1699,12 +1746,38 @@ html[data-theme="light"] body .swal2-popup.swal2-toast {
     background-color: #FFFFFF !important;
     color: var(--text-primary) !important;
     border: 1px solid var(--border-default) !important;
-    box-shadow: 0 18px 40px rgba(15, 42, 26, 0.16) !important;
+    box-shadow: 0 18px 40px rgba(0, 68, 30, 0.16) !important;
 }
-html[data-theme="light"] body .swal2-title,
-html[data-theme="light"] body .swal2-html-container,
+html[data-theme="light"] body .swal2-popup .swal2-title,
+html[data-theme="light"] body:not(.swal2-toast-shown) .swal2-popup:not(.swal2-toast) .swal2-title,
+html[data-theme="light"] body .swal2-popup.swal2-toast .swal2-title,
+html[data-theme="light"] body #swal2-title {
+    color: #142A1E !important;
+}
+html[data-theme="light"] body .swal2-popup .swal2-html-container,
+html[data-theme="light"] body:not(.swal2-toast-shown) .swal2-popup:not(.swal2-toast) .swal2-html-container,
+html[data-theme="light"] body .swal2-popup .swal2-content,
+html[data-theme="light"] body #swal2-html-container,
+html[data-theme="light"] body #swal2-content,
 html[data-theme="light"] body .swal2-popup .swal2-input-label {
-    color: var(--text-primary) !important;
+    color: #3E594A !important;
+}
+html[data-theme="light"] body .swal2-popup .swal2-confirm,
+html[data-theme="light"] body .swal2-styled.swal2-confirm {
+    background-color: #008F40 !important;
+    color: #FFFFFF !important;
+    border-color: #008F40 !important;
+}
+html[data-theme="light"] body .swal2-popup .swal2-confirm:hover,
+html[data-theme="light"] body .swal2-styled.swal2-confirm:hover {
+    background-color: #007534 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .swal2-popup .swal2-cancel,
+html[data-theme="light"] body .swal2-styled.swal2-cancel {
+    background-color: #EEF3F0 !important;
+    color: #263B30 !important;
+    border: 1px solid #C1DEC9 !important;
 }
 html[data-theme="light"] body .swal2-popup .swal2-textarea,
 html[data-theme="light"] body .swal2-popup .swal2-input {
@@ -2524,6 +2597,251 @@ html[data-theme="light"] body .status-badge--neutral {
     background-color: #EEF3F0 !important;
     color: #3D5448 !important;
     border: 1px solid #CBDAD0 !important;
+}
+
+/* Beban Belanja Badges, Pills & Cards Light Mode */
+html[data-theme="light"] body .bb-badge--category {
+    background: #E6F4EC !important;
+    color: #006B30 !important;
+    border: 1px solid #B5DFC7 !important;
+}
+html[data-theme="light"] body .bb-vendor-pill {
+    background-color: #FEF3C7 !important;
+    border-color: #FCD34D !important;
+    color: #92400E !important;
+}
+html[data-theme="light"] body .bb-vendor-pill i {
+    color: #B45309 !important;
+}
+html[data-theme="light"] body .bb-pic-pill {
+    background-color: #F4F8F5 !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .kpi-card__unit,
+html[data-theme="light"] body .bb-page-subtitle,
+html[data-theme="light"] body .bb-field-label {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .kpi-card__value--text,
+html[data-theme="light"] body .bb-page-title {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .bb-btn--primary {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .bb-btn--primary:hover {
+    background-color: var(--brand-hover) !important;
+    border-color: var(--brand-hover) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .bb-btn--secondary {
+    background-color: #FFFFFF !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .bb-btn--secondary:hover {
+    background-color: #EAF3EE !important;
+    border-color: var(--brand-border) !important;
+    color: #006B30 !important;
+}
+
+/* ==========================================================================
+   LOG ACTIVITY, ROLE DEVELOPER & SELURUH PALE-TEXT BADGE/PILL/LABEL (AUDIT)
+   Memastikan TIDAK ADA teks pastel/abu pudar yang transparan di Light Mode
+   ========================================================================== */
+
+/* Log Activity (pages/activity-log/index.blade.php) */
+html[data-theme="light"] body .log-avatar,
+html[data-theme="light"] body .log-badge-auth {
+    background-color: #E6F4EC !important;
+    color: #006B30 !important;
+    border: 1px solid #B5DFC7 !important;
+}
+html[data-theme="light"] body .log-badge-view,
+html[data-theme="light"] body .log-method-pill {
+    background-color: #EEF3F0 !important;
+    color: #263B30 !important;
+    border: 1px solid #CBDAD0 !important;
+}
+html[data-theme="light"] body .log-badge-add {
+    background-color: #E6F4EC !important;
+    color: #046C4E !important;
+    border: 1px solid #A7DFBF !important;
+}
+html[data-theme="light"] body .log-badge-edit {
+    background-color: #E0F2FE !important;
+    color: #0369A1 !important;
+    border: 1px solid #BAE6FD !important;
+}
+html[data-theme="light"] body .log-badge-delete {
+    background-color: #FEE2E2 !important;
+    color: #B91C1C !important;
+    border: 1px solid #FCA5A5 !important;
+}
+html[data-theme="light"] body .log-badge-print {
+    background-color: #F3E8FF !important;
+    color: #6D28D9 !important;
+    border: 1px solid #D8B4FE !important;
+}
+html[data-theme="light"] body .log-badge-approval {
+    background-color: #FEF3C7 !important;
+    color: #92400E !important;
+    border: 1px solid #FCD34D !important;
+}
+html[data-theme="light"] body .log-url-text {
+    color: #465B50 !important;
+}
+
+/* Role Developer, Karyawan, Profil & Purple Pills */
+html[data-theme="light"] body .badge-role-developer,
+html[data-theme="light"] body .bb-badge--purple,
+html[data-theme="light"] body .badge-payment--transfer-dp,
+html[data-theme="light"] body .custom-invoice-tag {
+    background-color: #F3E8FF !important;
+    color: #6D28D9 !important;
+    border: 1px solid #D8B4FE !important;
+}
+html[data-theme="light"] body .custom-invoice-tag i,
+html[data-theme="light"] body .custom-kpi--purple .custom-kpi-card__icon {
+    color: #6D28D9 !important;
+}
+html[data-theme="light"] body .card-profile-user .form-control.is-editable,
+html[data-theme="light"] body .card-profile-user .form-control.is-editable:focus {
+    background-color: #FFFFFF !important;
+    border-color: var(--brand) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .dropdown-menu-custom .dropdown-item.dropdown-item-danger {
+    color: #B91C1C !important;
+}
+html[data-theme="light"] body .dropdown-menu-custom .dropdown-item.dropdown-item-danger:hover {
+    background-color: #FEF2F2 !important;
+    color: #991B1B !important;
+}
+
+/* Green / Emerald / Teal Pills & Nominal Values */
+html[data-theme="light"] body .badge-tax-ppn_pph,
+html[data-theme="light"] body .bb-badge--teal,
+html[data-theme="light"] body .ts-badge-lunas,
+html[data-theme="light"] body .pill-emerald {
+    background-color: #E6F4EC !important;
+    color: #046C4E !important;
+    border: 1px solid #A7DFBF !important;
+}
+html[data-theme="light"] body .cell-nominal,
+html[data-theme="light"] body .cell-biaya,
+html[data-theme="light"] body .custom-kpi--success .custom-kpi-card__icon,
+html[data-theme="light"] body .pelunasan-page-container .financial-hero-val,
+html[data-theme="light"] body .pelunasan-page-container .notice-box-title {
+    color: #046C4E !important;
+}
+
+/* Blue / Brand / Info Pills */
+html[data-theme="light"] body .badge-tax-ppn,
+html[data-theme="light"] body .badge--brand,
+html[data-theme="light"] body .kpi-section-badge--brand,
+html[data-theme="light"] body .badge-sph-unlock,
+html[data-theme="light"] body .spt-subcard__code,
+html[data-theme="light"] body .budget-bank-tag {
+    background-color: #E0F2FE !important;
+    color: #0369A1 !important;
+    border: 1px solid #BAE6FD !important;
+}
+html[data-theme="light"] body .budget-rek-icon,
+html[data-theme="light"] body .approval-page-container .financial-hero-val {
+    color: #0369A1 !important;
+}
+html[data-theme="light"] body .badge-more-items:hover {
+    background-color: #DFF0E6 !important;
+    color: #006B30 !important;
+}
+
+/* Amber / Orange / Warning Pills & Alert Boxes */
+html[data-theme="light"] body .pill-amber,
+html[data-theme="light"] body .pill-belum-lunas,
+html[data-theme="light"] body .badge-status-belum-lunas,
+html[data-theme="light"] body .badge-sph-pending,
+html[data-theme="light"] body .badge-status-belum-bayar,
+html[data-theme="light"] body .badge-payment--cash-belum-lunas,
+html[data-theme="light"] body .badge-role-other,
+html[data-theme="light"] body .badge-edit-mode,
+html[data-theme="light"] body .alasan-box,
+html[data-theme="light"] body .alasan-panel,
+html[data-theme="light"] body .owner-pending-banner {
+    background-color: #FEF3C7 !important;
+    color: #92400E !important;
+    border: 1px solid #FCD34D !important;
+}
+html[data-theme="light"] body .approval-page-container .notice-box-title,
+html[data-theme="light"] body .custom-kpi--warning .custom-kpi-card__icon {
+    color: #92400E !important;
+}
+
+/* Red / Danger Pills, Banners & Radio States */
+html[data-theme="light"] body .ts-badge-belum,
+html[data-theme="light"] body .pill-danger,
+html[data-theme="light"] body .badge-nominal-danger,
+html[data-theme="light"] body .badge-status-nonaktif,
+html[data-theme="light"] body .badge-spb-pending,
+html[data-theme="light"] body .badge-sph-batal,
+html[data-theme="light"] body .del-alert-banner,
+html[data-theme="light"] body .sph-existing-pdf-thumb,
+html[data-theme="light"] body .status-radio-input:checked + .status-radio-label--nonaktif {
+    background-color: #FEE2E2 !important;
+    color: #B91C1C !important;
+    border: 1px solid #FCA5A5 !important;
+}
+html[data-theme="light"] body .sph-existing-pdf-thumb:hover {
+    background-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body .custom-kpi--danger .custom-kpi-card__icon {
+    color: #B91C1C !important;
+}
+
+/* Neutral Pills, Card Titles & Form Labels */
+html[data-theme="light"] body .pill-locked,
+html[data-theme="light"] body .badge-access-locked {
+    background-color: #EEF3F0 !important;
+    color: #3D5448 !important;
+    border: 1px solid #CBDAD0 !important;
+}
+html[data-theme="light"] body .report-card-title,
+html[data-theme="light"] body .custom-summary-value,
+html[data-theme="light"] body .approval-page-container,
+html[data-theme="light"] body .pelunasan-page-container {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] body .report-card-desc,
+html[data-theme="light"] body .custom-summary-label,
+html[data-theme="light"] body .form-label-report,
+html[data-theme="light"] body .form-label-budget,
+html[data-theme="light"] body .form-label-rek,
+html[data-theme="light"] body .form-label-user,
+html[data-theme="light"] body .form-label-profile,
+html[data-theme="light"] body .spl-label,
+html[data-theme="light"] body .approval-section-title,
+html[data-theme="light"] body .meta-label,
+html[data-theme="light"] body .del-meta-label,
+html[data-theme="light"] body .financial-hero-label,
+html[data-theme="light"] body .metric-overline,
+html[data-theme="light"] body .ts-kpi-label,
+html[data-theme="light"] body .budget-rek-label,
+html[data-theme="light"] body .info-kv .k,
+html[data-theme="light"] body .info-lbl,
+html[data-theme="light"] body .bb-table-card__meta,
+html[data-theme="light"] body .text-helper,
+html[data-theme="light"] body .spt-dropzone__icon {
+    color: var(--text-secondary) !important;
+}
+html[data-theme="light"] body .bb-pagination-item.active .bb-pagination-link,
+html[data-theme="light"] body .bb-pagination .page-item.active .page-link {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #FFFFFF !important;
 }
 
 /* ==========================================================================

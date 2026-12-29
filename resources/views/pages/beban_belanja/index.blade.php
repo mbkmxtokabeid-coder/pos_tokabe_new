@@ -1220,7 +1220,7 @@
                                 </td>
                                 <td>
                                     @if(!empty($item->penerima) && $item->penerima !== '-')
-                                        <div class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded" style="background-color: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.28);">
+                                        <div class="bb-vendor-pill d-inline-flex align-items-center rounded" style="gap: 6px; padding: 4px 10px; background-color: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.28);">
                                             <i class="ri-store-2-fill fs-13 flex-shrink-0" style="color: #FCD34D;"></i>
                                             <span class="text-white fw-semibold fs-12 text-nowrap" title="{{ $item->penerima }}">{{ $item->penerima }}</span>
                                         </div>
@@ -1272,7 +1272,7 @@
                                     @php
                                         $adminName = $item->admin ? ($item->admin->nama ?? $item->admin->name ?? 'Admin') : 'System';
                                     @endphp
-                                    <div class="d-inline-flex align-items-center gap-2 px-2.5 py-1 rounded" style="background-color: rgba(255, 255, 255, 0.04); border: 1px solid #334155;">
+                                    <div class="bb-pic-pill d-inline-flex align-items-center rounded" style="gap: 7px; padding: 4px 10px; background-color: rgba(255, 255, 255, 0.04); border: 1px solid #334155;">
                                         <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 22px; height: 22px; background: rgba(56, 189, 248, 0.15); color: #38BDF8; font-size: 11px;">
                                             <i class="ri-user-3-fill"></i>
                                         </div>
@@ -1283,21 +1283,21 @@
                                 </td>
                                 <td class="text-center">
                                     @if($isBbUnlocked)
-                                        <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3);" title="Akses edit terbuka (akan terkunci kembali setelah diedit)">
-                                            <i class="ri-lock-unlock-line me-0.5"></i>Terbuka
+                                        <span class="badge fs-11 fw-semibold d-inline-flex align-items-center" style="gap: 5px; padding: 5px 10px; background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3);" title="Akses edit terbuka (akan terkunci kembali setelah diedit)">
+                                            <i class="ri-lock-unlock-line"></i>Terbuka
                                         </span>
                                     @elseif($isBbPending)
-                                        <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(245, 158, 11, 0.15); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.35);" title="Menunggu persetujuan Owner">
-                                            <i class="ri-time-line me-0.5"></i>Menunggu ACC
+                                        <span class="badge fs-11 fw-semibold d-inline-flex align-items-center" style="gap: 5px; padding: 5px 10px; background: rgba(245, 158, 11, 0.15); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.35);" title="Menunggu persetujuan Owner">
+                                            <i class="ri-time-line"></i>Menunggu ACC
                                         </span>
                                     @else
-                                        <span class="badge py-1 px-2 fs-11 fw-semibold" style="background: rgba(148, 163, 184, 0.1); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.25);" title="Akses edit terkunci untuk Admin">
-                                            <i class="ri-lock-line me-0.5" style="color: #F59E0B;"></i>Terkunci
+                                        <span class="badge fs-11 fw-semibold d-inline-flex align-items-center" style="gap: 5px; padding: 5px 10px; background: rgba(148, 163, 184, 0.1); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.25);" title="Akses edit terkunci untuk Admin">
+                                            <i class="ri-lock-line" style="color: #F59E0B;"></i>Terkunci
                                         </span>
                                     @endif
                                 </td>
-                                <td class="text-center text-nowrap" style="white-space: nowrap;">
-                                    <div class="d-inline-flex align-items-center justify-content-center flex-nowrap gap-1">
+                                <td class="text-center text-nowrap" style="white-space: nowrap; padding-right: 18px !important;">
+                                    <div class="d-inline-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">
                                         {{-- OWNER: TOMBOL ACC / UNLOCK / LOCK --}}
                                         @if($isOwnerBb)
                                             @if($isBbPending)

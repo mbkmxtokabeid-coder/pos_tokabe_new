@@ -81,11 +81,11 @@
             'tableBorder' => '#222222',
             'footerBg' => '#F2F2F2', 'wmColor' => 'rgba(0, 0, 0, 0.09)',
         ] : [
-            'text' => '#2C1810', 'muted' => '#5C4D43', 'link' => '#1D4ED8',
-            'headerBg' => '#2A160E', 'accent' => '#C58B3B', 'accentText' => '#D4A359',
-            'tagline' => '#C7B9AC', 'pillBg' => '#3A2217', 'pillBorder' => '#9A7138', 'pillText' => '#F5E6CC',
-            'tableBorder' => '#2C1810',
-            'footerBg' => '#FBF7F0', 'wmColor' => 'rgba(44, 24, 16, 0.055)',
+            'text' => '#162A20', 'muted' => '#3D5448', 'link' => '#1D4ED8',
+            'headerBg' => '#008F40', 'accent' => '#00A84E', 'accentText' => '#D1FAE5',
+            'tagline' => '#D1F2DF', 'pillBg' => '#006B30', 'pillBorder' => '#A7F3D0', 'pillText' => '#FFFFFF',
+            'tableBorder' => '#162A20',
+            'footerBg' => '#F4FAF6', 'wmColor' => 'rgba(0, 143, 64, 0.055)',
         ];
     @endphp
     @php
@@ -169,7 +169,8 @@
         .header-table td { vertical-align: top; padding: 0; }
         .brand-row { border-collapse: collapse; margin-bottom: 4px; }
         .brand-row td { vertical-align: middle; padding: 0; }
-        .logo-img { width: {{ $c['logoSize'] }}; height: {{ $c['logoSize'] }}; margin-right: 8px; }
+        .logo-img {
+            background: #FFFFFF; border-radius: 50%; padding: 0; border: none; width: {{ $c['logoSize'] }}; height: {{ $c['logoSize'] }}; margin-right: 8px; }
         .brand-name { font-size: {{ $c['brandFont'] }}; font-weight: 700; letter-spacing: 0.8px; color: #FFFFFF; }
         .company-name { font-size: {{ $c['companyFont'] }}; font-weight: 700; color: {{ $clr['accentText'] }}; letter-spacing: 0.6px; margin-top: 2px; }
         .company-tagline { font-size: {{ $c['taglineFont'] }}; color: {{ $clr['tagline'] }}; margin-top: 3px; line-height: 1.35; }
@@ -471,7 +472,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" style="text-align: center; color: #6E5D52; padding: 12px;">
+                                <td colspan="5" style="text-align: center; color: #536B5E; padding: 12px;">
                                     <em>(Tidak ada rincian item pada invoice ini)</em>
                                 </td>
                             </tr>

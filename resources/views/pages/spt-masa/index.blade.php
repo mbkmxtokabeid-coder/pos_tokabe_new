@@ -149,17 +149,36 @@
         transform: translateY(-1px);
         color: #FFFFFF !important;
     }
-    /* SPT Action Hamburger & Floating Dropdown Menu */
+    /* Sticky Aksi Column di Tabel SPT Masa (identik dengan Invoice Keluar) */
+    #spt-masa-main-table th:last-child,
+    #spt-masa-main-table td:last-child {
+        position: sticky !important;
+        right: 0 !important;
+        z-index: 3 !important;
+        box-shadow: -4px 0 12px rgba(0, 0, 0, 0.22);
+    }
+    #spt-masa-main-table thead th:last-child {
+        z-index: 4 !important;
+        background-color: #181E26 !important;
+    }
+    #spt-masa-main-table tbody td:last-child {
+        background-color: #161B22 !important;
+    }
+    #spt-masa-main-table tbody tr:hover td:last-child {
+        background-color: #1C232D !important;
+    }
+
+    /* SPT Action Kebab (3 Titik Vertikal — identik dengan Invoice Keluar) */
     .btn-spt-action-menu {
         width: 32px;
         height: 32px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background-color: #161B22;
+        background-color: rgba(255, 255, 255, 0.05);
         border: 1px solid #282E37;
         border-radius: 8px;
-        color: #94A3B8;
+        color: #CBD5E1;
         cursor: pointer;
         padding: 0;
         transition: all 140ms ease;
@@ -167,10 +186,11 @@
     .btn-spt-action-menu:hover,
     .btn-spt-action-menu.active,
     .btn-spt-action-menu[aria-expanded="true"] {
-        background-color: #21262D;
-        border-color: #384252;
-        color: #F8FAFC;
-        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+        background-color: var(--brand, #109950);
+        border-color: var(--brand, #109950);
+        color: #FFFFFF;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(16, 153, 80, 0.35);
     }
     .spt-action-dropdown {
         position: relative;
@@ -963,7 +983,7 @@
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 table-custom">
+                    <table id="spt-masa-main-table" class="table table-hover align-middle mb-0 table-custom">
                         <thead>
                             <tr>
                                 <th class="text-center text-nowrap" style="width: 42px; white-space: nowrap;">
@@ -1253,11 +1273,11 @@
                                         </td>
                                     @endif
 
-                                    {{-- 10. AKSI (Hamburger Menu & Floating Dropdown) --}}
+                                    {{-- 10. AKSI (Sticky Kebab 3 Titik — identik dengan Invoice Keluar) --}}
                                     <td class="text-center text-nowrap" style="width: 65px; white-space: nowrap;">
                                         <div class="spt-action-dropdown">
-                                            <button type="button" class="btn-spt-action-menu" onclick="toggleSptActionMenu(this, event)" aria-expanded="false" title="Menu Aksi">
-                                                <i class="ri-menu-line"></i>
+                                            <button type="button" class="btn-spt-action-menu" onclick="toggleSptActionMenu(this, event)" aria-label="Menu Aksi SPT" aria-expanded="false" title="Menu Aksi">
+                                                <i class="ri-more-2-fill" style="font-size: 16px;"></i>
                                             </button>
                                             <div class="spt-dropdown-menu">
                                                 {{-- 1. LIHAT DETAIL (Emerald Accent) --}}

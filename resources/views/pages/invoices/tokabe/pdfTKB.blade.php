@@ -134,38 +134,38 @@
             'footerBg'     => '#F2F2F2',
             'wmColor'      => 'rgba(0, 0, 0, 0.09)',
         ] : [
-            'text'         => '#2C1810',
-            'textSub'      => '#4A3B32',
-            'muted'        => '#6E5D52',
-            'headerBg'     => '#2A160E',
-            'accent'       => '#C58B3B',
-            'accentText'   => '#D4A359',
-            'tagline'      => '#C7B9AC',
-            'pillBg'       => '#3A2217',
-            'pillBorder'   => '#9A7138',
-            'pillText'     => '#F5E6CC',
-            'statusLunasBg'=> '#163C2B',
-            'statusLunasBd'=> '#34D399',
-            'statusLunasTx'=> '#6EE7B7',
-            'statusBelumBg'=> '#4A1C1C',
-            'statusBelumBd'=> '#F87171',
-            'statusBelumTx'=> '#FCA5A5',
-            'cardBg'       => '#FDFBF7',
-            'border'       => '#E8DFD3',
-            'divider'      => '#EAE0D5',
-            'rowBorder'    => '#F0E8DD',
-            'kicker'       => '#B8863B',
-            'thBg'         => '#2A160E',
-            'thText'       => '#F5EFE6',
-            'payTitle'     => '#B91C1C',
-            'sisaLunasBg'  => '#ECFDF5',
-            'sisaLunasTx'  => '#059669',
+            'text'         => '#162A20',
+            'textSub'      => '#2E4539',
+            'muted'        => '#536B5E',
+            'headerBg'     => '#008F40',
+            'accent'       => '#34D399',
+            'accentText'   => '#E6F9EE',
+            'tagline'      => '#D1F2DF',
+            'pillBg'       => '#007534',
+            'pillBorder'   => '#A7F3D0',
+            'pillText'     => '#FFFFFF',
+            'statusLunasBg'=> '#FFFFFF',
+            'statusLunasBd'=> '#A7F3D0',
+            'statusLunasTx'=> '#006B30',
+            'statusBelumBg'=> '#FEF2F2',
+            'statusBelumBd'=> '#FCA5A5',
+            'statusBelumTx'=> '#B91C1C',
+            'cardBg'       => '#F4FAF6',
+            'border'       => '#D6E6DC',
+            'divider'      => '#D6E6DC',
+            'rowBorder'    => '#E5EFE9',
+            'kicker'       => '#007534',
+            'thBg'         => '#008F40',
+            'thText'       => '#FFFFFF',
+            'payTitle'     => '#006B30',
+            'sisaLunasBg'  => '#E6F7EE',
+            'sisaLunasTx'  => '#006B30',
             'sisaLunasBd'  => '#A7F3D0',
             'sisaBelumBg'  => '#FEF2F2',
             'sisaBelumTx'  => '#DC2626',
             'sisaBelumBd'  => '#FECACA',
-            'footerBg'     => '#FBF7F0',
-            'wmColor'      => 'rgba(44, 24, 16, 0.055)',
+            'footerBg'     => '#F4FAF6',
+            'wmColor'      => 'rgba(0, 143, 64, 0.055)',
         ];
 
         // Parse $norek ("BSI | A/N : PT. Total Karya Berkah | No. Rek : 3557999999")
@@ -272,6 +272,10 @@
             width: {{ $c['logoSize'] }};
             height: {{ $c['logoSize'] }};
             margin-right: 8px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            padding: 0;
+            border: none;
         }
         .brand-name {
             font-size: {{ $c['brandFont'] }};
