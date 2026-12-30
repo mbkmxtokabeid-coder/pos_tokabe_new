@@ -110,24 +110,36 @@ body,
 /* Base Dashboard Card */
 #card-aktivitas-pembayaran,
 #card-grafik-penjualan-item,
-#card-grafik-pembelian-invoice {
+#card-grafik-pembelian-invoice,
+#card-approval-pending,
+#card-aging-cashflow,
+#card-ringkasan-pajak,
+#card-top-customer-sales-sph {
     background-color: var(--bg-surface) !important;
     border: 1px solid var(--border-default) !important;
     border-radius: var(--radius-card) !important;
-    color: #F1F5F9 !important;
+    color: var(--text-primary) !important;
     margin-bottom: 24px;
     box-shadow: none !important;
     transition: border-color var(--dur-fast) ease;
 }
 #card-aktivitas-pembayaran:hover,
 #card-grafik-penjualan-item:hover,
-#card-grafik-pembelian-invoice:hover {
+#card-grafik-pembelian-invoice:hover,
+#card-approval-pending:hover,
+#card-aging-cashflow:hover,
+#card-ringkasan-pajak:hover,
+#card-top-customer-sales-sph:hover {
     border-color: var(--border-strong) !important;
 }
 
 #card-aktivitas-pembayaran .card-header,
 #card-grafik-penjualan-item .card-header,
-#card-grafik-pembelian-invoice .card-header {
+#card-grafik-pembelian-invoice .card-header,
+#card-approval-pending .card-header,
+#card-aging-cashflow .card-header,
+#card-ringkasan-pajak .card-header,
+#card-top-customer-sales-sph .card-header {
     background: transparent !important;
     padding: 20px 24px 16px 24px !important;
     border-bottom: 1px solid var(--border-subtle) !important;
@@ -140,22 +152,175 @@ body,
 #card-grafik-penjualan-item h5,
 #card-grafik-pembelian-invoice h4,
 #card-grafik-pembelian-invoice h5,
+#card-approval-pending h4,
+#card-approval-pending h5,
+#card-aging-cashflow h4,
+#card-aging-cashflow h5,
+#card-ringkasan-pajak h4,
+#card-ringkasan-pajak h5,
+#card-top-customer-sales-sph h4,
+#card-top-customer-sales-sph h5,
 .card-title,
 .section-title {
-    color: #F8FAFC !important;
+    color: var(--text-primary) !important;
     font-weight: 600 !important;
 }
 
 #card-aktivitas-pembayaran .text-light,
 #card-grafik-penjualan-item .text-light,
-#card-grafik-pembelian-invoice .text-light {
-    color: #E2E8F0 !important;
+#card-grafik-pembelian-invoice .text-light,
+#card-approval-pending .text-light,
+#card-aging-cashflow .text-light,
+#card-ringkasan-pajak .text-light,
+#card-top-customer-sales-sph .text-light,
+#modalTaxDetail .text-light,
+#modalTaxDetail .text-white {
+    color: var(--text-primary) !important;
 }
 
 #card-aktivitas-pembayaran .text-muted,
 #card-grafik-penjualan-item .text-muted,
-#card-grafik-pembelian-invoice .text-muted {
-    color: #94A3B8 !important;
+#card-grafik-pembelian-invoice .text-muted,
+#card-approval-pending .text-muted,
+#card-aging-cashflow .text-muted,
+#card-ringkasan-pajak .text-muted,
+#card-top-customer-sales-sph .text-muted,
+#modalTaxDetail .text-muted {
+    color: var(--text-secondary) !important;
+}
+
+/* Executive Insights Panels (Theme-Aware: Dark & Light Mode) */
+.exec-stat-box {
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-control);
+    padding: 16px;
+    height: 100%;
+    transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+.exec-stat-box:hover {
+    border-color: var(--border-strong);
+}
+.exec-stat-box.is-clickable {
+    cursor: pointer;
+}
+.exec-stat-box.is-clickable:hover {
+    border-color: var(--brand);
+    background: var(--bg-active);
+}
+[data-theme="light"] .exec-stat-box.is-clickable:hover {
+    background: #F1F5F9;
+}
+.exec-card-hint {
+    font-size: 11.5px;
+    color: var(--brand);
+    font-weight: 500;
+}
+.exec-stat-label {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.exec-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+.exec-stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+.approval-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: var(--radius-control);
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary) !important;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 500;
+    transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.approval-chip:hover {
+    border-color: var(--brand);
+    background: var(--bg-active);
+}
+.approval-chip.has-pending {
+    background: var(--warning-subtle);
+    border-color: var(--warning-border);
+}
+.approval-chip.has-pending:hover {
+    border-color: var(--warning);
+}
+.approval-chip-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(128, 128, 128, 0.16);
+    color: var(--text-secondary);
+}
+.approval-chip.has-pending .approval-chip-count {
+    background: var(--warning);
+    color: #0C0F14;
+}
+.aging-pill {
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-control);
+    padding: 12px 14px;
+    height: 100%;
+}
+.aging-pill.is-danger {
+    background: var(--danger-subtle);
+    border-color: var(--danger-border);
+}
+.aging-pill.is-warning {
+    background: var(--warning-subtle);
+    border-color: var(--warning-border);
+}
+.aging-pill.is-info {
+    background: var(--info-subtle);
+    border-color: var(--info-border);
+}
+.aging-pill.is-success {
+    background: var(--success-subtle);
+    border-color: var(--success-border);
+}
+.exec-progress-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+[data-theme="light"] .exec-progress-track {
+    background: rgba(15, 23, 42, 0.10);
+}
+.exec-progress-bar {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+}
+[data-theme="light"] #modalTaxDetail .btn-close-white {
+    filter: none;
 }
 
 /* Section Sub-panels */
@@ -715,6 +880,51 @@ body,
               </div>
                     <!-- end row -->
 
+                    @if(!empty($pendingApprovals['is_owner']))
+                    <!-- BLOK A: ANTRIAN APPROVAL PENDING (KHUSUS PEMILIK / DEVELOPER) -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card" id="card-approval-pending">
+                                <div class="card-body py-3 px-4">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="exec-stat-icon" style="background: {{ $pendingApprovals['total'] > 0 ? 'var(--warning-subtle)' : 'var(--success-subtle)' }}; color: {{ $pendingApprovals['total'] > 0 ? 'var(--warning)' : 'var(--success)' }};">
+                                                <i class="{{ $pendingApprovals['total'] > 0 ? 'ri-notification-badge-line' : 'ri-checkbox-circle-line' }}"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="fs-14 mb-0 fw-semibold">
+                                                    Antrian Approval Pending
+                                                    @if($pendingApprovals['total'] > 0)
+                                                        <span class="badge-tint ms-1" style="background: var(--warning-subtle); color: var(--warning); border: 1px solid var(--warning-border); padding: 2px 8px; border-radius: 999px; font-size: 11px;">
+                                                            {{ $pendingApprovals['total'] }} Menunggu
+                                                        </span>
+                                                    @endif
+                                                </h5>
+                                                <p class="text-muted mb-0 fs-12">
+                                                    @if($pendingApprovals['total'] > 0)
+                                                        Ada {{ $pendingApprovals['total'] }} permintaan persetujuan yang memerlukan tindakan Anda.
+                                                    @else
+                                                        <span style="color: var(--success);">Semua permintaan approval sudah diproses.</span>
+                                                    @endif
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                            @foreach($pendingApprovals['items'] as $apItem)
+                                                <a href="{{ $apItem['url'] }}" class="approval-chip {{ $apItem['count'] > 0 ? 'has-pending' : '' }}">
+                                                    <i class="{{ $apItem['icon'] }} fs-15" style="color: {{ $apItem['count'] > 0 ? 'var(--warning)' : 'var(--text-secondary)' }};"></i>
+                                                    <span>{{ $apItem['label'] }}</span>
+                                                    <span class="approval-chip-count tabular-nums">{{ $apItem['count'] }}</span>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
                     <!-- KARTU GABUNGAN: AKTIVITAS PEMBAYARAN & STRUKTUR STATUS PEMBAYARAN -->
                     <div class="row motion-card-1">
                         <div class="col-12">
@@ -941,6 +1151,702 @@ body,
                                         
 
 
+
+                    <!-- ============================================================== -->
+                    <!-- BLOK C: AGING PIUTANG CUSTOMER & JATUH TEMPO TAGIHAN VENDOR    -->
+                    <!-- ============================================================== -->
+                    @php
+                        $ac = $agingCashflow ?? [];
+                        $buckets = $ac['aging_buckets'] ?? [];
+                        $bucketStyleMap = [
+                            'b0_30' => ['cls' => 'is-success', 'color' => 'var(--success)'],
+                            'b31_60' => ['cls' => 'is-info', 'color' => 'var(--info)'],
+                            'b61_90' => ['cls' => 'is-warning', 'color' => 'var(--warning)'],
+                            'b90_plus' => ['cls' => 'is-danger', 'color' => 'var(--danger)'],
+                        ];
+                        $topCustList = $ac['top_customers'] ?? [];
+                        $upcomingVendors = $ac['vendor_upcoming'] ?? [];
+                    @endphp
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card" id="card-aging-cashflow">
+                                <div class="card-header border-0">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                        <div>
+                                            <h4 class="card-title mb-1 d-flex align-items-center">
+                                                <i class="ri-timer-line me-2 fs-20" style="color: var(--brand);"></i>
+                                                Aging Piutang Customer &amp; Jatuh Tempo Vendor
+                                            </h4>
+                                            <p class="text-muted mb-0 fs-13">
+                                                Pemantauan umur piutang belum lunas serta tagihan vendor jatuh tempo dibanding sisa anggaran aktif
+                                            </p>
+                                        </div>
+                                        <span class="badge-tint badge-tint-neutral text-nowrap tabular-nums">
+                                            Total Piutang: Rp {{ number_format($ac['aging_total_nominal'] ?? 0, 0, ',', '.') }} ({{ $ac['aging_total_count'] ?? 0 }} inv)
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="row g-4">
+                                        <!-- Kolom Kiri: Aging Piutang Customer -->
+                                        <div class="col-xl-7">
+                                            <div class="sub-panel p-3 h-100 d-flex flex-column">
+                                                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                    <h5 class="fs-14 mb-0 fw-semibold d-flex align-items-center">
+                                                        <i class="ri-hourglass-line me-2" style="color: var(--brand);"></i>
+                                                        Umur Piutang Customer (Invoice Belum Lunas)
+                                                    </h5>
+                                                    <a href="{{ route('list_invoice_tokabe') }}" class="fs-12 text-decoration-none" style="color: var(--brand);">Lihat Semua</a>
+                                                </div>
+
+                                                <div class="row g-2 mb-3">
+                                                    @foreach(['b0_30', 'b31_60', 'b61_90', 'b90_plus'] as $bKey)
+                                                        @php
+                                                            $bData = $buckets[$bKey] ?? ['label' => $bKey, 'count' => 0, 'nominal' => 0];
+                                                            $bStyle = $bucketStyleMap[$bKey];
+                                                        @endphp
+                                                        <div class="col-sm-3 col-6">
+                                                            <div class="aging-pill {{ $bStyle['cls'] }}">
+                                                                <div class="fs-11 fw-semibold mb-1" style="color: {{ $bStyle['color'] }};">{{ $bData['label'] }}</div>
+                                                                <div class="fs-14 fw-bold text-light tabular-nums">Rp {{ number_format($bData['nominal'], 0, ',', '.') }}</div>
+                                                                <div class="fs-11 text-muted mt-0.5 tabular-nums">{{ $bData['count'] }} invoice</div>
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+
+                                                <div class="fs-12 fw-semibold text-light mb-2">Semua Customer Piutang Belum Lunas ({{ count($topCustList) }} Customer)</div>
+                                                <div class="dash-table-wrapper flex-grow-1 overflow-auto" style="max-height: 360px;">
+                                                    <table class="dash-table align-middle mb-0">
+                                                        <thead style="position: sticky; top: 0; z-index: 5;">
+                                                            <tr>
+                                                                <th class="ps-3 py-2 text-start">CUSTOMER</th>
+                                                                <th class="py-2 text-center">JML INV</th>
+                                                                <th class="py-2 text-center">UMUR MAKS</th>
+                                                                <th class="pe-3 py-2 text-end">SISA PIUTANG</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @forelse($topCustList as $cust)
+                                                                @php
+                                                                    $ageColor = $cust['max_days'] > 90 ? 'var(--danger)' : ($cust['max_days'] > 60 ? 'var(--warning)' : ($cust['max_days'] > 30 ? 'var(--info)' : 'var(--success)'));
+                                                                @endphp
+                                                                <tr>
+                                                                    <td class="ps-3 py-2 text-light text-truncate" style="max-width: 220px;" title="{{ $cust['customer'] }}">{{ $cust['customer'] }}</td>
+                                                                    <td class="py-2 text-center text-muted tabular-nums">{{ $cust['invoice_count'] }}</td>
+                                                                    <td class="py-2 text-center tabular-nums">
+                                                                        <span style="color: {{ $ageColor }}; font-weight: 600;">{{ $cust['max_days'] }} hr</span>
+                                                                    </td>
+                                                                    <td class="pe-3 py-2 text-end fw-semibold text-light tabular-nums">Rp {{ number_format($cust['total_sisa'], 0, ',', '.') }}</td>
+                                                                </tr>
+                                                            @empty
+                                                                <tr>
+                                                                    <td colspan="4" class="text-center text-muted py-4 fs-12">Tidak ada piutang belum lunas.</td>
+                                                                </tr>
+                                                            @endforelse
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Kolom Kanan: Jatuh Tempo Vendor & Sisa Anggaran -->
+                                        <div class="col-xl-5">
+                                            <div class="sub-panel p-3 h-100 d-flex flex-column">
+                                                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                    <h5 class="fs-14 mb-0 fw-semibold d-flex align-items-center">
+                                                        <i class="ri-calendar-todo-line me-2" style="color: var(--warning);"></i>
+                                                        Jatuh Tempo Vendor &amp; Anggaran
+                                                    </h5>
+                                                    <a href="{{ route('pembelian.index') }}" class="fs-12 text-decoration-none" style="color: var(--brand);">Kelola</a>
+                                                </div>
+
+                                                <div class="row g-2 mb-3">
+                                                    <div class="col-4">
+                                                        <div class="aging-pill is-danger p-2">
+                                                            <div class="fs-11 fw-semibold" style="color: var(--danger);">Overdue</div>
+                                                            <div class="fs-13 fw-bold text-light tabular-nums">Rp {{ number_format($ac['vendor_overdue_nominal'] ?? 0, 0, ',', '.') }}</div>
+                                                            <div class="fs-11 text-muted tabular-nums">{{ $ac['vendor_overdue_count'] ?? 0 }} inv</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="aging-pill is-warning p-2">
+                                                            <div class="fs-11 fw-semibold" style="color: var(--warning);">≤ 14 Hari</div>
+                                                            <div class="fs-13 fw-bold text-light tabular-nums">Rp {{ number_format($ac['vendor_due14_nominal'] ?? 0, 0, ',', '.') }}</div>
+                                                            <div class="fs-11 text-muted tabular-nums">{{ $ac['vendor_due14_count'] ?? 0 }} inv</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="aging-pill is-info p-2">
+                                                            <div class="fs-11 fw-semibold" style="color: var(--info);">Sisa Budget</div>
+                                                            <div class="fs-13 fw-bold text-light tabular-nums">Rp {{ number_format($ac['total_sisa_anggaran'] ?? 0, 0, ',', '.') }}</div>
+                                                            <div class="fs-11 text-muted">Aktif</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="fs-12 fw-semibold text-light mb-2">Semua Tagihan Vendor Belum Lunas ({{ count($upcomingVendors) }} Tagihan)</div>
+                                                <div class="dash-table-wrapper flex-grow-1 overflow-auto" style="max-height: 360px;">
+                                                    <table class="dash-table align-middle mb-0">
+                                                        <thead style="position: sticky; top: 0; z-index: 5;">
+                                                            <tr>
+                                                                <th class="ps-3 py-2 text-start">VENDOR / INV</th>
+                                                                <th class="py-2 text-center">JTO</th>
+                                                                <th class="pe-3 py-2 text-end">SISA</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @forelse($upcomingVendors as $uv)
+                                                                @php
+                                                                    $jtoColor = $uv['days_diff'] < 0 ? 'var(--danger)' : ($uv['days_diff'] <= 14 ? 'var(--warning)' : 'var(--text-secondary)');
+                                                                    $jtoBadge = $uv['days_diff'] < 0 ? ('Lewat ' . abs($uv['days_diff']) . ' hr') : ($uv['days_diff'] === 0 ? 'Hari ini' : ('H-' . $uv['days_diff']));
+                                                                @endphp
+                                                                <tr>
+                                                                    <td class="ps-3 py-2">
+                                                                        <div class="text-light fs-12 fw-medium text-truncate" style="max-width: 170px;" title="{{ $uv['vendor'] }}">{{ $uv['vendor'] }}</div>
+                                                                        <div class="text-muted fs-11">{{ $uv['nomor_inv'] }}</div>
+                                                                    </td>
+                                                                    <td class="py-2 text-center text-nowrap">
+                                                                        <div class="fs-11 text-light">{{ $uv['jto'] }}</div>
+                                                                        <div class="fs-11 fw-semibold tabular-nums" style="color: {{ $jtoColor }};">{{ $jtoBadge }}</div>
+                                                                    </td>
+                                                                    <td class="pe-3 py-2 text-end fw-semibold text-light tabular-nums text-nowrap">Rp {{ number_format($uv['sisa'], 0, ',', '.') }}</td>
+                                                                </tr>
+                                                            @empty
+                                                                <tr>
+                                                                    <td colspan="3" class="text-center text-muted py-4 fs-12">Tidak ada tagihan vendor yang belum lunas.</td>
+                                                                </tr>
+                                                            @endforelse
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================== -->
+                    <!-- BLOK B: RINGKASAN & KEPATUHAN PERPAJAKAN + MARGIN BULAN INI    -->
+                    <!-- ============================================================== -->
+                    @php
+                        $tc = $taxCompliance ?? [];
+                        $estPpn = (float) ($tc['estimasi_ppn_selisih'] ?? 0);
+                        $estPpnStatus = $tc['estimasi_ppn_status'] ?? 'Nihil';
+                        $estPpnColor = $estPpnStatus === 'Kurang Bayar' ? 'var(--danger)' : ($estPpnStatus === 'Lebih Bayar' ? 'var(--info)' : 'var(--success)');
+                        $estPpnBg = $estPpnStatus === 'Kurang Bayar' ? 'var(--danger-subtle)' : ($estPpnStatus === 'Lebih Bayar' ? 'var(--info-subtle)' : 'var(--success-subtle)');
+                        $totalDokMissing = (int) ($tc['inv_belum_faktur_pajak'] ?? 0) + (int) ($tc['inv_belum_bupot_pph'] ?? 0);
+                        $sptUnpaidCount = (int) ($tc['spt_belum_bayar_count'] ?? 0);
+                        $sptLateCount = (int) ($tc['spt_terlambat_count'] ?? 0);
+                        $estLaba = (float) ($tc['estimasi_laba_bulan'] ?? 0);
+                        $marginPct = (float) ($tc['margin_persen'] ?? 0);
+                        $topBebanList = $tc['top_beban_kategori'] ?? [];
+                        $maxBebanVal = collect($topBebanList)->max('total_nominal') ?: 1;
+                    @endphp
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card" id="card-ringkasan-pajak">
+                                <div class="card-header border-0">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                        <div>
+                                            <h4 class="card-title mb-1 d-flex align-items-center">
+                                                <i class="ri-scales-3-line me-2 fs-20" style="color: var(--brand);"></i>
+                                                Ringkasan &amp; Kepatuhan Perpajakan
+                                            </h4>
+                                            <p class="text-muted mb-0 fs-13">
+                                                Estimasi posisi pajak, kelengkapan dokumen, serta estimasi margin operasional — periode {{ $tc['periode_label'] ?? date('F Y') }}
+                                            </p>
+                                        </div>
+                                        <form method="GET" action="{{ route('dashboard.tkb') }}#card-ringkasan-pajak" class="d-flex flex-wrap align-items-center gap-2 mb-0">
+                                            <input type="hidden" name="perf_bulan" value="{{ $perfBulanRaw ?? 'all' }}">
+                                            <input type="hidden" name="perf_tahun" value="{{ $perfTahun ?? date('Y') }}">
+                                            <select name="tax_bulan" class="dash-select" style="min-width: 145px;" onchange="this.form.submit()" aria-label="Pilih Bulan Pajak">
+                                                <option value="all" {{ ($taxBulanRaw ?? '') === 'all' ? 'selected' : '' }}>Semua Bulan</option>
+                                                @foreach(($bulanList ?? []) as $mNum => $mLabel)
+                                                    <option value="{{ $mNum }}" {{ (string)($taxBulanRaw ?? '') === (string)$mNum ? 'selected' : '' }}>{{ $mLabel }}</option>
+                                                @endforeach
+                                            </select>
+                                            <select name="tax_tahun" class="dash-select" style="min-width: 100px;" onchange="this.form.submit()" aria-label="Pilih Tahun Pajak">
+                                                @foreach(($availableYears ?? [date('Y')]) as $yr)
+                                                    <option value="{{ $yr }}" {{ (int)($taxTahun ?? date('Y')) === (int)$yr ? 'selected' : '' }}>{{ $yr }}</option>
+                                                @endforeach
+                                            </select>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="card-body p-4">
+                                    <!-- Baris 1: 4 Kartu KPI Pajak -->
+                                    <div class="row g-3 mb-3">
+                                        <!-- 1. Estimasi PPN Bulan Ini -->
+                                        <div class="col-xl-3 col-md-6">
+                                            <div class="exec-stat-box is-clickable d-flex flex-column justify-content-between" role="button" tabindex="0" onclick="openTaxDetailModal('ppn')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaxDetailModal('ppn');}">
+                                                <div>
+                                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                                        <span class="exec-stat-label">Estimasi PPN ({{ $tc['periode_label'] ?? date('F Y') }})</span>
+                                                        <span class="exec-stat-icon" style="background: {{ $estPpnBg }}; color: {{ $estPpnColor }};">
+                                                            <i class="ri-percent-line"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="exec-stat-value tabular-nums mb-1" style="color: {{ $estPpnColor }};">
+                                                        Rp {{ number_format(abs($estPpn), 0, ',', '.') }}
+                                                    </div>
+                                                    <span class="badge fs-11 fw-semibold" style="background: {{ $estPpnBg }}; color: {{ $estPpnColor }};">
+                                                        {{ $estPpnStatus }}
+                                                    </span>
+                                                </div>
+                                                <div class="mt-3 pt-2 border-top fs-12" style="border-color: var(--border-subtle) !important;">
+                                                    <div class="d-flex justify-content-between mb-1">
+                                                        <span class="text-muted">Keluaran (01/04)</span>
+                                                        <span class="text-light tabular-nums">Rp {{ number_format($tc['ppn_keluaran_sendiri'] ?? 0, 0, ',', '.') }}</span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between mb-1">
+                                                        <span class="text-muted">Masukan (Kredit)</span>
+                                                        <span class="text-light tabular-nums">Rp {{ number_format($tc['ppn_masukan_kredit'] ?? 0, 0, ',', '.') }}</span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between mb-2">
+                                                        <span class="text-muted">WAPU (02/03)</span>
+                                                        <span style="color: var(--info);" class="tabular-nums">Rp {{ number_format($tc['ppn_keluaran_wapu'] ?? 0, 0, ',', '.') }}</span>
+                                                    </div>
+                                                    <span class="exec-card-hint">
+                                                        Lihat Rincian ({{ count($tc['ppn_keluaran_list'] ?? []) + count($tc['ppn_masukan_list'] ?? []) }}) <i class="ri-arrow-right-s-line align-middle"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 2. Posisi PPh 23 Bulan Ini -->
+                                        <div class="col-xl-3 col-md-6">
+                                            <div class="exec-stat-box is-clickable d-flex flex-column justify-content-between" role="button" tabindex="0" onclick="openTaxDetailModal('pph23')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaxDetailModal('pph23');}">
+                                                <div>
+                                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                                        <span class="exec-stat-label">Posisi PPh 23 ({{ $tc['periode_label'] ?? date('F Y') }})</span>
+                                                        <span class="exec-stat-icon" style="background: var(--info-subtle); color: var(--info);">
+                                                            <i class="ri-exchange-funds-line"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="fs-12 text-muted mb-1">Dipotong Customer (Kredit)</div>
+                                                    <div class="exec-stat-value tabular-nums mb-2" style="color: var(--success);">
+                                                        Rp {{ number_format($tc['pph23_customer'] ?? 0, 0, ',', '.') }}
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2 pt-2 border-top fs-12" style="border-color: var(--border-subtle) !important;">
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="text-muted">Dipotong ke Vendor (Setor)</span>
+                                                        <span class="fw-semibold tabular-nums" style="color: var(--warning);">Rp {{ number_format($tc['pph23_vendor'] ?? 0, 0, ',', '.') }}</span>
+                                                    </div>
+                                                    <div class="text-muted fs-11 mt-1 mb-2">
+                                                        Jatuh tempo setor PPh: tgl 15 bulan berikutnya
+                                                    </div>
+                                                    <span class="exec-card-hint">
+                                                        Lihat Rincian ({{ count($tc['pph23_customer_list'] ?? []) + count($tc['pph23_vendor_list'] ?? []) }}) <i class="ri-arrow-right-s-line align-middle"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 3. Kepatuhan Dokumen Pajak -->
+                                        <div class="col-xl-3 col-md-6">
+                                            <div class="exec-stat-box is-clickable d-flex flex-column justify-content-between" role="button" tabindex="0" onclick="openTaxDetailModal('dokumen')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaxDetailModal('dokumen');}">
+                                                <div>
+                                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                                        <span class="exec-stat-label">Dokumen Pajak ({{ $tc['periode_label'] ?? date('Y') }})</span>
+                                                        <span class="exec-stat-icon" style="background: {{ $totalDokMissing > 0 ? 'var(--warning-subtle)' : 'var(--success-subtle)' }}; color: {{ $totalDokMissing > 0 ? 'var(--warning)' : 'var(--success)' }};">
+                                                            <i class="ri-file-warning-line"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="exec-stat-value tabular-nums mb-1" style="color: {{ $totalDokMissing > 0 ? 'var(--warning)' : 'var(--success)' }};">
+                                                        {{ $totalDokMissing }} <span class="fs-13 fw-normal text-muted">belum lengkap</span>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2 pt-2 border-top fs-12" style="border-color: var(--border-subtle) !important;">
+                                                    <div class="d-flex justify-content-between mb-1">
+                                                        <span class="text-muted">Inv. PPN belum Faktur</span>
+                                                        <span class="fw-semibold tabular-nums" style="color: {{ ($tc['inv_belum_faktur_pajak'] ?? 0) > 0 ? 'var(--warning)' : 'var(--success)' }};">{{ $tc['inv_belum_faktur_pajak'] ?? 0 }} inv</span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between mb-2">
+                                                        <span class="text-muted">Inv. PPh belum Bupot</span>
+                                                        <span class="fw-semibold tabular-nums" style="color: {{ ($tc['inv_belum_bupot_pph'] ?? 0) > 0 ? 'var(--warning)' : 'var(--success)' }};">{{ $tc['inv_belum_bupot_pph'] ?? 0 }} inv</span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="exec-card-hint">
+                                                            Lihat Rincian ({{ $totalDokMissing }}) <i class="ri-arrow-right-s-line align-middle"></i>
+                                                        </span>
+                                                        <a href="{{ route('list_invoice_tokabe') }}" onclick="event.stopPropagation();" class="fs-11 text-muted text-decoration-none">Invoice ›</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 4. SPT Masa Belum Disetor / Terlambat -->
+                                        <div class="col-xl-3 col-md-6">
+                                            <div class="exec-stat-box is-clickable d-flex flex-column justify-content-between" role="button" tabindex="0" onclick="openTaxDetailModal('spt')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaxDetailModal('spt');}">
+                                                <div>
+                                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                                        <span class="exec-stat-label">SPT Masa Belum Disetor</span>
+                                                        <span class="exec-stat-icon" style="background: {{ $sptLateCount > 0 ? 'var(--danger-subtle)' : ($sptUnpaidCount > 0 ? 'var(--warning-subtle)' : 'var(--success-subtle)') }}; color: {{ $sptLateCount > 0 ? 'var(--danger)' : ($sptUnpaidCount > 0 ? 'var(--warning)' : 'var(--success)') }};">
+                                                            <i class="ri-alarm-warning-line"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="exec-stat-value tabular-nums mb-1" style="color: {{ $sptLateCount > 0 ? 'var(--danger)' : ($sptUnpaidCount > 0 ? 'var(--warning)' : 'var(--success)') }};">
+                                                        Rp {{ number_format($tc['spt_belum_bayar_nominal'] ?? 0, 0, ',', '.') }}
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2 pt-2 border-top fs-12" style="border-color: var(--border-subtle) !important;">
+                                                    <div class="d-flex justify-content-between mb-1">
+                                                        <span class="text-muted">Belum Dibayar</span>
+                                                        <span class="text-light fw-semibold tabular-nums">{{ $sptUnpaidCount }} SPT</span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between mb-2">
+                                                        <span class="text-muted">Terlambat (Overdue)</span>
+                                                        <span class="fw-semibold tabular-nums" style="color: {{ $sptLateCount > 0 ? 'var(--danger)' : 'var(--success)' }};">{{ $sptLateCount }} SPT</span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="exec-card-hint">
+                                                            Lihat Rincian ({{ $sptUnpaidCount }}) <i class="ri-arrow-right-s-line align-middle"></i>
+                                                        </span>
+                                                        <a href="{{ route('spt-masa.index') }}" onclick="event.stopPropagation();" class="fs-11 text-muted text-decoration-none">SPT Masa ›</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Baris 2: Estimasi Laba Rugi & Top 3 Kategori Beban -->
+                                    <div class="row g-3">
+                                        <div class="col-xl-7">
+                                            <div class="sub-panel p-3 h-100">
+                                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                    <h5 class="fs-14 mb-0 fw-semibold d-flex align-items-center">
+                                                        <i class="ri-funds-line me-2" style="color: var(--chart-series-2);"></i>
+                                                        Estimasi Laba Rugi ({{ $tc['periode_label'] ?? date('F Y') }})
+                                                    </h5>
+                                                    <span class="badge fs-11 fw-semibold tabular-nums" style="background: {{ $estLaba >= 0 ? 'var(--success-subtle)' : 'var(--danger-subtle)' }}; color: {{ $estLaba >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                                        Margin {{ number_format($marginPct, 1, ',', '.') }}%
+                                                    </span>
+                                                </div>
+                                                <div class="row g-2 text-start">
+                                                    <div class="col-sm-3 col-6">
+                                                        <div class="fs-11 text-muted mb-1">Omzet DPP (Non-PPN)</div>
+                                                        <div class="fs-14 fw-semibold text-light tabular-nums">Rp {{ number_format($tc['omzet_dpp_bulan'] ?? 0, 0, ',', '.') }}</div>
+                                                    </div>
+                                                    <div class="col-sm-3 col-6">
+                                                        <div class="fs-11 text-muted mb-1">− Pembelian Vendor</div>
+                                                        <div class="fs-14 fw-semibold tabular-nums" style="color: var(--warning);">Rp {{ number_format($tc['hpp_pembelian_bulan'] ?? 0, 0, ',', '.') }}</div>
+                                                    </div>
+                                                    <div class="col-sm-3 col-6">
+                                                        <div class="fs-11 text-muted mb-1">− Beban Operasional</div>
+                                                        <div class="fs-14 fw-semibold tabular-nums" style="color: var(--danger);">Rp {{ number_format($tc['beban_ops_bulan'] ?? 0, 0, ',', '.') }}</div>
+                                                    </div>
+                                                    <div class="col-sm-3 col-6">
+                                                        <div class="fs-11 text-muted mb-1">= Estimasi Laba</div>
+                                                        <div class="fs-14 fw-bold tabular-nums" style="color: {{ $estLaba >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                                            {{ $estLaba < 0 ? '−' : '' }}Rp {{ number_format(abs($estLaba), 0, ',', '.') }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-5">
+                                            <div class="sub-panel p-3 h-100">
+                                                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                    <h5 class="fs-14 mb-0 fw-semibold d-flex align-items-center">
+                                                        <i class="ri-bar-chart-horizontal-line me-2" style="color: var(--brand);"></i>
+                                                        Top 3 Kategori Beban ({{ $tc['periode_label'] ?? date('F Y') }})
+                                                    </h5>
+                                                </div>
+                                                @forelse($topBebanList as $tb)
+                                                    @php $pctBar = min(100, round(($tb['total_nominal'] / $maxBebanVal) * 100)); @endphp
+                                                    <div class="{{ !$loop->last ? 'mb-2' : '' }}">
+                                                        <div class="d-flex justify-content-between fs-12 mb-1">
+                                                            <span class="text-light text-truncate pe-2">{{ $tb['nama_kategori'] }}</span>
+                                                            <span class="text-muted tabular-nums text-nowrap">Rp {{ number_format($tb['total_nominal'], 0, ',', '.') }}</span>
+                                                        </div>
+                                                        <div class="exec-progress-track">
+                                                            <div class="exec-progress-bar" style="width: {{ $pctBar }}%;"></div>
+                                                        </div>
+                                                    </div>
+                                                @empty
+                                                    <div class="text-muted fs-12 py-2">Belum ada transaksi beban operasional bulan ini.</div>
+                                                @endforelse
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================== -->
+                    <!-- BLOK D: TOP CUSTOMER, PERFORMA SALES & STATISTIK SPH           -->
+                    <!-- ============================================================== -->
+                    @php
+                        $csp = $customerSalesSph ?? [];
+                        $topCustOmzet = $csp['top_customers'] ?? [];
+                        $orderByList = $csp['order_by_breakdown'] ?? [];
+                        $salesByName = $csp['sales_by_name'] ?? [];
+                        $adminPerf = $csp['admin_performance'] ?? [];
+                        $recentSuratList = $csp['recent_surat'] ?? [];
+                    @endphp
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card" id="card-top-customer-sales-sph">
+                                <div class="card-header border-0">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                        <div>
+                                            <h4 class="card-title mb-1 d-flex align-items-center">
+                                                <i class="ri-trophy-line me-2 fs-20" style="color: var(--brand);"></i>
+                                                Top Customer, Sumber Order &amp; Ringkasan Surat
+                                            </h4>
+                                            <p class="text-muted mb-0 fs-13">
+                                                Kontribusi omzet DPP per customer, sumber order (WhatsApp, Procurement, Sales), PIC Admin &amp; ringkasan surat (SPH, SPB, SPJ, SPL) — periode {{ $csp['periode_label'] ?? date('Y') }}
+                                            </p>
+                                        </div>
+                                        <form method="GET" action="{{ route('dashboard.tkb') }}#card-top-customer-sales-sph" class="d-flex flex-wrap align-items-center gap-2 mb-0">
+                                            <input type="hidden" name="tax_bulan" value="{{ $taxBulanRaw ?? date('n') }}">
+                                            <input type="hidden" name="tax_tahun" value="{{ $taxTahun ?? date('Y') }}">
+                                            <select name="perf_bulan" class="dash-select" style="min-width: 145px;" onchange="this.form.submit()" aria-label="Pilih Bulan Performa">
+                                                <option value="all" {{ ($perfBulanRaw ?? 'all') === 'all' ? 'selected' : '' }}>Semua Bulan</option>
+                                                @foreach(($bulanList ?? []) as $mNum => $mLabel)
+                                                    <option value="{{ $mNum }}" {{ (string)($perfBulanRaw ?? 'all') === (string)$mNum ? 'selected' : '' }}>{{ $mLabel }}</option>
+                                                @endforeach
+                                            </select>
+                                            <select name="perf_tahun" class="dash-select" style="min-width: 100px;" onchange="this.form.submit()" aria-label="Pilih Tahun Performa">
+                                                @foreach(($availableYears ?? [date('Y')]) as $yr)
+                                                    <option value="{{ $yr }}" {{ (int)($perfTahun ?? date('Y')) === (int)$yr ? 'selected' : '' }}>{{ $yr }}</option>
+                                                @endforeach
+                                            </select>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="row g-4">
+                                        <!-- Kolom 1: Top 10 Customer -->
+                                        <div class="col-xl-5">
+                                            <div class="sub-panel p-3 h-100 d-flex flex-column">
+                                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                    <h5 class="fs-14 mb-0 fw-semibold d-flex align-items-center">
+                                                        <i class="ri-user-star-line me-2" style="color: var(--brand);"></i>
+                                                        Top 10 Customer (Omzet DPP)
+                                                    </h5>
+                                                    <span class="badge-tint badge-tint-neutral fs-11 tabular-nums">
+                                                        Total: Rp {{ number_format($csp['total_omzet'] ?? 0, 0, ',', '.') }}
+                                                    </span>
+                                                </div>
+                                                <div class="dash-table-wrapper flex-grow-1 overflow-auto" style="max-height: 360px;">
+                                                    <table class="dash-table align-middle mb-0">
+                                                        <thead style="position: sticky; top: 0; z-index: 5;">
+                                                            <tr>
+                                                                <th class="ps-3 py-2 text-start">CUSTOMER</th>
+                                                                <th class="py-2 text-center">INV</th>
+                                                                <th class="py-2 text-start" style="min-width: 90px;">PORSI</th>
+                                                                <th class="pe-3 py-2 text-end">OMZET DPP</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @forelse($topCustOmzet as $cust)
+                                                                <tr>
+                                                                    <td class="ps-3 py-2 text-light text-truncate" style="max-width: 175px;" title="{{ $cust['customer'] }}">{{ $cust['customer'] }}</td>
+                                                                    <td class="py-2 text-center text-muted tabular-nums">{{ $cust['invoice_count'] }}</td>
+                                                                    <td class="py-2">
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <div class="exec-progress-track flex-grow-1" style="min-width: 44px;">
+                                                                                <div class="exec-progress-bar" style="width: {{ min(100, $cust['share_persen']) }}%;"></div>
+                                                                            </div>
+                                                                            <span class="fs-11 text-muted tabular-nums text-nowrap">{{ number_format($cust['share_persen'], 1, ',', '.') }}%</span>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td class="pe-3 py-2 text-end fw-semibold text-light tabular-nums text-nowrap">Rp {{ number_format($cust['total_omzet'], 0, ',', '.') }}</td>
+                                                                </tr>
+                                                            @empty
+                                                                <tr>
+                                                                    <td colspan="4" class="text-center text-muted py-4 fs-12">Belum ada transaksi invoice pada periode ini.</td>
+                                                                </tr>
+                                                            @endforelse
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Kolom 2: Sumber Order (Order By) & PIC Admin -->
+                                        <div class="col-xl-4">
+                                            <div class="sub-panel p-3 h-100 d-flex flex-column">
+                                                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                    <h5 class="fs-14 mb-0 fw-semibold d-flex align-items-center">
+                                                        <i class="ri-route-line me-2" style="color: var(--chart-series-2);"></i>
+                                                        Sumber Order (Order By)
+                                                    </h5>
+                                                    <span class="badge-tint badge-tint-success fs-11 tabular-nums">{{ count($orderByList) }} Channel</span>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    @forelse($orderByList as $ob)
+                                                        @php
+                                                            $chLower = strtolower($ob['channel']);
+                                                            $chIcon = str_contains($chLower, 'whatsapp')
+                                                                ? 'ri-whatsapp-line'
+                                                                : (str_contains($chLower, 'procurement')
+                                                                    ? 'ri-building-4-line'
+                                                                    : (str_contains($chLower, 'sales') ? 'ri-user-voice-line' : 'ri-compass-3-line'));
+                                                            $chColor = str_contains($chLower, 'whatsapp')
+                                                                ? 'var(--success)'
+                                                                : (str_contains($chLower, 'procurement')
+                                                                    ? 'var(--info)'
+                                                                    : (str_contains($chLower, 'sales') ? 'var(--warning)' : 'var(--brand)'));
+                                                        @endphp
+                                                        <div class="p-2.5 mb-2 rounded" style="background: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                                                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                                                <div class="text-light fs-13 fw-medium d-flex align-items-center gap-2 text-truncate">
+                                                                    <i class="{{ $chIcon }}" style="color: {{ $chColor }};"></i>
+                                                                    <span>{{ $ob['channel'] }}</span>
+                                                                </div>
+                                                                <div class="text-light fs-13 fw-semibold tabular-nums text-nowrap">Rp {{ number_format($ob['total_omzet'], 0, ',', '.') }}</div>
+                                                            </div>
+                                                            <div class="d-flex justify-content-between fs-11 text-muted mb-1">
+                                                                <span>{{ $ob['invoice_count'] }} inv &bull; {{ $ob['lunas_count'] }} Lunas</span>
+                                                                <span class="tabular-nums">{{ number_format($ob['share_persen'], 1, ',', '.') }}%</span>
+                                                            </div>
+                                                            <div class="exec-progress-track">
+                                                                <div class="exec-progress-bar" style="width: {{ min(100, $ob['share_persen']) }}%; background: {{ $chColor }};"></div>
+                                                            </div>
+
+                                                            @if(str_contains($chLower, 'sales') && !empty($salesByName))
+                                                                <div class="mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                                                                    <div class="fs-10 text-uppercase text-muted mb-1">Rincian Nama Sales</div>
+                                                                    @foreach($salesByName as $sb)
+                                                                        <div class="d-flex justify-content-between fs-11 mb-0.5">
+                                                                            <span class="text-light text-truncate pe-2">{{ $sb['sales'] }} ({{ $sb['invoice_count'] }} inv)</span>
+                                                                            <span class="text-muted tabular-nums text-nowrap">Rp {{ number_format($sb['total_omzet'], 0, ',', '.') }}</span>
+                                                                        </div>
+                                                                    @endforeach
+                                                                </div>
+                                                            @endif
+                                                        </div>
+                                                    @empty
+                                                        <div class="text-center text-muted py-3 fs-12">Belum ada data sumber order pada periode ini.</div>
+                                                    @endforelse
+                                                </div>
+
+                                                <div class="pt-2 border-top mt-auto" style="border-color: var(--border-subtle) !important;">
+                                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                                        <span class="fs-12 fw-semibold text-light d-flex align-items-center gap-1">
+                                                            <i class="ri-user-settings-line" style="color: var(--brand);"></i>
+                                                            PIC / Admin Penanggung Jawab
+                                                        </span>
+                                                        <span class="fs-11 text-muted">{{ count($adminPerf) }} Admin</span>
+                                                    </div>
+                                                    <div class="overflow-auto pe-1" style="max-height: 150px;">
+                                                        @forelse($adminPerf as $ap)
+                                                            <div class="mb-2">
+                                                                <div class="d-flex justify-content-between fs-12 mb-0.5">
+                                                                    <span class="text-light text-truncate pe-2">{{ $ap['admin'] }} <small class="text-muted">({{ $ap['invoice_count'] }} inv)</small></span>
+                                                                    <span class="text-light tabular-nums text-nowrap">Rp {{ number_format($ap['total_omzet'], 0, ',', '.') }} <small class="text-muted">({{ number_format($ap['share_persen'], 1, ',', '.') }}%)</small></span>
+                                                                </div>
+                                                                <div class="exec-progress-track">
+                                                                    <div class="exec-progress-bar" style="width: {{ min(100, $ap['share_persen']) }}%; background: var(--brand);"></div>
+                                                                </div>
+                                                            </div>
+                                                        @empty
+                                                            <div class="text-muted fs-11">Belum ada data admin pada periode ini.</div>
+                                                        @endforelse
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Kolom 3: Statistik Surat (SPH, SPB, SPJ, SPL) -->
+                                        <div class="col-xl-3">
+                                            <div class="sub-panel p-3 h-100 d-flex flex-column">
+                                                <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                    <h5 class="fs-14 mb-0 fw-semibold d-flex align-items-center">
+                                                        <i class="ri-mail-send-line me-2" style="color: var(--info);"></i>
+                                                        Statistik Surat
+                                                    </h5>
+                                                    <span class="badge-tint badge-tint-neutral fs-11 tabular-nums">{{ $csp['surat_total_periode'] ?? 0 }} Surat</span>
+                                                </div>
+
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-6">
+                                                        <a href="{{ route('sph.index') }}" class="text-decoration-none d-block">
+                                                            <div class="aging-pill is-info p-2 text-center">
+                                                                <div class="fs-11 fw-semibold" style="color: var(--info);">SPH</div>
+                                                                <div class="fs-16 fw-bold text-light tabular-nums">{{ $csp['sph_total'] ?? 0 }}</div>
+                                                                <div class="fs-10 text-muted">{{ $csp['sph_aktif'] ?? 0 }} Aktif &bull; {{ $csp['sph_batal'] ?? 0 }} Batal</div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <a href="{{ route('daftar-spb') }}" class="text-decoration-none d-block">
+                                                            <div class="aging-pill is-success p-2 text-center">
+                                                                <div class="fs-11 fw-semibold" style="color: var(--success);">SPB</div>
+                                                                <div class="fs-16 fw-bold text-light tabular-nums">{{ $csp['spb_total'] ?? 0 }}</div>
+                                                                <div class="fs-10 text-muted">Pengiriman</div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <a href="{{ route('spj.index') }}" class="text-decoration-none d-block">
+                                                            <div class="aging-pill is-warning p-2 text-center">
+                                                                <div class="fs-11 fw-semibold" style="color: var(--warning);">SPJ</div>
+                                                                <div class="fs-16 fw-bold text-light tabular-nums">{{ $csp['spj_total'] ?? 0 }}</div>
+                                                                <div class="fs-10 text-muted">Perintah Jalan</div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <a href="{{ route('spl.index') }}" class="text-decoration-none d-block">
+                                                            <div class="aging-pill p-2 text-center">
+                                                                <div class="fs-11 fw-semibold" style="color: var(--brand);">SPL</div>
+                                                                <div class="fs-16 fw-bold text-light tabular-nums">{{ $csp['spl_total'] ?? 0 }}</div>
+                                                                <div class="fs-10 text-muted">Lainnya</div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="fs-11 text-muted mb-3">
+                                                    Periode {{ $csp['periode_label'] ?? date('Y') }}:
+                                                    <strong class="text-light tabular-nums">{{ $csp['surat_total_periode'] ?? 0 }} Surat</strong> &bull;
+                                                    <strong class="text-light tabular-nums">{{ $csp['total_invoice_periode'] ?? 0 }} Invoice</strong>
+                                                </div>
+
+                                                <div class="fs-12 fw-semibold text-light mb-2">5 Surat Terbaru</div>
+                                                <div class="flex-grow-1 overflow-auto" style="max-height: 245px;">
+                                                    @forelse($recentSuratList as $sr)
+                                                        @php
+                                                            $tipeBg = match ($sr['tipe'] ?? '') {
+                                                                'SPH' => 'var(--info-subtle)',
+                                                                'SPB' => 'var(--success-subtle)',
+                                                                'SPJ' => 'var(--warning-subtle)',
+                                                                default => 'var(--brand-subtle)',
+                                                            };
+                                                            $tipeColor = match ($sr['tipe'] ?? '') {
+                                                                'SPH' => 'var(--info)',
+                                                                'SPB' => 'var(--success)',
+                                                                'SPJ' => 'var(--warning)',
+                                                                default => 'var(--brand)',
+                                                            };
+                                                        @endphp
+                                                        <a href="{{ $sr['url'] }}" class="text-decoration-none d-block p-2 mb-2 rounded" style="background: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                                                            <div class="d-flex justify-content-between align-items-center gap-1 mb-0.5">
+                                                                <span class="badge fs-10 fw-semibold" style="background: {{ $tipeBg }}; color: {{ $tipeColor }};">{{ $sr['tipe'] }}</span>
+                                                                <span class="text-muted fs-10">{{ $sr['tanggal'] }}</span>
+                                                            </div>
+                                                            <div class="text-light fs-12 fw-medium text-truncate" title="{{ $sr['nomor'] }}">{{ $sr['nomor'] }}</div>
+                                                            <div class="text-muted fs-11 text-truncate" title="{{ $sr['tujuan'] }}">{{ $sr['tujuan'] }}</div>
+                                                        </a>
+                                                    @empty
+                                                        <div class="text-center text-muted py-3 fs-12">Belum ada surat pada periode ini.</div>
+                                                    @endforelse
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- ============================================================== -->
                     <!-- GRAFIK PENJUALAN ITEM & PILIHAN PAJAK DARI ITEM                -->
@@ -1434,6 +2340,319 @@ body,
                                             </div>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- MODAL DRILL-DOWN RINCIAN PAJAK, DOKUMEN & SPT MASA --}}
+                    <div class="modal fade" id="modalTaxDetail" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                            <div class="modal-content" style="background: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-primary);">
+                                <div class="modal-header" style="border-bottom: 1px solid var(--border-subtle);">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="exec-stat-icon" id="taxModalIcon" style="background: var(--brand-subtle); color: var(--brand);">
+                                            <i class="ri-scales-3-line"></i>
+                                        </span>
+                                        <div>
+                                            <h5 class="modal-title mb-0 text-white fw-semibold" id="taxModalTitle">Rincian Perpajakan</h5>
+                                            <small class="text-muted" id="taxModalSubtitle">{{ $tc['periode_label'] ?? date('F Y') }}</small>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    {{-- SECTION 1: DOKUMEN PAJAK BELUM LENGKAP --}}
+                                    <div id="taxPane_dokumen" class="d-none">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <h6 class="text-white fw-semibold mb-0">
+                                                <i class="ri-file-warning-line text-warning me-1"></i>
+                                                Invoice PPN Belum Faktur Pajak ({{ count($tc['inv_belum_faktur_list'] ?? []) }} Invoice)
+                                            </h6>
+                                            <a href="{{ route('list_invoice_tokabe') }}" class="btn btn-sm btn-outline-secondary py-1 px-2 fs-11">Buka Semua Invoice</a>
+                                        </div>
+                                        <div class="dash-table-wrapper overflow-auto mb-4" style="max-height: 280px;">
+                                            <table class="dash-table align-middle mb-0">
+                                                <thead style="position: sticky; top: 0; z-index: 5;">
+                                                    <tr>
+                                                        <th class="ps-3 py-2 text-start">NO. INVOICE</th>
+                                                        <th class="py-2 text-start">TANGGAL</th>
+                                                        <th class="py-2 text-start">CUSTOMER</th>
+                                                        <th class="py-2 text-center">KODE</th>
+                                                        <th class="py-2 text-end">DPP</th>
+                                                        <th class="py-2 text-end">PPN</th>
+                                                        <th class="pe-3 py-2 text-center">AKSI</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse(($tc['inv_belum_faktur_list'] ?? []) as $row)
+                                                        <tr>
+                                                            <td class="ps-3 py-2 text-light fw-medium text-nowrap">{{ $row['nomor_invoice'] }}</td>
+                                                            <td class="py-2 text-muted text-nowrap">{{ $row['tanggal'] }}</td>
+                                                            <td class="py-2 text-light">{{ $row['customer'] }}</td>
+                                                            <td class="py-2 text-center"><span class="badge-tint badge-tint-neutral">{{ $row['kode_ppn'] }}</span></td>
+                                                            <td class="py-2 text-end tabular-nums text-light text-nowrap">Rp {{ number_format($row['dpp'], 0, ',', '.') }}</td>
+                                                            <td class="py-2 text-end tabular-nums text-nowrap" style="color: var(--warning);">Rp {{ number_format($row['ppn_nominal'], 0, ',', '.') }} ({{ $row['ppn_pct'] }}%)</td>
+                                                            <td class="pe-3 py-2 text-center text-nowrap">
+                                                                <a href="{{ $row['edit_url'] }}" class="btn btn-sm py-1 px-2 fs-11" style="background: var(--brand-subtle); color: var(--brand); border: 1px solid var(--brand-border);">
+                                                                    <i class="ri-edit-line me-1"></i>Isi Faktur
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr><td colspan="7" class="text-center text-muted py-3 fs-12">Semua invoice PPN sudah memiliki Nomor Faktur Pajak.</td></tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <h6 class="text-white fw-semibold mb-0">
+                                                <i class="ri-file-paper-2-line text-warning me-1"></i>
+                                                Invoice PPh Belum Bukti Potong / Bupot ({{ count($tc['inv_belum_bupot_list'] ?? []) }} Invoice)
+                                            </h6>
+                                        </div>
+                                        <div class="dash-table-wrapper overflow-auto" style="max-height: 300px;">
+                                            <table class="dash-table align-middle mb-0">
+                                                <thead style="position: sticky; top: 0; z-index: 5;">
+                                                    <tr>
+                                                        <th class="ps-3 py-2 text-start">NO. INVOICE</th>
+                                                        <th class="py-2 text-start">TANGGAL</th>
+                                                        <th class="py-2 text-start">CUSTOMER</th>
+                                                        <th class="py-2 text-end">DPP</th>
+                                                        <th class="py-2 text-end">PPh DIPOTONG</th>
+                                                        <th class="pe-3 py-2 text-center">AKSI</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse(($tc['inv_belum_bupot_list'] ?? []) as $row)
+                                                        <tr>
+                                                            <td class="ps-3 py-2 text-light fw-medium text-nowrap">{{ $row['nomor_invoice'] }}</td>
+                                                            <td class="py-2 text-muted text-nowrap">{{ $row['tanggal'] }}</td>
+                                                            <td class="py-2 text-light">{{ $row['customer'] }}</td>
+                                                            <td class="py-2 text-end tabular-nums text-light text-nowrap">Rp {{ number_format($row['dpp'], 0, ',', '.') }}</td>
+                                                            <td class="py-2 text-end tabular-nums text-nowrap" style="color: var(--warning);">Rp {{ number_format($row['pph_nominal'], 0, ',', '.') }} ({{ $row['pph_pct'] }}%)</td>
+                                                            <td class="pe-3 py-2 text-center text-nowrap">
+                                                                <a href="{{ $row['edit_url'] }}" class="btn btn-sm py-1 px-2 fs-11" style="background: var(--brand-subtle); color: var(--brand); border: 1px solid var(--brand-border);">
+                                                                    <i class="ri-edit-line me-1"></i>Isi Bupot
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr><td colspan="6" class="text-center text-muted py-3 fs-12">Semua invoice PPh sudah memiliki Nomor Bukti Potong.</td></tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    {{-- SECTION 2: SPT MASA BELUM DISETOR / TERLAMBAT --}}
+                                    <div id="taxPane_spt" class="d-none">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <h6 class="text-white fw-semibold mb-0">
+                                                <i class="ri-alarm-warning-line text-warning me-1"></i>
+                                                Daftar SPT Masa Belum Dibayar / Terlambat ({{ count($tc['spt_belum_bayar_list'] ?? []) }} SPT)
+                                            </h6>
+                                            <a href="{{ route('spt-masa.index') }}" class="btn btn-sm btn-outline-secondary py-1 px-2 fs-11">Buka Manajemen SPT</a>
+                                        </div>
+                                        <div class="dash-table-wrapper overflow-auto" style="max-height: 420px;">
+                                            <table class="dash-table align-middle mb-0">
+                                                <thead style="position: sticky; top: 0; z-index: 5;">
+                                                    <tr>
+                                                        <th class="ps-3 py-2 text-start">NO. SPT</th>
+                                                        <th class="py-2 text-start">JENIS PAJAK</th>
+                                                        <th class="py-2 text-start">MASA PAJAK</th>
+                                                        <th class="py-2 text-start">KODE BILLING</th>
+                                                        <th class="py-2 text-center">JATUH TEMPO</th>
+                                                        <th class="py-2 text-center">STATUS</th>
+                                                        <th class="py-2 text-end">NOMINAL</th>
+                                                        <th class="pe-3 py-2 text-center">AKSI</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse(($tc['spt_belum_bayar_list'] ?? []) as $s)
+                                                        @php
+                                                            $sDays = $s['days_diff'];
+                                                            $sJtoColor = ($sDays !== null && $sDays < 0) ? 'var(--danger)' : (($sDays !== null && $sDays <= 7) ? 'var(--warning)' : 'var(--text-secondary)');
+                                                            $sJtoHint = $sDays === null ? '-' : ($sDays < 0 ? ('Lewat ' . abs($sDays) . ' hr') : ($sDays === 0 ? 'Hari ini' : ('H-' . $sDays)));
+                                                            $sBadgeBg = $s['status'] === 'Terlambat' ? 'var(--danger-subtle)' : 'var(--warning-subtle)';
+                                                            $sBadgeColor = $s['status'] === 'Terlambat' ? 'var(--danger)' : 'var(--warning)';
+                                                        @endphp
+                                                        <tr>
+                                                            <td class="ps-3 py-2 text-light fw-medium text-nowrap">{{ $s['nomor_spt'] }}</td>
+                                                            <td class="py-2 text-light text-nowrap">{{ $s['jenis_pajak'] }}</td>
+                                                            <td class="py-2 text-light text-nowrap">{{ $s['masa_label'] }}</td>
+                                                            <td class="py-2 text-muted font-monospace text-nowrap">{{ $s['nomor_billing'] }}</td>
+                                                            <td class="py-2 text-center text-nowrap">
+                                                                <div class="fs-12 text-light">{{ $s['jto_label'] }}</div>
+                                                                <div class="fs-11 fw-semibold tabular-nums" style="color: {{ $sJtoColor }};">{{ $sJtoHint }}</div>
+                                                            </td>
+                                                            <td class="py-2 text-center text-nowrap">
+                                                                <span class="badge fs-11" style="background: {{ $sBadgeBg }}; color: {{ $sBadgeColor }};">{{ $s['status'] }}</span>
+                                                            </td>
+                                                            <td class="py-2 text-end fw-semibold text-light tabular-nums text-nowrap">Rp {{ number_format($s['nominal_pajak'], 0, ',', '.') }}</td>
+                                                            <td class="pe-3 py-2 text-center text-nowrap">
+                                                                <a href="{{ $s['url'] }}" class="btn btn-sm py-1 px-2 fs-11" style="background: var(--brand-subtle); color: var(--brand); border: 1px solid var(--brand-border);">
+                                                                    <i class="ri-external-link-line me-1"></i>Buka SPT
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr><td colspan="8" class="text-center text-muted py-4 fs-12">Tidak ada SPT Masa yang belum dibayar atau terlambat.</td></tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    {{-- SECTION 3: PPN BULAN BERJALAN --}}
+                                    <div id="taxPane_ppn" class="d-none">
+                                        <h6 class="text-white fw-semibold mb-2">
+                                            <i class="ri-arrow-right-up-line text-success me-1"></i>
+                                            PPN Keluaran — {{ $tc['periode_label'] ?? date('F Y') }} ({{ count($tc['ppn_keluaran_list'] ?? []) }} Invoice)
+                                        </h6>
+                                        <div class="dash-table-wrapper overflow-auto mb-4" style="max-height: 260px;">
+                                            <table class="dash-table align-middle mb-0">
+                                                <thead style="position: sticky; top: 0; z-index: 5;">
+                                                    <tr>
+                                                        <th class="ps-3 py-2 text-start">NO. INVOICE</th>
+                                                        <th class="py-2 text-start">TANGGAL</th>
+                                                        <th class="py-2 text-start">CUSTOMER</th>
+                                                        <th class="py-2 text-center">KODE</th>
+                                                        <th class="py-2 text-end">DPP</th>
+                                                        <th class="py-2 text-end">PPN</th>
+                                                        <th class="pe-3 py-2 text-center">AKSI</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse(($tc['ppn_keluaran_list'] ?? []) as $row)
+                                                        <tr>
+                                                            <td class="ps-3 py-2 text-light fw-medium text-nowrap">{{ $row['nomor_invoice'] }}</td>
+                                                            <td class="py-2 text-muted text-nowrap">{{ $row['tanggal'] }}</td>
+                                                            <td class="py-2 text-light">{{ $row['customer'] }}</td>
+                                                            <td class="py-2 text-center text-nowrap">
+                                                                <span class="badge fs-11" style="background: {{ $row['is_wapu'] ? 'var(--info-subtle)' : 'rgba(255,255,255,0.08)' }}; color: {{ $row['is_wapu'] ? 'var(--info)' : '#E2E8F0' }};">
+                                                                    {{ $row['kode_ppn'] }}{{ $row['is_wapu'] ? ' WAPU' : '' }}
+                                                                </span>
+                                                            </td>
+                                                            <td class="py-2 text-end tabular-nums text-light text-nowrap">Rp {{ number_format($row['dpp'], 0, ',', '.') }}</td>
+                                                            <td class="py-2 text-end tabular-nums text-light text-nowrap">Rp {{ number_format($row['ppn_nominal'], 0, ',', '.') }}</td>
+                                                            <td class="pe-3 py-2 text-center"><a href="{{ $row['edit_url'] }}" class="btn btn-sm py-1 px-2 fs-11" style="background: var(--brand-subtle); color: var(--brand);">Detail</a></td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr><td colspan="7" class="text-center text-muted py-3 fs-12">Belum ada invoice ber-PPN bulan ini.</td></tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <h6 class="text-white fw-semibold mb-2">
+                                            <i class="ri-arrow-left-down-line text-info me-1"></i>
+                                            PPN Masukan (Pembelian Vendor) — {{ $tc['periode_label'] ?? date('F Y') }} ({{ count($tc['ppn_masukan_list'] ?? []) }} Transaksi)
+                                        </h6>
+                                        <div class="dash-table-wrapper overflow-auto" style="max-height: 260px;">
+                                            <table class="dash-table align-middle mb-0">
+                                                <thead style="position: sticky; top: 0; z-index: 5;">
+                                                    <tr>
+                                                        <th class="ps-3 py-2 text-start">NO. INVOICE VENDOR</th>
+                                                        <th class="py-2 text-start">TANGGAL</th>
+                                                        <th class="py-2 text-start">VENDOR</th>
+                                                        <th class="py-2 text-center">STATUS PM</th>
+                                                        <th class="py-2 text-end">PPN MASUKAN</th>
+                                                        <th class="pe-3 py-2 text-center">AKSI</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse(($tc['ppn_masukan_list'] ?? []) as $row)
+                                                        <tr>
+                                                            <td class="ps-3 py-2 text-light fw-medium text-nowrap">{{ $row['nomor_inv'] }}</td>
+                                                            <td class="py-2 text-muted text-nowrap">{{ $row['tanggal'] }}</td>
+                                                            <td class="py-2 text-light">{{ $row['vendor'] }}</td>
+                                                            <td class="py-2 text-center text-nowrap">
+                                                                <span class="badge fs-11" style="background: {{ $row['is_kredit'] ? 'var(--success-subtle)' : 'var(--warning-subtle)' }}; color: {{ $row['is_kredit'] ? 'var(--success)' : 'var(--warning)' }};">
+                                                                    {{ $row['is_kredit'] ? 'Dapat Dikreditkan' : 'Non-Kredit' }}
+                                                                </span>
+                                                            </td>
+                                                            <td class="py-2 text-end tabular-nums text-light text-nowrap">Rp {{ number_format($row['ppn_nominal'], 0, ',', '.') }}</td>
+                                                            <td class="pe-3 py-2 text-center"><a href="{{ $row['vendor_url'] }}" class="btn btn-sm py-1 px-2 fs-11" style="background: var(--brand-subtle); color: var(--brand);">Vendor</a></td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr><td colspan="6" class="text-center text-muted py-3 fs-12">Belum ada pembelian ber-PPN bulan ini.</td></tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    {{-- SECTION 4: PPh 23 BULAN BERJALAN --}}
+                                    <div id="taxPane_pph23" class="d-none">
+                                        <h6 class="text-white fw-semibold mb-2">
+                                            <i class="ri-shield-check-line text-success me-1"></i>
+                                            PPh 23 Dipotong Customer (Kredit Pajak) — {{ count($tc['pph23_customer_list'] ?? []) }} Invoice
+                                        </h6>
+                                        <div class="dash-table-wrapper overflow-auto mb-4" style="max-height: 260px;">
+                                            <table class="dash-table align-middle mb-0">
+                                                <thead style="position: sticky; top: 0; z-index: 5;">
+                                                    <tr>
+                                                        <th class="ps-3 py-2 text-start">NO. INVOICE</th>
+                                                        <th class="py-2 text-start">TANGGAL</th>
+                                                        <th class="py-2 text-start">CUSTOMER</th>
+                                                        <th class="py-2 text-end">DPP</th>
+                                                        <th class="py-2 text-end">PPh 23</th>
+                                                        <th class="pe-3 py-2 text-center">AKSI</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse(($tc['pph23_customer_list'] ?? []) as $row)
+                                                        <tr>
+                                                            <td class="ps-3 py-2 text-light fw-medium text-nowrap">{{ $row['nomor_invoice'] }}</td>
+                                                            <td class="py-2 text-muted text-nowrap">{{ $row['tanggal'] }}</td>
+                                                            <td class="py-2 text-light">{{ $row['customer'] }}</td>
+                                                            <td class="py-2 text-end tabular-nums text-light text-nowrap">Rp {{ number_format($row['dpp'], 0, ',', '.') }}</td>
+                                                            <td class="py-2 text-end tabular-nums text-nowrap" style="color: var(--success);">Rp {{ number_format($row['pph_nominal'], 0, ',', '.') }} ({{ $row['pph_pct'] }}%)</td>
+                                                            <td class="pe-3 py-2 text-center"><a href="{{ $row['edit_url'] }}" class="btn btn-sm py-1 px-2 fs-11" style="background: var(--brand-subtle); color: var(--brand);">Detail</a></td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr><td colspan="6" class="text-center text-muted py-3 fs-12">Belum ada invoice ber-PPh bulan ini.</td></tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <h6 class="text-white fw-semibold mb-2">
+                                            <i class="ri-upload-2-line text-warning me-1"></i>
+                                            PPh 23 Dipotong ke Vendor (Kewajiban Setor tgl 15) — {{ count($tc['pph23_vendor_list'] ?? []) }} Transaksi
+                                        </h6>
+                                        <div class="dash-table-wrapper overflow-auto" style="max-height: 260px;">
+                                            <table class="dash-table align-middle mb-0">
+                                                <thead style="position: sticky; top: 0; z-index: 5;">
+                                                    <tr>
+                                                        <th class="ps-3 py-2 text-start">NO. INVOICE VENDOR</th>
+                                                        <th class="py-2 text-start">TANGGAL</th>
+                                                        <th class="py-2 text-start">VENDOR</th>
+                                                        <th class="py-2 text-end">PPh 23</th>
+                                                        <th class="pe-3 py-2 text-center">AKSI</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse(($tc['pph23_vendor_list'] ?? []) as $row)
+                                                        <tr>
+                                                            <td class="ps-3 py-2 text-light fw-medium text-nowrap">{{ $row['nomor_inv'] }}</td>
+                                                            <td class="py-2 text-muted text-nowrap">{{ $row['tanggal'] }}</td>
+                                                            <td class="py-2 text-light">{{ $row['vendor'] }}</td>
+                                                            <td class="py-2 text-end tabular-nums text-nowrap" style="color: var(--warning);">Rp {{ number_format($row['pph_nominal'], 0, ',', '.') }}</td>
+                                                            <td class="pe-3 py-2 text-center"><a href="{{ $row['vendor_url'] }}" class="btn btn-sm py-1 px-2 fs-11" style="background: var(--brand-subtle); color: var(--brand);">Vendor</a></td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr><td colspan="5" class="text-center text-muted py-3 fs-12">Belum ada potongan PPh 23 ke vendor bulan ini.</td></tr>
+                                                    @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer py-2 px-4" style="border-top: 1px solid var(--border-subtle);">
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
                                 </div>
                             </div>
                         </div>
@@ -2280,6 +3499,63 @@ body,
                 renderPembelianInvoiceChart();
             }
         });
+
+        window.openTaxDetailModal = function (tabKey) {
+            const modalEl = document.getElementById('modalTaxDetail');
+            if (!modalEl) return;
+
+            const meta = {
+                ppn: {
+                    title: 'Rincian PPN ({{ $tc['periode_label'] ?? date('F Y') }})',
+                    subtitle: 'Perbandingan PPN Keluaran (01/04 & WAPU 02/03) dan PPN Masukan Pembelian — {{ $tc['periode_label'] ?? date('F Y') }}',
+                    icon: 'ri-percent-line',
+                    color: 'var(--info)',
+                    bg: 'var(--info-subtle)'
+                },
+                pph23: {
+                    title: 'Rincian PPh 23 ({{ $tc['periode_label'] ?? date('F Y') }})',
+                    subtitle: 'PPh 23 dipotong customer (kredit pajak) vs dipotong ke vendor (setor tgl 15) — {{ $tc['periode_label'] ?? date('F Y') }}',
+                    icon: 'ri-exchange-funds-line',
+                    color: 'var(--success)',
+                    bg: 'var(--success-subtle)'
+                },
+                dokumen: {
+                    title: 'Daftar Dokumen Pajak Belum Lengkap ({{ $tc['periode_label'] ?? date('Y') }})',
+                    subtitle: 'Invoice yang belum diisi Nomor Faktur Pajak atau Nomor Bukti Potong (Bupot) PPh dari customer',
+                    icon: 'ri-file-warning-line',
+                    color: 'var(--warning)',
+                    bg: 'var(--warning-subtle)'
+                },
+                spt: {
+                    title: 'Daftar SPT Masa Belum Disetor / Terlambat',
+                    subtitle: 'Rincian nomor SPT, jenis pajak, masa pajak, kode billing, dan jatuh tempo',
+                    icon: 'ri-alarm-warning-line',
+                    color: 'var(--danger)',
+                    bg: 'var(--danger-subtle)'
+                }
+            };
+
+            const cfg = meta[tabKey] || meta.dokumen;
+            const titleEl = document.getElementById('taxModalTitle');
+            const subEl = document.getElementById('taxModalSubtitle');
+            const iconBox = document.getElementById('taxModalIcon');
+            if (titleEl) titleEl.textContent = cfg.title;
+            if (subEl) subEl.textContent = cfg.subtitle;
+            if (iconBox) {
+                iconBox.style.background = cfg.bg;
+                iconBox.style.color = cfg.color;
+                iconBox.innerHTML = `<i class="${cfg.icon}"></i>`;
+            }
+
+            ['ppn', 'pph23', 'dokumen', 'spt'].forEach(function (k) {
+                const pane = document.getElementById('taxPane_' + k);
+                if (pane) pane.classList.toggle('d-none', k !== tabKey);
+            });
+
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        };
     </script>
     <!-- html2canvas & Exporter -->
     <script src="{{asset('libs/html2canvas/html2canvas.min.js')}}"></script>

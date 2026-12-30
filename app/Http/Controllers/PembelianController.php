@@ -91,7 +91,7 @@ class PembelianController extends Controller
 
             $ppnNominal = (int) round($subtotal * $ppnPersen / 100);
             $pphNominal = (int) round($subtotal * $pphPersen / 100);
-            $jumlahHarga = max(0, $subtotal + $ppnNominal - $pphNominal);
+            $jumlahHarga = max(0, $subtotal + $ppnNominal);
 
             $rawTerbayar = min((int) round((float) ($request->terbayar ?? 0)), $jumlahHarga);
 
@@ -247,7 +247,7 @@ class PembelianController extends Controller
 
             $ppnNominal = (int) round($subtotal * $ppnPersen / 100);
             $pphNominal = (int) round($subtotal * $pphPersen / 100);
-            $jumlahHarga = max(0, $subtotal + $ppnNominal - $pphNominal);
+            $jumlahHarga = max(0, $subtotal + $ppnNominal);
 
             $rawTerbayar = min((int) round((float) ($request->terbayar ?? 0)), $jumlahHarga);
 

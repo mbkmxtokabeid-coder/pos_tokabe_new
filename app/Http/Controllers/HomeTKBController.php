@@ -26,7 +26,7 @@ class HomeTKBController extends Controller
     }
 
     
-    function index() {
+    function index(Request $request) {
 
         Carbon::setLocale('id');
 
@@ -197,7 +197,51 @@ class HomeTKBController extends Controller
             return $this->getNetIncomeBreakdownData();
         });
 
-        return view('pages.welcomeTKB', compact('jumlahPerBulan', 'jumlahPerTahun', 'dateArray','dateArrayLastYear', 'monthArray','monthArrayLastYear', 'totalHarianArray','totalHarianArrayLastYear', 'totalBulananArray','totalBulananArrayLastYear', 'hourArray', 'totalJamArray', 'weekArray', 'totalMingguanArray', 'jumlahPerHari', 'jumlahPerMinggu', 'datasInWeek', 'percentageInWeek', 'percentageNotPaidWeek', 'percentageCanceledWeek', 'datasInMonth', 'percentageInMonth', 'percentageNotPaidMonth', 'percentageCanceledMonth', 'datasInYear', 'percentageInYear', 'percentageNotPaidYear', 'percentageCanceledYear', 'datasInLastYear', 'percentageInLastYear', 'percentageNotPaidLastYear', 'percentageCanceledLastYear', 'jumlahBBPerBulan', 'jumlahBBPerTahun', 'dataPembelianBarang', 'dataPembelianInvoice', 'daftarTagihanVendor', 'availableYears', 'netIncomeData'));
+        $bulanList = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+
+        $taxBulanRaw = (string) $request->query('tax_bulan', (string) $monthNow);
+        $taxTahun = (int) $request->query('tax_tahun', $yearNow);
+        if ($taxTahun < 2020 || $taxTahun > 2099) {
+            $taxTahun = $yearNow;
+        }
+        $taxBulan = ($taxBulanRaw === 'all') ? null : max(1, min(12, (int) $taxBulanRaw));
+        if ($taxBulanRaw !== 'all') {
+            $taxBulanRaw = (string) $taxBulan;
+        }
+
+        $perfBulanRaw = (string) $request->query('perf_bulan', 'all');
+        $perfTahun = (int) $request->query('perf_tahun', $yearNow);
+        if ($perfTahun < 2020 || $perfTahun > 2099) {
+            $perfTahun = $yearNow;
+        }
+        $perfBulan = ($perfBulanRaw === 'all') ? null : max(1, min(12, (int) $perfBulanRaw));
+        if ($perfBulanRaw !== 'all') {
+            $perfBulanRaw = (string) $perfBulan;
+        }
+
+        foreach ([$taxTahun, $perfTahun] as $yr) {
+            if (!in_array($yr, $availableYears)) {
+                $availableYears[] = $yr;
+            }
+        }
+        rsort($availableYears);
+
+        $taxCompliance = Cache::remember("tkb_dashboard_exec_tax_{$taxTahun}_{$taxBulanRaw}", 60, function () use ($taxBulan, $taxTahun) {
+            return $this->getTaxComplianceSummary($taxBulan, $taxTahun);
+        });
+        $agingCashflow = Cache::remember('tkb_dashboard_exec_insights_' . Carbon::now()->format('Y-m-d') . '_aging', 60, function () {
+            return $this->getAgingAndVendorDueData();
+        });
+        $customerSalesSph = Cache::remember("tkb_dashboard_exec_perf_{$perfTahun}_{$perfBulanRaw}", 60, function () use ($perfBulan, $perfTahun) {
+            return $this->getCustomerSalesSphData($perfBulan, $perfTahun);
+        });
+        $pendingApprovals = $this->getPendingApprovalsSummary();
+
+        return view('pages.welcomeTKB', compact('jumlahPerBulan', 'jumlahPerTahun', 'dateArray','dateArrayLastYear', 'monthArray','monthArrayLastYear', 'totalHarianArray','totalHarianArrayLastYear', 'totalBulananArray','totalBulananArrayLastYear', 'hourArray', 'totalJamArray', 'weekArray', 'totalMingguanArray', 'jumlahPerHari', 'jumlahPerMinggu', 'datasInWeek', 'percentageInWeek', 'percentageNotPaidWeek', 'percentageCanceledWeek', 'datasInMonth', 'percentageInMonth', 'percentageNotPaidMonth', 'percentageCanceledMonth', 'datasInYear', 'percentageInYear', 'percentageNotPaidYear', 'percentageCanceledYear', 'datasInLastYear', 'percentageInLastYear', 'percentageNotPaidLastYear', 'percentageCanceledLastYear', 'jumlahBBPerBulan', 'jumlahBBPerTahun', 'dataPembelianBarang', 'dataPembelianInvoice', 'daftarTagihanVendor', 'availableYears', 'netIncomeData', 'taxCompliance', 'agingCashflow', 'pendingApprovals', 'customerSalesSph', 'taxBulanRaw', 'taxTahun', 'perfBulanRaw', 'perfTahun', 'bulanList'));
     }
 
     public function getPembelianByJenisBarang($timeframe = 'year', $groupBy = 'jenis', $customParams = [], $taxFilter = 'all')
@@ -1520,6 +1564,989 @@ class HomeTKBController extends Controller
             'lastYearNotPaid' => $remainNotPaidDecreasePercentage,
             'lastYearCanceled' => $canceledPaidIncreasePercentage,
         ];
+    }
+
+    /**
+     * Ringkasan & kepatuhan perpajakan bulan berjalan + estimasi margin & top 3 kategori beban.
+     * Aman untuk stdClass dari DB::table() (menggunakan static helper PenjualanTokabe).
+     */
+    private function getTaxComplianceSummary(?int $selectedMonth = null, ?int $selectedYear = null): array
+    {
+        Carbon::setLocale('id');
+        $now = Carbon::now();
+        $monthNow = $selectedMonth;
+        $yearNow = $selectedYear ?: $now->year;
+
+        $bulanNames = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $periodeLabel = $monthNow !== null
+            ? (($bulanNames[$monthNow] ?? $monthNow) . ' ' . $yearNow)
+            : ('Semua Bulan ' . $yearNow);
+
+        $summary = [
+            'periode_label' => $periodeLabel,
+            'tahun' => $yearNow,
+            'ppn_keluaran_sendiri' => 0.0,
+            'ppn_keluaran_wapu' => 0.0,
+            'pph23_customer' => 0.0,
+            'ppn_masukan_kredit' => 0.0,
+            'ppn_masukan_non_kredit' => 0.0,
+            'pph23_vendor' => 0.0,
+            'estimasi_ppn_selisih' => 0.0,
+            'estimasi_ppn_status' => 'Nihil',
+            'inv_belum_faktur_pajak' => 0,
+            'inv_belum_bupot_pph' => 0,
+            'spt_terlambat_count' => 0,
+            'spt_belum_bayar_count' => 0,
+            'spt_belum_bayar_nominal' => 0.0,
+            'omzet_dpp_bulan' => 0.0,
+            'hpp_pembelian_bulan' => 0.0,
+            'beban_ops_bulan' => 0.0,
+            'estimasi_laba_bulan' => 0.0,
+            'margin_persen' => 0.0,
+            'top_beban_kategori' => [],
+            'ppn_keluaran_list' => [],
+            'ppn_masukan_list' => [],
+            'pph23_customer_list' => [],
+            'pph23_vendor_list' => [],
+            'inv_belum_faktur_list' => [],
+            'inv_belum_bupot_list' => [],
+            'spt_belum_bayar_list' => [],
+        ];
+
+        $bulanNames = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+
+        // 1. PPN Keluaran, PPh 23 Customer, & Omzet DPP bulan berjalan
+        try {
+            $invoices = DB::table('penjualan_tokabe')
+                ->whereNull('deleted_at')
+                ->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', '<>', 'Batal');
+                })
+                ->where(function ($q) {
+                    $q->whereNull('jenis_pembayaran')->orWhere('jenis_pembayaran', '<>', 'PO');
+                })
+                ->whereYear('tgl_penjualan', $yearNow)
+                ->when($monthNow !== null, fn ($q) => $q->whereMonth('tgl_penjualan', $monthNow))
+                ->select(
+                    'id',
+                    'nomor_invoice',
+                    'tgl_penjualan',
+                    'customer',
+                    'total_harga',
+                    'total_pembayaran',
+                    'ppn',
+                    'pph',
+                    'diskon',
+                    'potongan',
+                    'kode_ppn',
+                    'biaya_express',
+                    'ongkir',
+                    'is_telkomsel',
+                    'is_custom'
+                )
+                ->orderByDesc('tgl_penjualan')
+                ->get();
+
+            foreach ($invoices as $inv) {
+                $totalHarga = (float) ($inv->total_harga ?? 0);
+                $summary['omzet_dpp_bulan'] += $totalHarga;
+                $tglLabel = !empty($inv->tgl_penjualan) ? Carbon::parse($inv->tgl_penjualan)->format('d M Y') : '-';
+                $editUrl = !empty($inv->is_telkomsel)
+                    ? route('edit.inv.telkomsel', $inv->id)
+                    : route('edit.inv.tkb', $inv->id);
+
+                $ppnPct = (float) ($inv->ppn ?? 0);
+                if ($ppnPct > 0) {
+                    $ppnNom = round($totalHarga * $ppnPct / 100);
+                    $effKode = trim((string) ($inv->kode_ppn ?? ''));
+                    if ($effKode === '' && !empty($inv->is_telkomsel)) {
+                        $effKode = '03';
+                    }
+                    $checkObj = (object) ['ppn' => $ppnPct, 'kode_ppn' => $effKode];
+                    $isWapu = PenjualanTokabe::isWapuInvoice($checkObj);
+                    if ($isWapu) {
+                        $summary['ppn_keluaran_wapu'] += $ppnNom;
+                    } else {
+                        $summary['ppn_keluaran_sendiri'] += $ppnNom;
+                    }
+                    $summary['ppn_keluaran_list'][] = [
+                        'id' => $inv->id,
+                        'nomor_invoice' => $inv->nomor_invoice ?: ('#' . $inv->id),
+                        'tanggal' => $tglLabel,
+                        'customer' => trim((string) ($inv->customer ?? '')) ?: '-',
+                        'kode_ppn' => $effKode ?: '01',
+                        'is_wapu' => $isWapu,
+                        'dpp' => $totalHarga,
+                        'ppn_pct' => $ppnPct,
+                        'ppn_nominal' => $ppnNom,
+                        'edit_url' => $editUrl,
+                    ];
+                }
+
+                $pphPct = (float) ($inv->pph ?? 0);
+                if ($pphPct > 0) {
+                    $pphNom = (float) PenjualanTokabe::calcPphNominal($inv);
+                    $summary['pph23_customer'] += $pphNom;
+                    $summary['pph23_customer_list'][] = [
+                        'id' => $inv->id,
+                        'nomor_invoice' => $inv->nomor_invoice ?: ('#' . $inv->id),
+                        'tanggal' => $tglLabel,
+                        'customer' => trim((string) ($inv->customer ?? '')) ?: '-',
+                        'dpp' => $totalHarga,
+                        'pph_pct' => $pphPct,
+                        'pph_nominal' => $pphNom,
+                        'edit_url' => $editUrl,
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {}
+
+        // 2. PPN Masukan, PPh 23 Vendor, & HPP Pembelian bulan berjalan
+        try {
+            $hasKreditCol = Schema::hasColumn('pembelian', 'is_ppn_kredit');
+            $pembelianQuery = DB::table('pembelian')
+                ->leftJoin('vendor', 'pembelian.id_vendor', '=', 'vendor.id')
+                ->where(function ($q) {
+                    $q->whereNull('pembelian.status')->orWhere('pembelian.status', '<>', 'Batal');
+                })
+                ->whereYear('pembelian.tanggal', $yearNow)
+                ->when($monthNow !== null, fn ($q) => $q->whereMonth('pembelian.tanggal', $monthNow))
+                ->orderByDesc('pembelian.tanggal');
+
+            $cols = [
+                'pembelian.id',
+                'pembelian.id_vendor',
+                'pembelian.nomor_inv',
+                'pembelian.tanggal',
+                'vendor.nama_vendor',
+                'pembelian.jumlah_harga',
+                'pembelian.ppn_nominal',
+                'pembelian.pph_nominal',
+                DB::raw('COALESCE((SELECT SUM(total) FROM pembelian_barang WHERE pembelian_barang.pembelian_id = pembelian.id), 0) as barang_subtotal'),
+            ];
+            if ($hasKreditCol) {
+                $cols[] = 'pembelian.is_ppn_kredit';
+            }
+            $pembelians = $pembelianQuery->select($cols)->get();
+
+            foreach ($pembelians as $p) {
+                $ppnNom = (float) ($p->ppn_nominal ?? 0);
+                $pphNom = (float) ($p->pph_nominal ?? 0);
+                $jumlah = (float) ($p->jumlah_harga ?? 0);
+                $barangSubtotal = (float) ($p->barang_subtotal ?? 0);
+                $dppPembelian = $barangSubtotal > 0 ? $barangSubtotal : max(0, $jumlah - $ppnNom);
+                $summary['hpp_pembelian_bulan'] += $dppPembelian;
+                $tglLabel = !empty($p->tanggal) ? Carbon::parse($p->tanggal)->format('d M Y') : '-';
+                $vendorUrl = !empty($p->id_vendor) ? route('pembelian.vendor.show', $p->id_vendor) : route('pembelian.index');
+
+                if ($pphNom > 0) {
+                    $summary['pph23_vendor'] += $pphNom;
+                    $summary['pph23_vendor_list'][] = [
+                        'vendor' => $p->nama_vendor ?: 'Vendor',
+                        'nomor_inv' => $p->nomor_inv ?: '-',
+                        'tanggal' => $tglLabel,
+                        'pph_nominal' => $pphNom,
+                        'vendor_url' => $vendorUrl,
+                    ];
+                }
+
+                if ($ppnNom > 0) {
+                    $isKredit = $hasKreditCol ? ((int) ($p->is_ppn_kredit ?? 1) === 1) : true;
+                    if ($isKredit) {
+                        $summary['ppn_masukan_kredit'] += $ppnNom;
+                    } else {
+                        $summary['ppn_masukan_non_kredit'] += $ppnNom;
+                    }
+                    $summary['ppn_masukan_list'][] = [
+                        'vendor' => $p->nama_vendor ?: 'Vendor',
+                        'nomor_inv' => $p->nomor_inv ?: '-',
+                        'tanggal' => $tglLabel,
+                        'is_kredit' => $isKredit,
+                        'ppn_nominal' => $ppnNom,
+                        'vendor_url' => $vendorUrl,
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {}
+
+        $selisihPpn = $summary['ppn_keluaran_sendiri'] - $summary['ppn_masukan_kredit'];
+        $summary['estimasi_ppn_selisih'] = $selisihPpn;
+        if ($selisihPpn > 0) {
+            $summary['estimasi_ppn_status'] = 'Kurang Bayar';
+        } elseif ($selisihPpn < 0) {
+            $summary['estimasi_ppn_status'] = 'Lebih Bayar';
+        } else {
+            $summary['estimasi_ppn_status'] = 'Nihil';
+        }
+
+        // 3. Kepatuhan Dokumen Pajak (Tahun Berjalan) — daftar lengkap invoice
+        try {
+            $missingFpRows = DB::table('penjualan_tokabe')
+                ->whereNull('deleted_at')
+                ->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', '<>', 'Batal');
+                })
+                ->where(function ($q) {
+                    $q->whereNull('jenis_pembayaran')->orWhere('jenis_pembayaran', '<>', 'PO');
+                })
+                ->whereYear('tgl_penjualan', $yearNow)
+                ->when($monthNow !== null, fn ($q) => $q->whereMonth('tgl_penjualan', $monthNow))
+                ->where('ppn', '>', 0)
+                ->where(function ($q) {
+                    $q->whereNull('no_faktur_pajak')->orWhereRaw("TRIM(no_faktur_pajak) = ''");
+                })
+                ->select('id', 'nomor_invoice', 'tgl_penjualan', 'customer', 'total_harga', 'ppn', 'kode_ppn', 'is_telkomsel')
+                ->orderByDesc('tgl_penjualan')
+                ->get();
+
+            foreach ($missingFpRows as $inv) {
+                $totalHarga = (float) ($inv->total_harga ?? 0);
+                $ppnPct = (float) ($inv->ppn ?? 0);
+                $effKode = trim((string) ($inv->kode_ppn ?? ''));
+                if ($effKode === '' && !empty($inv->is_telkomsel)) {
+                    $effKode = '03';
+                }
+                $summary['inv_belum_faktur_list'][] = [
+                    'id' => $inv->id,
+                    'nomor_invoice' => $inv->nomor_invoice ?: ('#' . $inv->id),
+                    'tanggal' => !empty($inv->tgl_penjualan) ? Carbon::parse($inv->tgl_penjualan)->format('d M Y') : '-',
+                    'customer' => trim((string) ($inv->customer ?? '')) ?: '-',
+                    'kode_ppn' => $effKode ?: '01',
+                    'dpp' => $totalHarga,
+                    'ppn_pct' => $ppnPct,
+                    'ppn_nominal' => round($totalHarga * $ppnPct / 100),
+                    'edit_url' => !empty($inv->is_telkomsel)
+                        ? route('edit.inv.telkomsel', $inv->id)
+                        : route('edit.inv.tkb', $inv->id),
+                ];
+            }
+            $summary['inv_belum_faktur_pajak'] = count($summary['inv_belum_faktur_list']);
+        } catch (\Throwable $e) {}
+
+        try {
+            if (Schema::hasColumn('penjualan_tokabe', 'no_bukti_potong_pph')) {
+                $missingBupotRows = DB::table('penjualan_tokabe')
+                    ->whereNull('deleted_at')
+                    ->where(function ($q) {
+                        $q->whereNull('status')->orWhere('status', '<>', 'Batal');
+                    })
+                    ->where(function ($q) {
+                        $q->whereNull('jenis_pembayaran')->orWhere('jenis_pembayaran', '<>', 'PO');
+                    })
+                    ->whereYear('tgl_penjualan', $yearNow)
+                    ->when($monthNow !== null, fn ($q) => $q->whereMonth('tgl_penjualan', $monthNow))
+                    ->where('pph', '>', 0)
+                    ->where(function ($q) {
+                        $q->whereNull('no_bukti_potong_pph')->orWhereRaw("TRIM(no_bukti_potong_pph) = ''");
+                    })
+                    ->select(
+                        'id',
+                        'nomor_invoice',
+                        'tgl_penjualan',
+                        'customer',
+                        'total_harga',
+                        'total_pembayaran',
+                        'ppn',
+                        'pph',
+                        'diskon',
+                        'potongan',
+                        'kode_ppn',
+                        'biaya_express',
+                        'ongkir',
+                        'is_telkomsel'
+                    )
+                    ->orderByDesc('tgl_penjualan')
+                    ->get();
+
+                foreach ($missingBupotRows as $inv) {
+                    $summary['inv_belum_bupot_list'][] = [
+                        'id' => $inv->id,
+                        'nomor_invoice' => $inv->nomor_invoice ?: ('#' . $inv->id),
+                        'tanggal' => !empty($inv->tgl_penjualan) ? Carbon::parse($inv->tgl_penjualan)->format('d M Y') : '-',
+                        'customer' => trim((string) ($inv->customer ?? '')) ?: '-',
+                        'dpp' => (float) ($inv->total_harga ?? 0),
+                        'pph_pct' => (float) ($inv->pph ?? 0),
+                        'pph_nominal' => (float) PenjualanTokabe::calcPphNominal($inv),
+                        'edit_url' => !empty($inv->is_telkomsel)
+                            ? route('edit.inv.telkomsel', $inv->id)
+                            : route('edit.inv.tkb', $inv->id),
+                    ];
+                }
+                $summary['inv_belum_bupot_pph'] = count($summary['inv_belum_bupot_list']);
+            }
+        } catch (\Throwable $e) {}
+
+        // 4. Status SPT Masa (belum dibayar / terlambat) — daftar lengkap SPT
+        try {
+            if (Schema::hasTable('spt_masa')) {
+                $today = Carbon::today();
+                $unpaidSpts = DB::table('spt_masa')
+                    ->whereNull('deleted_at')
+                    ->where('masa_pajak_tahun', $yearNow)
+                    ->whereIn('status', ['Belum Dibayar', 'Menunggu Pembayaran', 'Terlambat'])
+                    ->select(
+                        'id',
+                        'nomor_spt',
+                        'jenis_pajak',
+                        'masa_pajak_bulan',
+                        'masa_pajak_tahun',
+                        'nomor_billing',
+                        'tgl_jatuh_tempo',
+                        'status',
+                        'nominal_pajak'
+                    )
+                    ->orderBy('tgl_jatuh_tempo', 'asc')
+                    ->get();
+
+                $lateCount = 0;
+                $unpaidTotal = 0.0;
+                foreach ($unpaidSpts as $r) {
+                    $nom = (float) ($r->nominal_pajak ?? 0);
+                    $unpaidTotal += $nom;
+                    if (($r->status ?? '') === 'Terlambat') {
+                        $lateCount++;
+                    }
+                    $jtoCarbon = !empty($r->tgl_jatuh_tempo) ? Carbon::parse($r->tgl_jatuh_tempo)->startOfDay() : null;
+                    $daysDiff = $jtoCarbon ? (int) $today->diffInDays($jtoCarbon, false) : null;
+                    $bulanNum = (int) ($r->masa_pajak_bulan ?? 0);
+                    $masaLabel = ($bulanNames[$bulanNum] ?? $bulanNum) . ' ' . ($r->masa_pajak_tahun ?? '');
+
+                    $summary['spt_belum_bayar_list'][] = [
+                        'id' => $r->id,
+                        'nomor_spt' => $r->nomor_spt ?: ('#' . $r->id),
+                        'jenis_pajak' => $r->jenis_pajak ?: '-',
+                        'masa_label' => trim($masaLabel),
+                        'nomor_billing' => $r->nomor_billing ?: '-',
+                        'jto_label' => $jtoCarbon ? $jtoCarbon->format('d M Y') : '-',
+                        'days_diff' => $daysDiff,
+                        'status' => $r->status ?: '-',
+                        'nominal_pajak' => $nom,
+                        'url' => route('spt-masa.index', [
+                            'jenis_pajak' => $r->jenis_pajak,
+                            'masa_pajak_tahun' => $r->masa_pajak_tahun,
+                            'masa_pajak_bulan' => $r->masa_pajak_bulan,
+                        ]),
+                    ];
+                }
+
+                $summary['spt_terlambat_count'] = $lateCount;
+                $summary['spt_belum_bayar_count'] = count($summary['spt_belum_bayar_list']);
+                $summary['spt_belum_bayar_nominal'] = $unpaidTotal;
+            }
+        } catch (\Throwable $e) {}
+
+        // 5. Beban Operasional & Top 3 Kategori Beban bulan berjalan
+        try {
+            if (Schema::hasTable('beban_belanja')) {
+                $summary['beban_ops_bulan'] = (float) DB::table('beban_belanja')
+                    ->whereNull('deleted_at')
+                    ->whereYear('tanggal', $yearNow)
+                    ->when($monthNow !== null, fn ($q) => $q->whereMonth('tanggal', $monthNow))
+                    ->sum('nominal');
+
+                if (Schema::hasTable('kategori_beban')) {
+                    $topRows = DB::table('beban_belanja')
+                        ->join('kategori_beban', 'beban_belanja.kategori_id', '=', 'kategori_beban.id')
+                        ->whereNull('beban_belanja.deleted_at')
+                        ->whereYear('beban_belanja.tanggal', $yearNow)
+                        ->when($monthNow !== null, fn ($q) => $q->whereMonth('beban_belanja.tanggal', $monthNow))
+                        ->selectRaw('kategori_beban.nama_kategori, SUM(COALESCE(beban_belanja.nominal, 0)) as total_nominal')
+                        ->groupBy('kategori_beban.id', 'kategori_beban.nama_kategori')
+                        ->orderByDesc('total_nominal')
+                        ->limit(3)
+                        ->get();
+
+                    $summary['top_beban_kategori'] = $topRows->map(function ($row) {
+                        return [
+                            'nama_kategori' => $row->nama_kategori ?: 'Lainnya',
+                            'total_nominal' => (float) $row->total_nominal,
+                        ];
+                    })->values()->all();
+                }
+            }
+        } catch (\Throwable $e) {}
+
+        $laba = $summary['omzet_dpp_bulan'] - $summary['hpp_pembelian_bulan'] - $summary['beban_ops_bulan'];
+        $summary['estimasi_laba_bulan'] = $laba;
+        $summary['margin_persen'] = $summary['omzet_dpp_bulan'] > 0
+            ? round(($laba / $summary['omzet_dpp_bulan']) * 100, 1)
+            : 0.0;
+
+        return $summary;
+    }
+
+    /**
+     * Aging Piutang Customer (4 bucket + Top 5) & Jadwal Jatuh Tempo Tagihan Vendor + Sisa Anggaran.
+     */
+    private function getAgingAndVendorDueData(): array
+    {
+        $today = Carbon::today();
+        $due14Limit = $today->copy()->addDays(14);
+
+        $data = [
+            'aging_buckets' => [
+                'b0_30' => ['label' => '0–30 Hari', 'count' => 0, 'nominal' => 0.0],
+                'b31_60' => ['label' => '31–60 Hari', 'count' => 0, 'nominal' => 0.0],
+                'b61_90' => ['label' => '61–90 Hari', 'count' => 0, 'nominal' => 0.0],
+                'b90_plus' => ['label' => '> 90 Hari', 'count' => 0, 'nominal' => 0.0],
+            ],
+            'aging_total_nominal' => 0.0,
+            'aging_total_count' => 0,
+            'top_customers' => [],
+            'vendor_overdue_count' => 0,
+            'vendor_overdue_nominal' => 0.0,
+            'vendor_due14_count' => 0,
+            'vendor_due14_nominal' => 0.0,
+            'vendor_upcoming' => [],
+            'total_sisa_anggaran' => 0.0,
+        ];
+
+        // 1. Aging Piutang Customer
+        try {
+            $unpaidInvoices = DB::table('penjualan_tokabe')
+                ->whereNull('deleted_at')
+                ->where('status', 'Belum Lunas')
+                ->where('sisa_pembayaran', '>', 0)
+                ->where(function ($q) {
+                    $q->whereNull('jenis_pembayaran')->orWhere('jenis_pembayaran', '<>', 'PO');
+                })
+                ->select('customer', 'tgl_penjualan', 'sisa_pembayaran')
+                ->get();
+
+            $customerMap = [];
+
+            foreach ($unpaidInvoices as $inv) {
+                $sisa = (float) ($inv->sisa_pembayaran ?? 0);
+                if ($sisa <= 0) {
+                    continue;
+                }
+
+                $days = 0;
+                if (!empty($inv->tgl_penjualan)) {
+                    $invDate = Carbon::parse($inv->tgl_penjualan)->startOfDay();
+                    $days = max(0, $invDate->diffInDays($today, false));
+                }
+
+                if ($days <= 30) {
+                    $bucketKey = 'b0_30';
+                } elseif ($days <= 60) {
+                    $bucketKey = 'b31_60';
+                } elseif ($days <= 90) {
+                    $bucketKey = 'b61_90';
+                } else {
+                    $bucketKey = 'b90_plus';
+                }
+
+                $data['aging_buckets'][$bucketKey]['count']++;
+                $data['aging_buckets'][$bucketKey]['nominal'] += $sisa;
+                $data['aging_total_count']++;
+                $data['aging_total_nominal'] += $sisa;
+
+                $custName = trim((string) ($inv->customer ?? ''));
+                if ($custName === '') {
+                    $custName = 'Tanpa Nama';
+                }
+                if (!isset($customerMap[$custName])) {
+                    $customerMap[$custName] = [
+                        'customer' => $custName,
+                        'invoice_count' => 0,
+                        'max_days' => 0,
+                        'total_sisa' => 0.0,
+                    ];
+                }
+                $customerMap[$custName]['invoice_count']++;
+                $customerMap[$custName]['max_days'] = max($customerMap[$custName]['max_days'], (int) $days);
+                $customerMap[$custName]['total_sisa'] += $sisa;
+            }
+
+            usort($customerMap, fn ($a, $b) => $b['total_sisa'] <=> $a['total_sisa']);
+            $data['top_customers'] = array_values($customerMap);
+        } catch (\Throwable $e) {}
+
+        // 2. Jadwal Jatuh Tempo Tagihan Vendor
+        try {
+            $unpaidVendor = DB::table('pembelian')
+                ->join('vendor', 'pembelian.id_vendor', '=', 'vendor.id')
+                ->where('pembelian.status', '<>', 'Lunas')
+                ->where('pembelian.status', '<>', 'Batal')
+                ->where('pembelian.sisa', '>', 0)
+                ->selectRaw("vendor.nama_vendor, pembelian.nomor_inv, pembelian.sisa, COALESCE(pembelian.tanggal_jto, pembelian.tgl_jto, pembelian.tanggal) as jto")
+                ->orderByRaw("COALESCE(pembelian.tanggal_jto, pembelian.tgl_jto, pembelian.tanggal) ASC")
+                ->get();
+
+            foreach ($unpaidVendor as $row) {
+                $sisa = (float) ($row->sisa ?? 0);
+                $jtoDate = !empty($row->jto) ? Carbon::parse($row->jto)->startOfDay() : $today->copy();
+                $daysDiff = $today->diffInDays($jtoDate, false); // negatif = overdue
+
+                if ($jtoDate->lt($today)) {
+                    $data['vendor_overdue_count']++;
+                    $data['vendor_overdue_nominal'] += $sisa;
+                } elseif ($jtoDate->lte($due14Limit)) {
+                    $data['vendor_due14_count']++;
+                    $data['vendor_due14_nominal'] += $sisa;
+                }
+
+                $data['vendor_upcoming'][] = [
+                    'vendor' => $row->nama_vendor ?: 'Vendor',
+                    'nomor_inv' => $row->nomor_inv ?: '-',
+                    'jto' => $jtoDate->format('d M Y'),
+                    'days_diff' => (int) $daysDiff,
+                    'sisa' => $sisa,
+                ];
+            }
+        } catch (\Throwable $e) {}
+
+        // 3. Total Sisa Anggaran Aktif
+        try {
+            if (Schema::hasTable('budget')) {
+                $data['total_sisa_anggaran'] = (float) DB::table('budget')
+                    ->whereNull('deleted_at')
+                    ->sum('anggaran');
+            }
+        } catch (\Throwable $e) {}
+
+        return $data;
+    }
+
+    /**
+     * Antrian Approval Pending untuk Pemilik / Developer (tanpa cache agar responsif).
+     */
+    private function getPendingApprovalsSummary(): array
+    {
+        if (!Auth::check() || !Auth::user()->isPemilikOrDev()) {
+            return ['is_owner' => false, 'total' => 0, 'items' => []];
+        }
+
+        $invCount = 0;
+        try {
+            if (Schema::hasTable('invoice_approval_requests')) {
+                $invCount += (int) DB::table('invoice_approval_requests')->where('status', 'Pending')->count();
+            }
+            if (Schema::hasTable('invoice_bulk_requests')) {
+                $invCount += (int) DB::table('invoice_bulk_requests')->where('status', 'Pending')->count();
+            }
+        } catch (\Throwable $e) {}
+
+        $pembelianCount = 0;
+        try {
+            if (Schema::hasTable('pembelian')) {
+                $pembelianCount += (int) DB::table('pembelian')->where('approval', 'Pending')->count();
+            }
+            if (Schema::hasTable('pembelian_pembayaran')) {
+                $pembelianCount += (int) DB::table('pembelian_pembayaran')->where('status_approval', 'Pending')->count();
+            }
+        } catch (\Throwable $e) {}
+
+        $sptCount = 0;
+        try {
+            if (Schema::hasTable('spt_masa')) {
+                $sptCount = (int) DB::table('spt_masa')
+                    ->whereNull('deleted_at')
+                    ->where(function ($q) {
+                        $q->where('request_status', 'Pending')->orWhere('approval', 'Pending');
+                    })
+                    ->count();
+            }
+        } catch (\Throwable $e) {}
+
+        $sphCount = 0;
+        try {
+            if (Schema::hasTable('sph')) {
+                $sphCount = (int) DB::table('sph')->where('request_status', 'Pending')->count();
+            }
+        } catch (\Throwable $e) {}
+
+        $splCount = 0;
+        try {
+            if (Schema::hasTable('spl')) {
+                $splCount = (int) DB::table('spl')
+                    ->whereNull('deleted_at')
+                    ->where('request_status', 'Pending')
+                    ->count();
+            }
+        } catch (\Throwable $e) {}
+
+        $items = [
+            ['label' => 'Invoice Keluar', 'count' => $invCount, 'url' => route('list_invoice_tokabe'), 'icon' => 'ri-file-list-3-line'],
+            ['label' => 'Pembelian & Cicilan', 'count' => $pembelianCount, 'url' => route('pembelian.index'), 'icon' => 'ri-shopping-bag-3-line'],
+            ['label' => 'SPT Masa', 'count' => $sptCount, 'url' => route('spt-masa.approval.page'), 'icon' => 'ri-scales-3-line'],
+            ['label' => 'SPH', 'count' => $sphCount, 'url' => route('sph.index'), 'icon' => 'ri-mail-send-line'],
+            ['label' => 'SPL', 'count' => $splCount, 'url' => route('spl.index'), 'icon' => 'ri-file-text-line'],
+        ];
+
+        $total = $invCount + $pembelianCount + $sptCount + $sphCount + $splCount;
+
+        return [
+            'is_owner' => true,
+            'total' => $total,
+            'items' => $items,
+        ];
+    }
+
+    /**
+     * Widget Top 10 Customer, Performa Sales (`nama_sales`), & Statistik SPH.
+     */
+    private function getCustomerSalesSphData(?int $selectedMonth, int $selectedYear): array
+    {
+        $now = Carbon::now();
+        $bulanNames = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $periodeLabel = $selectedMonth !== null
+            ? (($bulanNames[$selectedMonth] ?? $selectedMonth) . ' ' . $selectedYear)
+            : ('Semua Bulan ' . $selectedYear);
+
+        $data = [
+            'periode_label' => $periodeLabel,
+            'total_omzet' => 0.0,
+            'total_invoice_periode' => 0,
+            'top_customers' => [],
+            'order_by_breakdown' => [],
+            'sales_by_name' => [],
+            'admin_performance' => [],
+            'sales_performance' => [],
+            'sph_total' => 0,
+            'sph_aktif' => 0,
+            'sph_batal' => 0,
+            'sph_pending' => 0,
+            'spb_total' => 0,
+            'spb_aktif' => 0,
+            'spb_batal' => 0,
+            'spj_total' => 0,
+            'spl_total' => 0,
+            'surat_total_periode' => 0,
+            'recent_surat' => [],
+            'recent_sph' => [],
+        ];
+
+        // 1. Top 10 Customer, Sumber Order (order_by), Nama Sales, & PIC Admin dari penjualan_tokabe
+        try {
+            $orderChannels = ['Procurement', 'WhatsApp', 'Sales'];
+            if (Schema::hasTable('order')) {
+                $dbChannels = DB::table('order')->pluck('order_by')->filter()->values()->all();
+                foreach ($dbChannels as $ch) {
+                    $chTrim = trim((string) $ch);
+                    if ($chTrim !== '' && !in_array($chTrim, $orderChannels, true)) {
+                        $orderChannels[] = $chTrim;
+                    }
+                }
+            }
+
+            $orderMap = [];
+            foreach ($orderChannels as $ch) {
+                $orderMap[$ch] = [
+                    'channel' => $ch,
+                    'invoice_count' => 0,
+                    'lunas_count' => 0,
+                    'total_omzet' => 0.0,
+                ];
+            }
+
+            $rows = DB::table('penjualan_tokabe')
+                ->leftJoin('users', 'penjualan_tokabe.admin', '=', 'users.id')
+                ->whereNull('penjualan_tokabe.deleted_at')
+                ->where(function ($q) {
+                    $q->whereNull('penjualan_tokabe.status')->orWhere('penjualan_tokabe.status', '<>', 'Batal');
+                })
+                ->where(function ($q) {
+                    $q->whereNull('penjualan_tokabe.jenis_pembayaran')->orWhere('penjualan_tokabe.jenis_pembayaran', '<>', 'PO');
+                })
+                ->whereYear('penjualan_tokabe.tgl_penjualan', $selectedYear)
+                ->when($selectedMonth !== null, fn ($q) => $q->whereMonth('penjualan_tokabe.tgl_penjualan', $selectedMonth))
+                ->select(
+                    'penjualan_tokabe.customer',
+                    'penjualan_tokabe.order_by',
+                    'penjualan_tokabe.nama_sales',
+                    'penjualan_tokabe.total_harga',
+                    'penjualan_tokabe.status',
+                    'users.nama as admin_nama'
+                )
+                ->get();
+
+            $customerMap = [];
+            $salesMap = [];
+            $adminMap = [];
+            $totalOmzet = 0.0;
+
+            foreach ($rows as $row) {
+                $omzet = (float) ($row->total_harga ?? 0);
+                $isLunas = ($row->status ?? '') === 'Lunas';
+                $totalOmzet += $omzet;
+                $data['total_invoice_periode']++;
+
+                // Customer
+                $custKey = trim((string) ($row->customer ?? ''));
+                if ($custKey === '') {
+                    $custKey = 'Tanpa Nama';
+                }
+                if (!isset($customerMap[$custKey])) {
+                    $customerMap[$custKey] = [
+                        'customer' => $custKey,
+                        'invoice_count' => 0,
+                        'total_omzet' => 0.0,
+                        'total_lunas' => 0.0,
+                    ];
+                }
+                $customerMap[$custKey]['invoice_count']++;
+                $customerMap[$custKey]['total_omzet'] += $omzet;
+                if ($isLunas) {
+                    $customerMap[$custKey]['total_lunas'] += $omzet;
+                }
+
+                // Order By normalization (Procurement, WhatsApp, Sales, dll.)
+                $rawOrder = trim((string) ($row->order_by ?? ''));
+                if ($rawOrder === '') {
+                    $orderKey = 'Lainnya';
+                } elseif (stripos($rawOrder, 'whatsapp') !== false) {
+                    $orderKey = 'WhatsApp';
+                } elseif (stripos($rawOrder, 'procurement') !== false) {
+                    $orderKey = 'Procurement';
+                } elseif (stripos($rawOrder, 'sales') !== false) {
+                    $orderKey = 'Sales';
+                } else {
+                    $orderKey = $rawOrder;
+                }
+                if (!isset($orderMap[$orderKey])) {
+                    $orderMap[$orderKey] = [
+                        'channel' => $orderKey,
+                        'invoice_count' => 0,
+                        'lunas_count' => 0,
+                        'total_omzet' => 0.0,
+                    ];
+                }
+                $orderMap[$orderKey]['invoice_count']++;
+                if ($isLunas) {
+                    $orderMap[$orderKey]['lunas_count']++;
+                }
+                $orderMap[$orderKey]['total_omzet'] += $omzet;
+
+                // Sales by name (hanya yang terisi valid)
+                $salesKey = trim((string) ($row->nama_sales ?? ''));
+                if ($salesKey !== '' && $salesKey !== '-') {
+                    if (!isset($salesMap[$salesKey])) {
+                        $salesMap[$salesKey] = [
+                            'sales' => $salesKey,
+                            'invoice_count' => 0,
+                            'lunas_count' => 0,
+                            'total_omzet' => 0.0,
+                        ];
+                    }
+                    $salesMap[$salesKey]['invoice_count']++;
+                    if ($isLunas) {
+                        $salesMap[$salesKey]['lunas_count']++;
+                    }
+                    $salesMap[$salesKey]['total_omzet'] += $omzet;
+                }
+
+                // PIC / Admin
+                $adminKey = trim((string) ($row->admin_nama ?? ''));
+                if ($adminKey === '') {
+                    $adminKey = 'Tanpa Admin';
+                }
+                if (!isset($adminMap[$adminKey])) {
+                    $adminMap[$adminKey] = [
+                        'admin' => $adminKey,
+                        'invoice_count' => 0,
+                        'lunas_count' => 0,
+                        'total_omzet' => 0.0,
+                    ];
+                }
+                $adminMap[$adminKey]['invoice_count']++;
+                if ($isLunas) {
+                    $adminMap[$adminKey]['lunas_count']++;
+                }
+                $adminMap[$adminKey]['total_omzet'] += $omzet;
+            }
+
+            $data['total_omzet'] = $totalOmzet;
+
+            foreach ($customerMap as &$c) {
+                $c['share_persen'] = $totalOmzet > 0 ? round(($c['total_omzet'] / $totalOmzet) * 100, 1) : 0.0;
+            }
+            unset($c);
+            usort($customerMap, fn ($a, $b) => $b['total_omzet'] <=> $a['total_omzet']);
+            $data['top_customers'] = array_slice(array_values($customerMap), 0, 10);
+
+            foreach ($orderMap as &$o) {
+                $o['share_persen'] = $totalOmzet > 0 ? round(($o['total_omzet'] / $totalOmzet) * 100, 1) : 0.0;
+            }
+            unset($o);
+            usort($orderMap, function ($a, $b) {
+                if ($b['total_omzet'] !== $a['total_omzet']) {
+                    return $b['total_omzet'] <=> $a['total_omzet'];
+                }
+                return strcmp($a['channel'], $b['channel']);
+            });
+            $data['order_by_breakdown'] = array_values($orderMap);
+
+            foreach ($salesMap as &$s) {
+                $s['share_persen'] = $totalOmzet > 0 ? round(($s['total_omzet'] / $totalOmzet) * 100, 1) : 0.0;
+            }
+            unset($s);
+            usort($salesMap, fn ($a, $b) => $b['total_omzet'] <=> $a['total_omzet']);
+            $data['sales_by_name'] = array_values($salesMap);
+            $data['sales_performance'] = $data['sales_by_name'];
+
+            foreach ($adminMap as &$a) {
+                $a['share_persen'] = $totalOmzet > 0 ? round(($a['total_omzet'] / $totalOmzet) * 100, 1) : 0.0;
+            }
+            unset($a);
+            usort($adminMap, fn ($a, $b) => $b['total_omzet'] <=> $a['total_omzet']);
+            $data['admin_performance'] = array_values($adminMap);
+        } catch (\Throwable $e) {}
+
+        // 2. Ringkasan 4 Jenis Surat (SPH, SPB, SPJ, SPL) — konsisten 100% mengikuti periode filter
+        $recentSuratPool = [];
+
+        // 2a. SPH (Surat Penawaran Harga)
+        try {
+            if (Schema::hasTable('sph')) {
+                $hasSphStatus = Schema::hasColumn('sph', 'status');
+                $hasSphReqStatus = Schema::hasColumn('sph', 'request_status');
+                $sphCols = ['nomor_sph', 'tujuan_instansi', 'perihal'];
+                $sphCols[] = DB::raw('COALESCE(tanggal_sph, DATE(created_at)) as ref_date');
+                if ($hasSphStatus) $sphCols[] = 'status';
+                if ($hasSphReqStatus) $sphCols[] = 'request_status';
+
+                $sphRows = DB::table('sph')
+                    ->whereRaw('YEAR(COALESCE(tanggal_sph, DATE(created_at))) = ?', [$selectedYear])
+                    ->when($selectedMonth !== null, fn ($q) => $q->whereRaw('MONTH(COALESCE(tanggal_sph, DATE(created_at))) = ?', [$selectedMonth]))
+                    ->select($sphCols)
+                    ->orderByRaw('COALESCE(tanggal_sph, DATE(created_at)) DESC')
+                    ->orderByDesc('id')
+                    ->get();
+
+                $data['sph_total'] = $sphRows->count();
+                foreach ($sphRows as $sr) {
+                    $st = $hasSphStatus ? (string) ($sr->status ?? 'Aktif') : 'Aktif';
+                    if ($st === 'Batal') {
+                        $data['sph_batal']++;
+                    } else {
+                        $data['sph_aktif']++;
+                    }
+                    if ($hasSphReqStatus && ($sr->request_status ?? '') === 'Pending') {
+                        $data['sph_pending']++;
+                    }
+                    $refDate = !empty($sr->ref_date) ? Carbon::parse($sr->ref_date) : null;
+                    $recentSuratPool[] = [
+                        'tipe' => 'SPH',
+                        'nomor' => $sr->nomor_sph ?: '-',
+                        'tujuan' => trim((string) ($sr->tujuan_instansi ?? '')) ?: (trim((string) ($sr->perihal ?? '')) ?: '-'),
+                        'tanggal' => $refDate ? $refDate->format('d M Y') : '-',
+                        'sort_date' => $refDate ? $refDate->format('Y-m-d') : '0000-00-00',
+                        'status' => $st,
+                        'url' => route('sph.index'),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {}
+
+        // 2b. SPB (Surat Pengiriman Barang)
+        try {
+            if (Schema::hasTable('spb')) {
+                $spbRows = DB::table('spb')
+                    ->whereYear('created_at', $selectedYear)
+                    ->when($selectedMonth !== null, fn ($q) => $q->whereMonth('created_at', $selectedMonth))
+                    ->select('id', 'nama_spb', 'perusahaan', 'customer', 'status', 'created_at')
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->get();
+
+                $data['spb_total'] = $spbRows->count();
+                foreach ($spbRows as $sr) {
+                    $st = (string) ($sr->status ?? 'Aktif');
+                    if ($st === 'Batal') {
+                        $data['spb_batal']++;
+                    } else {
+                        $data['spb_aktif']++;
+                    }
+                    $refDate = !empty($sr->created_at) ? Carbon::parse($sr->created_at) : null;
+                    $recentSuratPool[] = [
+                        'tipe' => 'SPB',
+                        'nomor' => 'SPB #' . $sr->id,
+                        'tujuan' => trim((string) ($sr->perusahaan ?? '')) ?: (trim((string) ($sr->customer ?? '')) ?: '-'),
+                        'tanggal' => $refDate ? $refDate->format('d M Y') : '-',
+                        'sort_date' => $refDate ? $refDate->format('Y-m-d') : '0000-00-00',
+                        'status' => $st,
+                        'url' => route('daftar-spb'),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {}
+
+        // 2c. SPJ (Surat Perintah Jalan)
+        try {
+            if (Schema::hasTable('spj')) {
+                $spjRows = DB::table('spj')
+                    ->whereRaw('YEAR(COALESCE(tanggal_tugas, DATE(created_at))) = ?', [$selectedYear])
+                    ->when($selectedMonth !== null, fn ($q) => $q->whereRaw('MONTH(COALESCE(tanggal_tugas, DATE(created_at))) = ?', [$selectedMonth]))
+                    ->select('nomor_spj', 'perusahaan', 'tujuan', 'status', DB::raw('COALESCE(tanggal_tugas, DATE(created_at)) as ref_date'))
+                    ->orderByRaw('COALESCE(tanggal_tugas, DATE(created_at)) DESC')
+                    ->orderByDesc('id')
+                    ->get();
+
+                $data['spj_total'] = $spjRows->count();
+                foreach ($spjRows as $sr) {
+                    $refDate = !empty($sr->ref_date) ? Carbon::parse($sr->ref_date) : null;
+                    $recentSuratPool[] = [
+                        'tipe' => 'SPJ',
+                        'nomor' => $sr->nomor_spj ?: '-',
+                        'tujuan' => trim((string) ($sr->perusahaan ?? '')) ?: (trim((string) ($sr->tujuan ?? '')) ?: '-'),
+                        'tanggal' => $refDate ? $refDate->format('d M Y') : '-',
+                        'sort_date' => $refDate ? $refDate->format('Y-m-d') : '0000-00-00',
+                        'status' => (string) ($sr->status ?? 'Aktif'),
+                        'url' => route('spj.index'),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {}
+
+        // 2d. SPL (Surat Lainnya)
+        try {
+            if (Schema::hasTable('spl')) {
+                $hasSplSoftDel = Schema::hasColumn('spl', 'deleted_at');
+                $splQuery = DB::table('spl')
+                    ->when($hasSplSoftDel, fn ($q) => $q->whereNull('deleted_at'))
+                    ->whereRaw('YEAR(COALESCE(tanggal, DATE(created_at))) = ?', [$selectedYear])
+                    ->when($selectedMonth !== null, fn ($q) => $q->whereRaw('MONTH(COALESCE(tanggal, DATE(created_at))) = ?', [$selectedMonth]))
+                    ->select('nomor_spl', 'kepada_yth', 'hal', 'status', DB::raw('COALESCE(tanggal, DATE(created_at)) as ref_date'))
+                    ->orderByRaw('COALESCE(tanggal, DATE(created_at)) DESC')
+                    ->orderByDesc('id');
+
+                $splRows = $splQuery->get();
+                $data['spl_total'] = $splRows->count();
+                foreach ($splRows as $sr) {
+                    $refDate = !empty($sr->ref_date) ? Carbon::parse($sr->ref_date) : null;
+                    $recentSuratPool[] = [
+                        'tipe' => 'SPL',
+                        'nomor' => $sr->nomor_spl ?: '-',
+                        'tujuan' => trim((string) ($sr->kepada_yth ?? '')) ?: (trim((string) ($sr->hal ?? '')) ?: '-'),
+                        'tanggal' => $refDate ? $refDate->format('d M Y') : '-',
+                        'sort_date' => $refDate ? $refDate->format('Y-m-d') : '0000-00-00',
+                        'status' => (string) ($sr->status ?? 'Aktif'),
+                        'url' => route('spl.index'),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {}
+
+        $data['surat_total_periode'] = $data['sph_total'] + $data['spb_total'] + $data['spj_total'] + $data['spl_total'];
+        usort($recentSuratPool, fn ($a, $b) => strcmp($b['sort_date'], $a['sort_date']));
+        $data['recent_surat'] = array_slice($recentSuratPool, 0, 5);
+        $data['recent_sph'] = $data['recent_surat'];
+
+        return $data;
     }
 }
 

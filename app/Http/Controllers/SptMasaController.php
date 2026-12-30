@@ -293,6 +293,7 @@ class SptMasaController extends Controller
 
         // 2. Data Pembelian Vendor (Pajak Masukan - Bagian II & PPh 23 Terutang)
         $pembelians = Pembelian::with('vendor')
+            ->withSum('barang', 'total')
             ->whereYear('tanggal', $tahun)
             ->whereMonth('tanggal', $bulan)
             ->where(function ($q) {
@@ -314,7 +315,10 @@ class SptMasaController extends Controller
         foreach ($pembelians as $p) {
             $ppnNom = (float) ($p->ppn_nominal ?? 0);
             $pphNom = (float) ($p->pph_nominal ?? 0);
-            $dppPembelian = max(0, (float) $p->jumlah_harga - $ppnNom + $pphNom);
+            $barangSubtotal = (float) ($p->barang_sum_total ?? 0);
+            $dppPembelian = $barangSubtotal > 0
+                ? $barangSubtotal
+                : max(0, (float) $p->jumlah_harga - $ppnNom);
 
             if ($ppnNom > 0) {
                 $canCredit = $p->is_ppn_kredit === null ? true : (bool) $p->is_ppn_kredit;
@@ -329,7 +333,7 @@ class SptMasaController extends Controller
                     $iibPpnMasukan += (int) round($ppnNom);
                 }
             } else {
-                $iihPerolehanNonKredit += (int) round((float) $p->jumlah_harga);
+                $iihPerolehanNonKredit += (int) round($dppPembelian);
             }
 
             if ($pphNom > 0) {

@@ -596,7 +596,7 @@
                                         @endif
                                         @if(($item->pph_nominal ?? 0) > 0)
                                             <span class="badge py-0.5 px-1.5 fs-10 fw-medium" style="background: rgba(244, 63, 94, 0.1); color: #FB7185; border: 1px solid rgba(244, 63, 94, 0.25);" title="PPh {{ $item->pph_persen }}%">
-                                                PPh -Rp {{ number_format($item->pph_nominal, 0, ',', '.') }}
+                                                PPh Rp {{ number_format($item->pph_nominal, 0, ',', '.') }}
                                             </span>
                                         @endif
                                     </div>

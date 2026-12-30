@@ -186,7 +186,7 @@
                     @if(($pembelian->pph_nominal ?? 0) > 0)
                         <div class="d-flex justify-content-between text-muted fs-13 mb-2">
                             <span>PPh ({{ $pembelian->pph_persen }}%)</span>
-                            <span class="text-danger fw-semibold">- Rp {{ number_format($pembelian->pph_nominal, 0, ',', '.') }}</span>
+                            <span class="text-danger fw-semibold">Rp {{ number_format($pembelian->pph_nominal, 0, ',', '.') }}</span>
                         </div>
                     @endif
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">

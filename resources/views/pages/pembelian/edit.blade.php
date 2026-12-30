@@ -380,9 +380,9 @@
                   <div class="input-group">
                     <input type="number" name="pph_persen" id="pph_persen" class="form-control" value="{{ old('pph_persen', $pembelian->pph_persen ?? 2) }}" min="0" max="100" step="0.1" oninput="hitungRingkasan()">
                     <span class="input-group-text">%</span>
-                    <span class="input-group-text fw-semibold" id="pph-nominal-badge">- Rp 0</span>
+                    <span class="input-group-text fw-semibold" id="pph-nominal-badge">Rp 0</span>
                   </div>
-                  <small class="text-helper">Nominal PPh (potongan Pajak Penghasilan dari pembayaran ke vendor)</small>
+                  <small class="text-helper">Nominal PPh (dicatat untuk kewajiban setor PPh 23, tidak mengurangi Total Pembayaran)</small>
                 </div>
               </div>
             </div>
@@ -521,12 +521,16 @@
                       <td class="text-end summary-value" id="summary-ppn">+ Rp 0</td>
                     </tr>
                     <tr id="summary-pph-row" style="display: none;">
-                      <td class="summary-label">PPh (-)</td>
-                      <td class="text-end summary-value" style="color: #FB7185;" id="summary-pph">- Rp 0</td>
+                      <td class="summary-label">PPh (Info / Setor)</td>
+                      <td class="text-end summary-value" style="color: #FBBF24;" id="summary-pph">Rp 0</td>
                     </tr>
                     <tr class="summary-highlight">
                       <td class="summary-label">Total Pembayaran</td>
                       <td class="text-end summary-value" id="summary-total">Rp 0</td>
+                    </tr>
+                    <tr id="summary-net-vendor-row" style="display: none;">
+                      <td class="summary-label small text-muted">Estimasi Net Vendor (Total - PPh)</td>
+                      <td class="text-end small text-muted fw-medium" id="summary-net-vendor">Rp 0</td>
                     </tr>
                     <tr>
                       <td class="summary-label align-middle">Terbayar</td>
@@ -689,24 +693,28 @@
     hitungRingkasan();
   }
 
+  function hitungPajakPembelian(subtotal, jenis) {
+    const ppnPersen = (jenis === 'Barang' || jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
+      ? (parseFloat(document.getElementById('ppn_persen').value) || 0) : 0;
+    const pphPersen = (jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
+      ? (parseFloat(document.getElementById('pph_persen').value) || 0) : 0;
+    const ppnNominal = Math.round(subtotal * ppnPersen / 100);
+    const pphNominal = Math.round(subtotal * pphPersen / 100);
+    const total = Math.max(0, subtotal + ppnNominal);
+    const netVendor = Math.max(0, total - pphNominal);
+    return { dpp: subtotal, ppnNominal, pphNominal, total, netVendor };
+  }
+
   function hitungRingkasan() {
     const subtotal = getSubtotalHarga();
     const jenis = document.getElementById('jenis_invoice').value;
-
-    let ppnPersen = (jenis === 'Barang' || jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
-      ? (parseFloat(document.getElementById('ppn_persen').value) || 0) : 0;
-    let pphPersen = (jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
-      ? (parseFloat(document.getElementById('pph_persen').value) || 0) : 0;
-
-    let ppnNominal = Math.round(subtotal * ppnPersen / 100);
-    let pphNominal = Math.round(subtotal * pphPersen / 100);
-    let total = Math.max(0, subtotal + ppnNominal - pphNominal);
+    const { ppnNominal, pphNominal, total, netVendor } = hitungPajakPembelian(subtotal, jenis);
 
     const ppnBadge = document.getElementById('ppn-nominal-badge');
     if (ppnBadge) ppnBadge.textContent = '+ Rp ' + formatRp(ppnNominal);
 
     const pphBadge = document.getElementById('pph-nominal-badge');
-    if (pphBadge) pphBadge.textContent = '- Rp ' + formatRp(pphNominal);
+    if (pphBadge) pphBadge.textContent = 'Rp ' + formatRp(pphNominal);
 
     // Update status & terbayar
     const statusEl = document.getElementById('status_pembelian');
@@ -739,10 +747,21 @@
     if (ppnSummaryEl) ppnSummaryEl.textContent = '+ Rp ' + formatRp(ppnNominal);
 
     const pphSummaryEl = document.getElementById('summary-pph');
-    if (pphSummaryEl) pphSummaryEl.textContent = '- Rp ' + formatRp(pphNominal);
+    if (pphSummaryEl) pphSummaryEl.textContent = 'Rp ' + formatRp(pphNominal);
 
     const totalSummaryEl = document.getElementById('summary-total');
     if (totalSummaryEl) totalSummaryEl.textContent = 'Rp ' + formatRp(total);
+
+    const netVendorRow = document.getElementById('summary-net-vendor-row');
+    const netVendorEl = document.getElementById('summary-net-vendor');
+    if (netVendorRow && netVendorEl) {
+      if (pphNominal > 0) {
+        netVendorRow.style.display = 'table-row';
+        netVendorEl.textContent = 'Rp ' + formatRp(netVendor);
+      } else {
+        netVendorRow.style.display = 'none';
+      }
+    }
 
     const sisaEl = document.getElementById('summary-sisa');
     if (sisaEl) {
@@ -756,13 +775,7 @@
     const status = statusEl ? statusEl.value : 'Cicil';
     const subtotal = getSubtotalHarga();
     const jenis = document.getElementById('jenis_invoice').value;
-    let ppnPersen = (jenis === 'Barang' || jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
-      ? (parseFloat(document.getElementById('ppn_persen').value) || 0) : 0;
-    let pphPersen = (jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
-      ? (parseFloat(document.getElementById('pph_persen').value) || 0) : 0;
-    let ppnNominal = Math.round(subtotal * ppnPersen / 100);
-    let pphNominal = Math.round(subtotal * pphPersen / 100);
-    let total = Math.max(0, subtotal + ppnNominal - pphNominal);
+    const { total } = hitungPajakPembelian(subtotal, jenis);
 
     const terbayarInput = document.getElementById('terbayar');
 
@@ -792,13 +805,7 @@
   function handleTerbayarChange() {
     const subtotal = getSubtotalHarga();
     const jenis = document.getElementById('jenis_invoice').value;
-    let ppnPersen = (jenis === 'Barang' || jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
-      ? (parseFloat(document.getElementById('ppn_persen').value) || 0) : 0;
-    let pphPersen = (jenis === 'Jasa' || jenis === 'Barang dan Jasa' || jenis === 'Jasa Iklan')
-      ? (parseFloat(document.getElementById('pph_persen').value) || 0) : 0;
-    let ppnNominal = Math.round(subtotal * ppnPersen / 100);
-    let pphNominal = Math.round(subtotal * pphPersen / 100);
-    let total = Math.max(0, subtotal + ppnNominal - pphNominal);
+    const { total } = hitungPajakPembelian(subtotal, jenis);
 
     const terbayarInput = document.getElementById('terbayar');
     let terbayar = terbayarInput ? parseRibuan(terbayarInput.value) : 0;

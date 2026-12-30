@@ -39,7 +39,10 @@ class PembelianExport implements FromCollection, WithHeadings, ShouldAutoSize
     {
         $totalDpp = 0.0;
         $rows = $this->pembelian->map(function ($item, $index) use (&$totalDpp) {
-            $dpp = max(0, (float) ($item->jumlah_harga ?? 0) - (float) ($item->ppn_nominal ?? 0) + (float) ($item->pph_nominal ?? 0));
+            $barangSubtotal = $item->relationLoaded('barang') ? (float) $item->barang->sum('total') : 0.0;
+            $dpp = $barangSubtotal > 0
+                ? $barangSubtotal
+                : max(0, (float) ($item->jumlah_harga ?? 0) - (float) ($item->ppn_nominal ?? 0));
             $totalDpp += $dpp;
             return [
                 $index + 1,
