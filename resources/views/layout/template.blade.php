@@ -2438,6 +2438,98 @@
     </div>
     {{-- @extends('layout.customizer') --}}
 
+    {{-- OVERLAY TRANSISI TEMA: ROKET & ASTRONOT + ASAP PENUH LAYAR (100% VEKTOR) --}}
+    <div id="tkb-launch-overlay" class="tkb-launch-overlay" aria-hidden="true">
+        {{-- Asap tebal yang keluar dari roket & astronot (di-generate dinamis oleh JS) --}}
+        <div id="tkb-clouds-layer" class="tkb-clouds-layer"></div>
+
+        {{-- Roket & Astronot Full-Color Vektor Tajam --}}
+        <div class="tkb-launch-hero">
+            <svg class="tkb-launch-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="tkbRocketBody" x1="138" y1="70" x2="188" y2="170" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="55%" stop-color="#E2E8F0"/>
+                        <stop offset="100%" stop-color="#94A3B8"/>
+                    </linearGradient>
+                    <linearGradient id="tkbSuitGrad" x1="40" y1="68" x2="112" y2="165" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="100%" stop-color="#CBD5E1"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- ==== ROKET FULL COLOR ==== -->
+                <g transform="translate(8,0)">
+                    <!-- Api roket 3 lapis -->
+                    <g class="tkb-rocket-flame">
+                        <path d="M142 164 C142 192, 160 222, 160 222 C160 222, 178 192, 178 164 Z" class="tkb-flame-outer"/>
+                        <path d="M148 164 C148 184, 160 206, 160 206 C160 206, 172 184, 172 164 Z" class="tkb-flame-mid"/>
+                        <path d="M153 164 C153 176, 160 190, 160 190 C160 190, 167 176, 167 164 Z" class="tkb-flame-core"/>
+                    </g>
+                    <!-- Sirip roket -->
+                    <path d="M136 130 L114 162 L140 156 Z" class="tkb-accent-fill tkb-suit-outline" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M184 130 L206 162 L180 156 Z" class="tkb-accent-fill tkb-suit-outline" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Nozel bawah -->
+                    <rect x="145" y="156" width="30" height="10" rx="3" fill="#334155" class="tkb-suit-outline" stroke-width="2.5"/>
+                    <!-- Badan roket -->
+                    <path d="M160 44 C132 76, 132 126, 138 158 L182 158 C188 126, 188 76, 160 44 Z" fill="url(#tkbRocketBody)" class="tkb-suit-outline" stroke-width="3.2" stroke-linejoin="round"/>
+                    <!-- Kerucut hidung roket berwarna -->
+                    <path d="M160 44 C147 60, 141 72, 139 80 L181 80 C179 72, 173 60, 160 44 Z" class="tkb-accent-fill tkb-suit-outline" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Strip hijau bawah -->
+                    <path d="M136 140 L184 140 L182 150 L138 150 Z" class="tkb-accent-fill"/>
+                    <!-- Jendela kaca porthole -->
+                    <circle cx="160" cy="108" r="14" fill="#334155" class="tkb-suit-outline" stroke-width="2.5"/>
+                    <circle cx="160" cy="108" r="9.5" fill="#0EA5E9"/>
+                    <path d="M155 104 C157 101, 161 101, 163 103" stroke="#E0F2FE" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- Sirip tengah -->
+                    <path d="M157 128 L163 128 L163 160 L160 165 L157 160 Z" class="tkb-accent-fill tkb-suit-outline" stroke-width="2.2" stroke-linejoin="round"/>
+                </g>
+
+                <!-- ==== ASTRONOT HEROIK FULL COLOR ==== -->
+                <g transform="translate(-4,2)">
+                    <!-- Api jetpack mini -->
+                    <g class="tkb-rocket-flame">
+                        <ellipse cx="64" cy="156" rx="6" ry="15" class="tkb-flame-mid" opacity="0.9"/>
+                        <ellipse cx="64" cy="150" rx="3.2" ry="8" class="tkb-flame-core"/>
+                    </g>
+                    <!-- Ransel jetpack -->
+                    <rect x="46" y="96" width="24" height="44" rx="8" fill="#475569" class="tkb-suit-outline" stroke-width="3"/>
+                    <rect x="52" y="104" width="12" height="10" rx="2.5" class="tkb-accent-fill"/>
+                    <!-- Lengan kiri ke bawah -->
+                    <path d="M62 104 L42 128" class="tkb-suit-outline" stroke-width="18" stroke-linecap="round"/>
+                    <path d="M62 104 L42 128" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+                    <circle cx="40" cy="132" r="7.5" class="tkb-accent-fill tkb-suit-outline" stroke-width="2.5"/>
+                    <!-- Lengan kanan mengepal ke atas (pose heroik!) -->
+                    <path d="M88 100 C102 88, 108 66, 110 46" class="tkb-suit-outline" stroke-width="18" stroke-linecap="round"/>
+                    <path d="M88 100 C102 88, 108 66, 110 46" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+                    <circle cx="110" cy="42" r="8" class="tkb-accent-fill tkb-suit-outline" stroke-width="2.6"/>
+                    <!-- Kaki -->
+                    <path d="M66 140 L56 178" class="tkb-suit-outline" stroke-width="19" stroke-linecap="round"/>
+                    <path d="M66 140 L56 178" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+                    <path d="M82 140 L76 176" class="tkb-suit-outline" stroke-width="19" stroke-linecap="round"/>
+                    <path d="M82 140 L76 176" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+                    <rect x="44" y="172" width="22" height="11" rx="5.5" class="tkb-accent-fill tkb-suit-outline" stroke-width="2.5"/>
+                    <rect x="65" y="170" width="22" height="11" rx="5.5" class="tkb-accent-fill tkb-suit-outline" stroke-width="2.5"/>
+                    <!-- Badan -->
+                    <rect x="54" y="96" width="40" height="46" rx="14" fill="url(#tkbSuitGrad)" class="tkb-suit-outline" stroke-width="3.2"/>
+                    <rect x="54" y="126" width="40" height="7" rx="3.5" fill="#1E293B"/>
+                    <!-- Panel dada -->
+                    <rect x="64" y="106" width="22" height="13" rx="3.5" fill="#0F172A" class="tkb-accent-stroke" stroke-width="1.6"/>
+                    <circle cx="70" cy="112.5" r="2.2" fill="#34D399"/>
+                    <circle cx="77" cy="112.5" r="2.2" fill="#FDE047"/>
+                    <!-- Antena helm -->
+                    <line x1="88" y1="54" x2="94" y2="40" class="tkb-suit-outline" stroke-width="2.8" stroke-linecap="round"/>
+                    <circle cx="95" cy="38" r="3.5" fill="#34D399"/>
+                    <!-- Helm & visor reflektif -->
+                    <circle cx="74" cy="72" r="24" fill="url(#tkbSuitGrad)" class="tkb-suit-outline" stroke-width="3.2"/>
+                    <rect x="56" y="59" width="36" height="24" rx="12" class="tkb-visor-fill tkb-suit-outline" stroke-width="2"/>
+                    <path d="M62 66 C67 62, 75 62, 80 65" class="tkb-visor-glint" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="83" cy="71" r="2.2" fill="#FFFFFF" opacity="0.85"/>
+                </g>
+            </svg>
+        </div>
+    </div>
+
     @extends('layout.vendor-script')
 
     <script>
@@ -2619,7 +2711,9 @@
             }
         });
 
-        // ============ TOGGLE LIGHT / DARK MODE (TEMA TKB) ============
+        // ============ TOGGLE LIGHT / DARK MODE (FULL-COLOR VECTOR LAUNCH) ============
+        var tkbThemeTransitioning = false;
+
         function syncTokabeThemeUI(theme) {
             var icon = document.getElementById('tkb-theme-icon');
             var label = document.getElementById('tkb-theme-label');
@@ -2646,9 +2740,128 @@
             window.dispatchEvent(new CustomEvent('tokabe-theme-changed', { detail: { theme: theme } }));
         }
 
+        function buildTokabeSmokeTrail(container) {
+            container.innerHTML = '';
+
+            var isMobile = window.innerWidth <= 576;
+
+            // 1. Kepulan asap langsung dari bawah roket & jetpack astronot (lebih hemat di HP: 18 elemen total)
+            var trail = isMobile ? [
+                { x: 52, y: 74, s: 20, delay: 0.08, dur: 0.56, dx: '0px',   dy: '8px' },
+                { x: 40, y: 76, s: 22, delay: 0.13, dur: 0.58, dx: '-18px', dy: '12px' },
+                { x: 62, y: 76, s: 24, delay: 0.16, dur: 0.60, dx: '18px',  dy: '12px' },
+                { x: 49, y: 66, s: 28, delay: 0.22, dur: 0.64, dx: '-8px',  dy: '14px' },
+                { x: 26, y: 72, s: 34, delay: 0.27, dur: 0.66, dx: '-24px', dy: '10px' },
+                { x: 76, y: 72, s: 34, delay: 0.30, dur: 0.66, dx: '24px',  dy: '10px' },
+                { x: 50, y: 54, s: 38, delay: 0.36, dur: 0.68, dx: '4px',   dy: '12px' },
+                { x: 24, y: 52, s: 44, delay: 0.42, dur: 0.70, dx: '-18px', dy: '8px' },
+                { x: 78, y: 52, s: 44, delay: 0.45, dur: 0.70, dx: '18px',  dy: '8px' },
+                { x: 50, y: 36, s: 48, delay: 0.50, dur: 0.68, dx: '0px',   dy: '8px' },
+                { x: 26, y: 24, s: 54, delay: 0.56, dur: 0.66, dx: '-12px', dy: '6px' },
+                { x: 74, y: 24, s: 54, delay: 0.58, dur: 0.66, dx: '12px',  dy: '6px' }
+            ] : [
+                { x: 52, y: 74, s: 18, delay: 0.08, dur: 0.56, dx: '0px',   dy: '8px' },
+                { x: 44, y: 76, s: 16, delay: 0.11, dur: 0.58, dx: '-18px', dy: '12px' },
+                { x: 58, y: 78, s: 20, delay: 0.14, dur: 0.60, dx: '22px',  dy: '14px' },
+                { x: 49, y: 69, s: 24, delay: 0.18, dur: 0.64, dx: '-12px', dy: '16px' },
+                { x: 38, y: 73, s: 26, delay: 0.21, dur: 0.66, dx: '-34px', dy: '14px' },
+                { x: 63, y: 74, s: 28, delay: 0.23, dur: 0.66, dx: '34px',  dy: '14px' },
+                { x: 51, y: 63, s: 30, delay: 0.27, dur: 0.68, dx: '4px',   dy: '18px' },
+                { x: 26, y: 79, s: 34, delay: 0.30, dur: 0.70, dx: '-40px', dy: '10px' },
+                { x: 75, y: 78, s: 34, delay: 0.32, dur: 0.70, dx: '40px',  dy: '10px' },
+                { x: 48, y: 55, s: 36, delay: 0.36, dur: 0.72, dx: '-16px', dy: '16px' },
+                { x: 55, y: 54, s: 36, delay: 0.39, dur: 0.72, dx: '22px',  dy: '16px' },
+                { x: 34, y: 62, s: 38, delay: 0.42, dur: 0.72, dx: '-32px', dy: '8px' },
+                { x: 67, y: 62, s: 38, delay: 0.44, dur: 0.72, dx: '32px',  dy: '8px' },
+                { x: 16, y: 68, s: 44, delay: 0.47, dur: 0.74, dx: '-24px', dy: '12px' },
+                { x: 84, y: 68, s: 44, delay: 0.49, dur: 0.74, dx: '24px',  dy: '12px' },
+                { x: 50, y: 44, s: 44, delay: 0.50, dur: 0.72, dx: '0px',   dy: '14px' },
+                { x: 42, y: 36, s: 46, delay: 0.54, dur: 0.70, dx: '-20px', dy: '8px' },
+                { x: 59, y: 36, s: 46, delay: 0.56, dur: 0.70, dx: '20px',  dy: '8px' },
+                { x: 24, y: 44, s: 52, delay: 0.58, dur: 0.70, dx: '-18px', dy: '6px' },
+                { x: 76, y: 44, s: 52, delay: 0.60, dur: 0.70, dx: '18px',  dy: '6px' },
+                { x: 50, y: 24, s: 54, delay: 0.63, dur: 0.68, dx: '0px',   dy: '8px' },
+                { x: 30, y: 20, s: 58, delay: 0.66, dur: 0.66, dx: '-14px', dy: '6px' },
+                { x: 70, y: 20, s: 58, delay: 0.68, dur: 0.66, dx: '14px',  dy: '6px' }
+            ];
+
+            // 2. Asap penutup akhir yang memenuhi 100% seluruh layar termasuk sudut-sudut
+            var covers = isMobile ? [
+                { x: 25, y: 95, s: 90, delay: 0.48, dur: 0.60, cover: true },
+                { x: 75, y: 95, s: 90, delay: 0.50, dur: 0.60, cover: true },
+                { x: 50, y: 60, s: 98, delay: 0.54, dur: 0.58, cover: true },
+                { x: 50, y: 32, s: 98, delay: 0.58, dur: 0.58, cover: true },
+                { x: 20, y: 6,  s: 92, delay: 0.62, dur: 0.56, cover: true },
+                { x: 80, y: 6,  s: 92, delay: 0.64, dur: 0.56, cover: true }
+            ] : [
+                { x: 0,   y: 100, s: 86, delay: 0.52, dur: 0.62, cover: true },
+                { x: 50,  y: 100, s: 88, delay: 0.48, dur: 0.60, cover: true },
+                { x: 100, y: 100, s: 86, delay: 0.52, dur: 0.62, cover: true },
+                { x: 0,   y: 50,  s: 90, delay: 0.58, dur: 0.60, cover: true },
+                { x: 50,  y: 50,  s: 96, delay: 0.55, dur: 0.58, cover: true },
+                { x: 100, y: 50,  s: 90, delay: 0.58, dur: 0.60, cover: true },
+                { x: 0,   y: 0,   s: 92, delay: 0.64, dur: 0.58, cover: true },
+                { x: 50,  y: 0,   s: 94, delay: 0.62, dur: 0.58, cover: true },
+                { x: 100, y: 0,   s: 92, delay: 0.64, dur: 0.58, cover: true }
+            ];
+
+            var all = trail.concat(covers);
+            for (var i = 0; i < all.length; i++) {
+                var p = all[i];
+                var el = document.createElement('span');
+                el.className = 'tkb-smoke-puff' + (p.cover ? ' is-cover' : '');
+                el.style.left = p.x + '%';
+                el.style.top = p.y + '%';
+                el.style.width = p.s + 'vmax';
+                el.style.height = p.s + 'vmax';
+                el.style.setProperty('--tkb-delay', p.delay + 's');
+                el.style.setProperty('--tkb-dur', p.dur + 's');
+                if (p.dx) el.style.setProperty('--tkb-dx', p.dx);
+                if (p.dy) el.style.setProperty('--tkb-dy', p.dy);
+                container.appendChild(el);
+            }
+        }
+
         window.toggleTokabeTheme = function () {
+            if (tkbThemeTransitioning) return;
+
             var current = document.documentElement.getAttribute('data-theme') || 'dark';
-            applyTokabeTheme(current === 'light' ? 'dark' : 'light');
+            var nextTheme = (current === 'light') ? 'dark' : 'light';
+            var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var overlay = document.getElementById('tkb-launch-overlay');
+            var clouds = document.getElementById('tkb-clouds-layer');
+
+            if (prefersReduced || !overlay || !clouds) {
+                applyTokabeTheme(nextTheme);
+                return;
+            }
+
+            tkbThemeTransitioning = true;
+
+            var icon = document.getElementById('tkb-theme-icon');
+            if (icon) icon.classList.add('is-switching');
+
+            overlay.classList.remove('is-active', 'is-to-dark', 'is-to-light', 'is-running', 'is-fading');
+            buildTokabeSmokeTrail(clouds);
+            overlay.classList.add('is-active', nextTheme === 'dark' ? 'is-to-dark' : 'is-to-light');
+            void overlay.offsetWidth;
+            overlay.classList.add('is-running');
+
+            // Ganti tema tepat saat roket selesai naik & layar tertutup penuh asap
+            setTimeout(function () {
+                applyTokabeTheme(nextTheme);
+                if (icon) icon.classList.remove('is-switching');
+            }, 1180);
+
+            // Asap langsung menghilang cepat tanpa jeda lama setelah roket naik
+            setTimeout(function () {
+                overlay.classList.add('is-fading');
+                setTimeout(function () {
+                    overlay.classList.remove('is-active', 'is-to-dark', 'is-to-light', 'is-running', 'is-fading');
+                    clouds.innerHTML = '';
+                    tkbThemeTransitioning = false;
+                }, 300);
+            }, 1200);
         };
 
         document.addEventListener('DOMContentLoaded', function () {

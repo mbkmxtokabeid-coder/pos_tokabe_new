@@ -2899,3 +2899,158 @@ html[data-theme="light"] body .tkb-theme-icon-box {
     border: 1px solid rgba(0, 143, 64, 0.30) !important;
     color: #007534 !important;
 }
+
+/* ==========================================================================
+   THEME TRANSITION — ROKET & ASTRONOT + ASAP PENUH LAYAR (100% VEKTOR)
+   Simpel & bersih: roket & astronot naik sambil mengeluarkan asap tebal
+   yang makin banyak hingga memenuhi layar, lalu tema berganti di balik asap.
+   ========================================================================== */
+#tkb-theme-icon {
+    display: inline-block;
+    transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+#tkb-theme-icon.is-switching {
+    transform: rotate(180deg) scale(0.72);
+    opacity: 0.4;
+}
+
+.tkb-launch-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    pointer-events: none;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 1;
+    transition: opacity 0.28s ease-out, transform 0.28s ease-out;
+}
+.tkb-launch-overlay.is-active {
+    visibility: visible;
+}
+.tkb-launch-overlay.is-fading {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(1.03);
+}
+
+/* --- LAPISAN ASAP TEBAL YANG KELUAR DARI ROKET --- */
+.tkb-clouds-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+.tkb-smoke-puff {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: tkbSmokeExpand var(--tkb-dur, 0.72s) cubic-bezier(0.18, 0.88, 0.32, 1) var(--tkb-delay, 0s) forwards;
+}
+.tkb-launch-overlay.is-to-dark .tkb-smoke-puff {
+    background: radial-gradient(circle at 42% 35%, #263631 0%, #161F27 52%, #0C0F14 78%, rgba(12, 15, 20, 0) 100%);
+}
+.tkb-launch-overlay.is-to-light .tkb-smoke-puff {
+    background: radial-gradient(circle at 42% 34%, #FFFFFF 0%, #F2F9F5 54%, #DCF0E5 78%, rgba(220, 240, 229, 0) 100%);
+}
+/* Asap penutup akhir lebih padat agar tidak ada celah di sudut layar */
+.tkb-launch-overlay.is-to-dark .tkb-smoke-puff.is-cover {
+    background: radial-gradient(circle at 44% 38%, #1D2A27 0%, #11161E 56%, #0C0F14 82%, rgba(12, 15, 20, 0) 100%);
+}
+.tkb-launch-overlay.is-to-light .tkb-smoke-puff.is-cover {
+    background: radial-gradient(circle at 44% 38%, #FFFFFF 0%, #F4FAF6 60%, #E3F3EA 84%, rgba(227, 243, 234, 0) 100%);
+}
+
+/* --- ROKET & ASTRONOT (MULAI DI TENGAH BAWAH LALU IKUT NAIK KE ATAS) --- */
+.tkb-launch-hero {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    width: 210px;
+    height: 210px;
+    margin-left: -105px;
+    margin-top: -105px;
+    z-index: 6;
+    will-change: transform, opacity;
+    opacity: 0;
+    transform: translate3d(0, 12vh, 0) scale(0.84);
+}
+.tkb-launch-overlay.is-to-dark .tkb-launch-hero {
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 18px rgba(52, 211, 153, 0.32));
+}
+.tkb-launch-overlay.is-to-light .tkb-launch-hero {
+    filter: drop-shadow(0 14px 24px rgba(20, 42, 30, 0.2));
+}
+.tkb-launch-overlay.is-running .tkb-launch-hero {
+    animation: tkbRocketBlastOff 1.18s cubic-bezier(0.52, 0.04, 0.72, 0.18) forwards;
+}
+
+.tkb-launch-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.tkb-rocket-flame {
+    transform-origin: center top;
+}
+.tkb-launch-overlay.is-running .tkb-rocket-flame {
+    animation: tkbRocketFlamePulse 0.09s ease-in-out infinite alternate;
+}
+
+/* Warna aksen SVG menyesuaikan tema tujuan */
+.tkb-launch-overlay.is-to-dark .tkb-flame-outer { fill: #10B981; }
+.tkb-launch-overlay.is-to-dark .tkb-flame-mid { fill: #34D399; }
+.tkb-launch-overlay.is-to-dark .tkb-flame-core { fill: #ECFDF5; }
+.tkb-launch-overlay.is-to-dark .tkb-accent-fill { fill: #109950; }
+.tkb-launch-overlay.is-to-dark .tkb-accent-stroke { stroke: #34D399; }
+.tkb-launch-overlay.is-to-dark .tkb-visor-fill { fill: #062825; }
+.tkb-launch-overlay.is-to-dark .tkb-visor-glint { stroke: #67E8F9; }
+.tkb-launch-overlay.is-to-dark .tkb-suit-outline { stroke: #0F172A; }
+
+.tkb-launch-overlay.is-to-light .tkb-flame-outer { fill: #F97316; }
+.tkb-launch-overlay.is-to-light .tkb-flame-mid { fill: #FBBF24; }
+.tkb-launch-overlay.is-to-light .tkb-flame-core { fill: #FFFBEB; }
+.tkb-launch-overlay.is-to-light .tkb-accent-fill { fill: #008F40; }
+.tkb-launch-overlay.is-to-light .tkb-accent-stroke { stroke: #008F40; }
+.tkb-launch-overlay.is-to-light .tkb-visor-fill { fill: #0C4A6E; }
+.tkb-launch-overlay.is-to-light .tkb-visor-glint { stroke: #FEF08A; }
+.tkb-launch-overlay.is-to-light .tkb-suit-outline { stroke: #142A1E; }
+
+@media (max-width: 575.98px) {
+    .tkb-launch-hero {
+        width: 168px;
+        height: 168px;
+        margin-left: -84px;
+        margin-top: -84px;
+    }
+}
+
+@keyframes tkbRocketBlastOff {
+    0%   { opacity: 0; transform: translate3d(0, 14vh, 0) scale(0.8); }
+    14%  { opacity: 1; transform: translate3d(-2px, 6vh, 0) scale(1); }
+    22%  { opacity: 1; transform: translate3d(2px, 5vh, 0) scale(1); }
+    30%  { opacity: 1; transform: translate3d(-1.5px, 2vh, 0) scale(1.01); }
+    100% { opacity: 1; transform: translate3d(0, -82vh, 0) scale(0.95); }
+}
+@keyframes tkbRocketFlamePulse {
+    0%   { transform: scaleY(0.84) scaleX(0.92); }
+    100% { transform: scaleY(1.28) scaleX(1.06); }
+}
+@keyframes tkbSmokeExpand {
+    0%   { transform: translate(-50%, -50%) scale(0.05); opacity: 0; }
+    18%  { opacity: 0.96; }
+    100% { transform: translate(-50%, -50%) translate(var(--tkb-dx, 0px), var(--tkb-dy, 0px)) scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #tkb-theme-icon,
+    .tkb-launch-overlay,
+    .tkb-launch-hero,
+    .tkb-rocket-flame,
+    .tkb-smoke-puff {
+        animation: none !important;
+        transition: none !important;
+    }
+}

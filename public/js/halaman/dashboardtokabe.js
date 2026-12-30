@@ -114,7 +114,7 @@ var options,
     barchartColors =
         ((options = {
             chart: {
-                height: 365,
+                height: 320,
                 type: "bar",
                 toolbar: { show: false },
                 animations: { enabled: true, speed: 350 },
@@ -137,7 +137,7 @@ var options,
             xaxis: {
                 categories: (typeof hourArrayJS !== 'undefined') ? hourArrayJS : [],
                 labels: {
-                    style: { colors: '#9AA4B2', fontSize: '11px' }
+                    style: { colors: isTkbLightMode() ? '#4B6054' : '#9AA4B2', fontSize: '11px' }
                 },
                 axisBorder: { show: false },
                 axisTicks: { show: false }
@@ -153,14 +153,15 @@ var options,
                     formatter: function (val) {
                         return formatRupiahCompact(val);
                     },
-                    style: { colors: '#6B7686', fontSize: '11px' }
+                    style: { colors: isTkbLightMode() ? '#52665B' : '#6B7686', fontSize: '11px' }
                 },
             },
             grid: {
                 xaxis: { lines: { show: false } },
                 yaxis: { lines: { show: true } },
-                borderColor: 'rgba(255, 255, 255, 0.05)',
-                strokeDashArray: 3
+                borderColor: isTkbLightMode() ? '#DCE7E0' : 'rgba(255, 255, 255, 0.05)',
+                strokeDashArray: 3,
+                padding: { top: 8, right: 10, bottom: 4, left: 6 }
             },
             colors: ['#109950'],
             legend: { show: false },
@@ -171,7 +172,16 @@ var options,
                         return formatRupiah(val);
                     }
                 }
-            }
+            },
+            responsive: [
+                {
+                    breakpoint: 576,
+                    options: {
+                        chart: { height: 260 },
+                        legend: { position: 'bottom', horizontalAlign: 'center' }
+                    }
+                }
+            ]
         }),
             (chart = new ApexCharts(
                 document.querySelector("#stacked_column_chart"),
@@ -182,7 +192,7 @@ var options,
 var options, charts,
     chartColors =
         ((options = {
-            chart: { height: 260, type: "donut", animations: { enabled: true, speed: 450 } },
+            chart: { height: 255, type: "donut", animations: { enabled: true, speed: 450 } },
             series: (typeof datasLastYearJS !== 'undefined' && Array.isArray(datasLastYearJS))
                 ? [datasLastYearJS[0] || 0, datasLastYearJS[1] || 0, datasLastYearJS[2] || 0]
                 : (typeof datasMonthJS !== 'undefined' && Array.isArray(datasMonthJS)
@@ -192,7 +202,7 @@ var options, charts,
             colors: ["#109950", "#E3A33B", "#6B7686"],
             stroke: {
                 width: 2,
-                colors: ['#12161D']
+                colors: [isTkbLightMode() ? '#FFFFFF' : '#12161D']
             },
             plotOptions: {
                 pie: {
@@ -205,7 +215,7 @@ var options, charts,
                                 show: true,
                                 fontSize: '11px',
                                 fontFamily: 'inherit',
-                                color: '#9AA4B2',
+                                color: isTkbLightMode() ? '#52665B' : '#9AA4B2',
                                 offsetY: -4
                             },
                             value: {
@@ -213,7 +223,7 @@ var options, charts,
                                 fontSize: '16px',
                                 fontWeight: '700',
                                 fontFamily: 'inherit',
-                                color: '#E8EBF0',
+                                color: isTkbLightMode() ? '#1B2A22' : '#E8EBF0',
                                 offsetY: 4,
                                 formatter: function (val) {
                                     return formatRupiahCompact(val);
@@ -223,7 +233,7 @@ var options, charts,
                                 show: true,
                                 showAlways: true,
                                 label: 'Total Tagihan',
-                                color: '#9AA4B2',
+                                color: isTkbLightMode() ? '#52665B' : '#9AA4B2',
                                 fontSize: '11px',
                                 fontFamily: 'inherit',
                                 formatter: function (w) {
@@ -321,7 +331,7 @@ function renderNetIncomeChartAndSummary(dataset, periodLabelText, axisMode) {
                             }
                             return value;
                         },
-                        style: { colors: '#9AA4B2', fontSize: '11px' }
+                        style: { colors: isTkbLightMode() ? '#4B6054' : '#9AA4B2', fontSize: '11px' }
                     }
                 },
                 yaxis: {
@@ -336,7 +346,7 @@ function renderNetIncomeChartAndSummary(dataset, periodLabelText, axisMode) {
                         formatter: function (val) {
                             return formatRupiahCompact(val);
                         },
-                        style: { colors: '#6B7686', fontSize: '11px' }
+                        style: { colors: isTkbLightMode() ? '#52665B' : '#6B7686', fontSize: '11px' }
                     }
                 },
                 plotOptions: {
@@ -352,12 +362,19 @@ function renderNetIncomeChartAndSummary(dataset, periodLabelText, axisMode) {
                 legend: {
                     show: true,
                     position: 'top',
-                    horizontalAlign: 'right',
+                    horizontalAlign: 'left',
                     fontSize: '12px',
                     fontFamily: 'inherit',
-                    labels: { colors: '#CBD5E1' },
+                    labels: { colors: isTkbLightMode() ? '#4B6054' : '#CBD5E1' },
                     markers: { radius: 12, width: 8, height: 8 },
-                    itemMargin: { horizontal: 8, vertical: 0 }
+                    itemMargin: { horizontal: 10, vertical: 4 }
+                },
+                grid: {
+                    xaxis: { lines: { show: false } },
+                    yaxis: { lines: { show: true } },
+                    borderColor: isTkbLightMode() ? '#DCE7E0' : 'rgba(255, 255, 255, 0.05)',
+                    strokeDashArray: 3,
+                    padding: { top: 8, right: 10, bottom: 4, left: 6 }
                 },
                 tooltip: {
                     theme: getTkbChartTheme(),
@@ -1194,6 +1211,26 @@ function renderItemStats(items, pajakItems) {
     }
 }
 
+function alignItemBarDataLabels(chartCtx) {
+    if (!chartCtx || !chartCtx.el) return;
+    var bars = chartCtx.el.querySelectorAll('.apexcharts-bar-area');
+    var labels = chartCtx.el.querySelectorAll('.apexcharts-datalabels text');
+    var gap = window.innerWidth <= 576 ? 8 : 10;
+
+    bars.forEach(function (bar, idx) {
+        var lbl = labels[idx];
+        if (!lbl) return;
+        try {
+            var b = bar.getBBox();
+            var attrW = parseFloat(bar.getAttribute('barWidth'));
+            var barW = (!isNaN(attrW) && attrW >= 0) ? attrW : b.width;
+            var xPos = Math.round(b.x + barW + gap);
+            lbl.setAttribute('x', xPos);
+            lbl.setAttribute('text-anchor', 'start');
+        } catch (e) {}
+    });
+}
+
 function renderItemChart(items) {
     if (!items) items = getFilteredItems();
 
@@ -1230,8 +1267,12 @@ function renderItemChart(items) {
 
     // Requirement: dynamic height matching item count, bar height ~28-32px
     const barCount = top10.length;
-    const dynamicHeight = Math.max(160, barCount * 42 + 64);
-    const calculatedBarHeight = barCount <= 2 ? '28px' : (barCount <= 4 ? '30px' : '65%');
+    const dynamicHeight = Math.max(220, barCount * 40 + 64);
+    const calculatedBarHeight = barCount <= 2 ? '28px' : (barCount <= 4 ? '32px' : '64%');
+    const isLightItem = isTkbLightMode();
+
+    const maxItemVal = Math.max.apply(null, seriesValues.concat([1]));
+    const xAxisMax = Math.ceil(maxItemVal * 1.18);
 
     const options = {
         chart: {
@@ -1242,6 +1283,11 @@ function renderItemChart(items) {
                 enabled: true,
                 speed: 350,
                 easing: 'easeout'
+            },
+            events: {
+                mounted: function (ctx) { alignItemBarDataLabels(ctx); },
+                updated: function (ctx) { alignItemBarDataLabels(ctx); },
+                animationEnd: function (ctx) { alignItemBarDataLabels(ctx); }
             }
         },
         plotOptions: {
@@ -1258,7 +1304,7 @@ function renderItemChart(items) {
         dataLabels: {
             enabled: true,
             textAnchor: 'start',
-            offsetX: 10,
+            offsetX: 0,
             formatter: function (val) {
                 if (currentItemMetric === 'nominal') {
                     return formatRupiahCompact(val);
@@ -1267,9 +1313,9 @@ function renderItemChart(items) {
                 }
             },
             style: {
-                fontSize: '12px',
+                fontSize: '11.5px',
                 fontWeight: 600,
-                colors: ['#9AA4B2']
+                colors: [isLightItem ? '#3E594A' : '#CBD5E1']
             }
         },
         series: [{
@@ -1277,6 +1323,7 @@ function renderItemChart(items) {
             data: seriesValues
         }],
         xaxis: {
+            max: xAxisMax,
             categories: categories,
             labels: {
                 formatter: function (val) {
@@ -1286,16 +1333,17 @@ function renderItemChart(items) {
                         return new Intl.NumberFormat('id-ID').format(val);
                     }
                 },
-                style: { colors: '#6B7686', fontSize: '11px' }
+                style: { colors: isLightItem ? '#52665B' : '#6B7686', fontSize: '11px' }
             },
             axisBorder: { show: false },
             axisTicks: { show: false }
         },
         yaxis: {
             labels: {
-                maxWidth: 220,
+                maxWidth: 185,
+                trim: true,
                 style: {
-                    colors: '#E8EBF0',
+                    colors: isLightItem ? '#1B2A22' : '#E8EBF0',
                     fontSize: '12px',
                     fontWeight: 500
                 }
@@ -1303,6 +1351,26 @@ function renderItemChart(items) {
         },
         colors: ['#109950'], // Hijau TKB
         legend: { show: false },
+        responsive: [
+            {
+                breakpoint: 576,
+                options: {
+                    dataLabels: {
+                        offsetX: 0,
+                        style: { fontSize: '10px', colors: [isLightItem ? '#3E594A' : '#CBD5E1'] }
+                    },
+                    yaxis: {
+                        labels: {
+                            maxWidth: 115,
+                            style: { colors: isLightItem ? '#1B2A22' : '#E8EBF0', fontSize: '11px' }
+                        }
+                    },
+                    grid: {
+                        padding: { top: 4, right: 58, bottom: 0, left: 2 }
+                    }
+                }
+            }
+        ],
         tooltip: {
             theme: getTkbChartTheme(),
             custom: function (opts) {
@@ -1343,8 +1411,9 @@ function renderItemChart(items) {
             }
         },
         grid: {
-            borderColor: '#232A35',
+            borderColor: isLightItem ? '#DCE7E0' : '#232A35',
             strokeDashArray: 3,
+            padding: { top: 4, right: 76, bottom: 0, left: 6 },
             xaxis: { lines: { show: true } },
             yaxis: { lines: { show: false } }
         }
@@ -1388,6 +1457,7 @@ function renderPajakDonutChart(pajakItems) {
         return TAX_COLOR_MAP[it.raw_tax] || '#6B73F0';
     });
 
+    const isLightDonut = isTkbLightMode();
     const options = {
         chart: {
             type: 'donut',
@@ -1399,7 +1469,7 @@ function renderPajakDonutChart(pajakItems) {
         colors: sliceColors,
         stroke: {
             width: 2,
-            colors: ['#12161D']
+            colors: [isLightDonut ? '#FFFFFF' : '#12161D']
         },
         plotOptions: {
             pie: {
@@ -1413,7 +1483,7 @@ function renderPajakDonutChart(pajakItems) {
                             show: true,
                             fontSize: '11px',
                             fontFamily: 'inherit',
-                            color: '#6B7686',
+                            color: isLightDonut ? '#52665B' : '#9AA4B2',
                             offsetY: -4
                         },
                         value: {
@@ -1421,7 +1491,7 @@ function renderPajakDonutChart(pajakItems) {
                             fontSize: '16px',
                             fontWeight: 700,
                             fontFamily: 'inherit',
-                            color: '#E8EBF0',
+                            color: isLightDonut ? '#1B2A22' : '#E8EBF0',
                             offsetY: 4,
                             formatter: function (val) {
                                 if (currentItemMetric === 'nominal') {
@@ -1435,7 +1505,7 @@ function renderPajakDonutChart(pajakItems) {
                             show: true,
                             showAlways: true,
                             label: currentItemMetric === 'nominal' ? 'Total Penjualan' : 'Total Unit',
-                            color: '#6B7686',
+                            color: isLightDonut ? '#52665B' : '#9AA4B2',
                             fontSize: '11px',
                             fontFamily: 'inherit',
                             formatter: function (w) {
@@ -1458,7 +1528,7 @@ function renderPajakDonutChart(pajakItems) {
             horizontalAlign: 'center',
             fontSize: '12px',
             fontFamily: 'inherit',
-            labels: { colors: '#9AA4B2' },
+            labels: { colors: isLightDonut ? '#4B6054' : '#9AA4B2' },
             markers: {
                 radius: 4,
                 width: 8,
@@ -1548,19 +1618,19 @@ function renderItemDetailTable(items) {
       <td class="text-center">
         <span class="badge-tint badge-tint-neutral">${taxLabel}</span>
       </td>
-      <td class="text-end" style="color: #CBD5E1; font-size: 13px; font-variant-numeric: tabular-nums;">
+      <td class="text-end pe-3" style="color: #CBD5E1; font-size: 13px; font-variant-numeric: tabular-nums;">
         ${totalTrx}
       </td>
-      <td class="text-end" style="color: #F1F5F9; font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums;">
+      <td class="text-end pe-3" style="color: #F1F5F9; font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums;">
         ${new Intl.NumberFormat('id-ID').format(item.total_qty)}
       </td>
-      <td class="text-end" style="color: #FFFFFF; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums;">
+      <td class="text-end pe-3" style="color: #FFFFFF; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums;">
         ${nominalFormatted}
       </td>
-      <td class="text-end">
+      <td class="text-end pe-3">
         <div class="d-flex align-items-center justify-content-end gap-2">
-          <div style="width: 50px; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden;">
-            <div style="width: ${pctNum}%; height: 100%; background: #6B73F0; border-radius: 2px;"></div>
+          <div class="progress-slim">
+            <div class="progress-bar" style="width: ${pctNum}%; height: 100%; background: var(--brand);"></div>
           </div>
           <span style="min-width: 44px; color: #CBD5E1; font-size: 12px; font-variant-numeric: tabular-nums;">${pct}</span>
         </div>

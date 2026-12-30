@@ -551,6 +551,42 @@ body,
     overflow: hidden;
 }
 
+.chart-panel-stage {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 260px;
+}
+
+@media (min-width: 992px) {
+    .border-end-lg {
+        border-right: 1px solid var(--border-subtle) !important;
+        padding-right: 1.5rem !important;
+    }
+    .donut-col-divider {
+        padding-left: 1.5rem !important;
+    }
+}
+@media (max-width: 991.98px) {
+    .donut-col-divider {
+        border-top: 1px solid var(--border-subtle) !important;
+        padding-top: 1.25rem !important;
+        margin-top: 0.25rem !important;
+    }
+}
+
+#table-rincian-item th.text-end,
+#table-rincian-item td.text-end,
+#table-tagihan-vendor th.text-end,
+#table-tagihan-vendor td.text-end {
+    white-space: nowrap;
+}
+
+#card-grafik-pembelian-invoice .pembelian-filter-row .dash-select {
+    min-width: 155px;
+}
+
 @media (max-width: 991.98px) {
     #card-aktivitas-pembayaran .card-header,
     #card-grafik-penjualan-item .card-header,
@@ -723,8 +759,8 @@ body,
 
                                     <!-- Custom Filter Panel for Payment Activity (Collapsible) -->
                                     <div id="payment-custom-filter-box" class="custom-filter-panel mt-3 p-3" style="display: none;">
-                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <div class="d-flex align-items-start justify-content-between gap-2">
+                                            <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" style="min-width: 0;">
                                                 <span class="fs-12 fw-semibold text-muted text-uppercase" style="letter-spacing: 0.06em;">
                                                     <i class="ri-filter-line me-1" style="color: var(--brand);"></i>Pilih Spesifik:
                                                 </span>
@@ -795,7 +831,7 @@ body,
                                             </div>
 
                                             <!-- Close button -->
-                                            <div>
+                                            <div class="flex-shrink-0 ms-auto">
                                                 <button type="button" class="btn btn-ghost-secondary btn-sm" onclick="togglePaymentCustomFilter()" title="Tutup Filter Khusus">
                                                     <i class="ri-close-line fs-16 align-middle"></i>
                                                 </button>
@@ -805,9 +841,9 @@ body,
                                 </div>
 
                                 <div class="card-body pt-3 pb-3">
-                                    <div class="row g-4">
+                                    <div class="row g-4 align-items-stretch">
                                         <!-- Kolom Kiri: Hero & Bar Chart Tren Pendapatan (8 Kolom) -->
-                                        <div class="col-xl-8 col-lg-7 border-end-xl" style="border-color: var(--border-subtle) !important;">
+                                        <div class="col-xl-8 col-lg-7 border-end-lg d-flex flex-column">
                                             <div class="row gy-3 align-items-center mb-3">
                                                 <div class="col-md-5">
                                                     <p class="stat-overline mb-1">
@@ -822,12 +858,12 @@ body,
                                                 </div>
                                             </div>
 
-                                            <div class="mb-2 d-flex align-items-center justify-content-between">
+                                            <div class="mb-2 d-flex align-items-center justify-content-between gap-2">
                                                 <div class="d-flex align-items-center">
                                                     <i class="ri-bar-chart-2-line me-1 fs-16" style="color: var(--chart-series-2);"></i>
                                                     <span class="fw-semibold text-light fs-13">Tren Arus Penerimaan Kas</span>
                                                 </div>
-                                                <span class="fs-12 text-muted" id="badge-payment-period-text">Tahun Lalu</span>
+                                                <span class="badge-tint badge-tint-neutral text-nowrap" id="badge-payment-period-text">Tahun Lalu</span>
                                             </div>
 
                                             <!-- Loading State -->
@@ -838,13 +874,15 @@ body,
                                                 <p class="text-muted mt-2 mb-0 fs-13">Mengambil data grafik...</p>
                                             </div>
 
-                                            <div id="stacked_column_chart" class="apex-charts" data-colors='["--in-primary", "--in-light"]' dir="ltr"></div>
+                                            <div class="chart-panel-stage">
+                                                <div id="stacked_column_chart" class="apex-charts" data-colors='["--in-primary", "--in-light"]' dir="ltr"></div>
+                                            </div>
                                         </div>
 
                                         <!-- Kolom Kanan: Donut Chart Struktur Status Pembayaran (4 Kolom) -->
-                                        <div class="col-xl-4 col-lg-5 ps-xl-3 d-flex flex-column justify-content-between">
-                                            <div>
-                                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                        <div class="col-xl-4 col-lg-5 donut-col-divider d-flex flex-column justify-content-between">
+                                            <div class="d-flex flex-column flex-grow-1">
+                                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
                                                     <h5 class="fs-15 mb-0 fw-semibold" style="color: var(--text-primary);">
                                                         <i class="ri-pie-chart-line me-1" style="color: var(--brand);"></i> Struktur Status Pembayaran
                                                     </h5>
@@ -853,7 +891,9 @@ body,
                                                     </span>
                                                 </div>
 
-                                                <div id="structure_widget" data-colors='["--in-primary", "--in-primary-rgb, 0.7", "--in-light"]' class="apex-charts" dir="ltr"></div>
+                                                <div class="chart-panel-stage align-items-center py-2">
+                                                    <div id="structure_widget" data-colors='["--in-primary", "--in-primary-rgb, 0.7", "--in-light"]' class="apex-charts w-100" dir="ltr"></div>
+                                                </div>
                                             </div>
 
                                             <div class="px-1 pt-2 mt-auto">
@@ -977,8 +1017,8 @@ body,
 
                                     <!-- Custom Filter Panel (Expands when Filter Custom is clicked) -->
                                     <div id="item-custom-filter-box" class="custom-filter-panel mt-3 p-3" style="display: none;">
-                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <div class="d-flex align-items-start justify-content-between gap-2">
+                                            <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" style="min-width: 0;">
                                                 <span class="fs-12 fw-semibold text-muted text-uppercase" style="letter-spacing: 0.06em;">
                                                     <i class="ri-filter-line me-1" style="color: var(--brand);"></i>Pilih Spesifik:
                                                 </span>
@@ -1048,7 +1088,7 @@ body,
                                             </div>
 
                                             <!-- Close button -->
-                                            <div>
+                                            <div class="flex-shrink-0 ms-auto">
                                                 <button type="button" class="btn btn-ghost-secondary btn-sm" onclick="toggleCustomFilterItem()" title="Tutup Filter Khusus">
                                                     <i class="ri-close-line fs-16 align-middle"></i>
                                                 </button>
@@ -1157,7 +1197,9 @@ body,
                                                 </div>
 
                                                 <!-- ApexCharts Container -->
-                                                <div id="chart_penjualan_item" class="apex-charts" dir="ltr"></div>
+                                                <div class="chart-panel-stage">
+                                                    <div id="chart_penjualan_item" class="apex-charts" dir="ltr"></div>
+                                                </div>
 
                                                 <!-- Empty State -->
                                                 <div id="item-chart-empty" class="text-center py-5 d-none">
@@ -1218,10 +1260,10 @@ body,
                                                             <th scope="col" style="width: 50px;" class="text-center">#</th>
                                                             <th scope="col">Nama Item (Manajemen Item)</th>
                                                             <th scope="col" class="text-center" style="width: 150px;">Pilihan Pajak</th>
-                                                            <th scope="col" class="text-center" style="width: 140px;">Total Transaksi</th>
-                                                            <th scope="col" class="text-center" style="width: 140px;">Jumlah Terjual</th>
-                                                            <th scope="col" class="text-end" style="width: 190px;">Total Penjualan</th>
-                                                            <th scope="col" class="text-end" style="width: 140px; padding-right: 18px;">Kontribusi</th>
+                                                            <th scope="col" class="text-end pe-3" style="width: 140px;">Total Transaksi</th>
+                                                            <th scope="col" class="text-end pe-3" style="width: 140px;">Jumlah Terjual</th>
+                                                            <th scope="col" class="text-end pe-3" style="width: 190px;">Total Penjualan</th>
+                                                            <th scope="col" class="text-end pe-3" style="width: 140px;">Kontribusi</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="tbody-item-detail-list">
@@ -1230,10 +1272,10 @@ body,
                                                     <tfoot id="tfoot-item-detail" style="position: sticky; bottom: 0; z-index: 2;">
                                                         <tr class="fw-bold text-light fs-13">
                                                             <td colspan="3" class="text-uppercase text-muted fs-11" style="letter-spacing: 0.06em;">Total Keseluruhan</td>
-                                                            <td class="text-center tabular-nums" id="tfoot-total-transaksi" style="color: var(--text-tertiary);">0 Transaksi</td>
-                                                            <td class="text-center tabular-nums" id="tfoot-total-qty" style="color: var(--success-text);">0 Unit</td>
-                                                            <td class="text-end tabular-nums text-white" id="tfoot-total-nominal">Rp 0</td>
-                                                            <td class="text-end tabular-nums" style="color: var(--success-text); padding-right: 18px;">100%</td>
+                                                            <td class="text-end pe-3 tabular-nums" id="tfoot-total-transaksi" style="color: var(--text-tertiary);">0 Transaksi</td>
+                                                            <td class="text-end pe-3 tabular-nums" id="tfoot-total-qty" style="color: var(--success-text);">0 Unit</td>
+                                                            <td class="text-end pe-3 tabular-nums text-white" id="tfoot-total-nominal">Rp 0</td>
+                                                            <td class="text-end pe-3 tabular-nums" style="color: var(--success-text);">100%</td>
                                                         </tr>
                                                     </tfoot>
                                                 </table>
@@ -1250,7 +1292,7 @@ body,
                         <div class="col-12">
                             <div class="card" id="card-grafik-pembelian-invoice">
                                 <div class="card-header border-0 pb-0">
-                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                                         <div>
                                             <h4 class="card-title mb-1 d-flex align-items-center">
                                                 <i class="ri-shopping-bag-3-line me-2 fs-20" style="color: var(--brand);"></i>
@@ -1258,7 +1300,8 @@ body,
                                             </h4>
                                             <p class="text-muted mb-0 fs-13" id="pembelian-chart-subtitle">Ringkasan sisa tagihan pembelian belum dibayar per nama vendor dan pengenaan pajak.</p>
                                         </div>
-                                        <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 ms-auto">
+
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100 mt-2 pembelian-filter-row">
                                             <!-- Toggle Sumbu: Nama Vendor vs Jenis Invoice (Segmented Control) -->
                                             <div class="segmented-control" role="group" aria-label="Tampilan Sumbu">
                                                 <button type="button" class="segmented-item active" id="btn-pembelian-group-vendor" onclick="setPembelianGroupBy('vendor')" title="Tampilkan per Nama Vendor">
@@ -1269,76 +1312,90 @@ body,
                                                 </button>
                                             </div>
 
-                                            <select id="filter-jenis-invoice-pembelian" class="dash-select" style="min-width: 175px;" onchange="onPembelianFilterChanged()">
-                                                <option value="all">Semua Jenis Invoice</option>
-                                                <option value="Barang">Barang</option>
-                                                <option value="Jasa">Jasa</option>
-                                                <option value="Barang dan Jasa">Barang dan Jasa</option>
-                                                <option value="Jasa Iklan">Jasa Iklan</option>
-                                                <option value="Tanpa Pajak">Tanpa Pajak</option>
-                                            </select>
-                                            <select id="filter-pajak-pembelian" class="dash-select" style="min-width: 175px;" onchange="onPembelianFilterChanged()">
-                                                <option value="all">Semua Pilihan Pajak</option>
-                                                <option value="ppn">Menggunakan PPN</option>
-                                                <option value="pph">Menggunakan PPh</option>
-                                                <option value="ppn_pph">PPN dan PPh</option>
-                                                <option value="tanpa_pajak">Tanpa Pajak</option>
-                                            </select>
-                                            <select id="filter-status-pembelian" class="dash-select" style="min-width: 145px;" onchange="onPembelianFilterChanged()" aria-label="Filter status pembayaran">
-                                                <option value="belum_lunas">Belum Lunas</option>
-                                                <option value="all">Semua Status</option>
-                                                <option value="lunas">Lunas</option>
-                                            </select>
+                                            <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+                                                <select id="filter-jenis-invoice-pembelian" class="dash-select" onchange="onPembelianFilterChanged()">
+                                                    <option value="all">Semua Jenis Invoice</option>
+                                                    <option value="Barang">Barang</option>
+                                                    <option value="Jasa">Jasa</option>
+                                                    <option value="Barang dan Jasa">Barang dan Jasa</option>
+                                                    <option value="Jasa Iklan">Jasa Iklan</option>
+                                                    <option value="Tanpa Pajak">Tanpa Pajak</option>
+                                                </select>
+                                                <select id="filter-pajak-pembelian" class="dash-select" onchange="onPembelianFilterChanged()">
+                                                    <option value="all">Semua Pilihan Pajak</option>
+                                                    <option value="ppn">Menggunakan PPN</option>
+                                                    <option value="pph">Menggunakan PPh</option>
+                                                    <option value="ppn_pph">PPN dan PPh</option>
+                                                    <option value="tanpa_pajak">Tanpa Pajak</option>
+                                                </select>
+                                                <select id="filter-status-pembelian" class="dash-select" onchange="onPembelianFilterChanged()" aria-label="Filter status pembayaran">
+                                                    <option value="belum_lunas">Belum Lunas</option>
+                                                    <option value="all">Semua Status</option>
+                                                    <option value="lunas">Lunas</option>
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="card-body">
                                     <div class="row g-3 align-items-stretch">
-                                        <!-- Kolom Kiri: Grafik Pembelian (Horizontal Bar Chart) -->
+                                        <!-- Kolom Kiri: Grafik Pembelian (Vertical Column Bar Chart) -->
                                         <div class="col-xl-7 col-lg-7">
-                                            <div id="vendor-single-detail-header" class="mb-2 d-none"></div>
-                                            <!-- Grafik Utama (Semua Vendor atau Global Jenis Invoice) -->
-                                            <div id="chart-pembelian-invoice" class="apex-charts" dir="ltr"></div>
+                                            <div class="p-3 h-100 d-flex flex-column sub-panel">
+                                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                    <h5 class="fs-14 mb-0 fw-semibold text-light d-flex align-items-center">
+                                                        <i class="ri-bar-chart-grouped-line me-2" style="color: var(--brand);"></i>
+                                                        <span id="pembelian-panel-label">Sisa Tagihan per Vendor</span>
+                                                    </h5>
+                                                    <span class="badge-tint badge-tint-warning" id="badge-pembelian-chart-mode">Belum Dibayar</span>
+                                                </div>
 
-                                            <!-- Wadah Dua Grafik Ketika Single Vendor Dipilih -->
-                                            <div id="vendor-single-charts-container" class="d-none">
-                                                <div class="row g-2">
-                                                    <!-- Grafik 1: Status Pembayaran (3 Batang) -->
-                                                    <div class="col-md-6 col-12">
-                                                        <div class="p-3 rounded-3 h-100 sub-panel">
-                                                            <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
-                                                                <div class="d-flex align-items-center gap-1.5">
-                                                                    <i class="ri-bar-chart-2-line fs-14" style="color: var(--brand);"></i>
-                                                                    <span class="fs-12 fw-semibold text-light">Status Pembayaran</span>
+                                                <div id="vendor-single-detail-header" class="mb-2 d-none"></div>
+                                                <!-- Grafik Utama (Semua Vendor atau Global Jenis Invoice) -->
+                                                <div class="chart-panel-stage">
+                                                    <div id="chart-pembelian-invoice" class="apex-charts" dir="ltr"></div>
+                                                </div>
+
+                                                <!-- Wadah Dua Grafik Ketika Single Vendor Dipilih -->
+                                                <div id="vendor-single-charts-container" class="d-none">
+                                                    <div class="row g-2">
+                                                        <!-- Grafik 1: Status Pembayaran (3 Batang) -->
+                                                        <div class="col-md-6 col-12">
+                                                            <div class="p-3 rounded-3 h-100" style="background: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                                                                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                                    <div class="d-flex align-items-center gap-2">
+                                                                        <i class="ri-bar-chart-2-line fs-14" style="color: var(--brand);"></i>
+                                                                        <span class="fs-12 fw-semibold text-light">Status Pembayaran</span>
+                                                                    </div>
+                                                                    <span class="badge-tint badge-tint-brand">Ringkasan</span>
                                                                 </div>
-                                                                <span class="badge-tint badge-tint-brand">Ringkasan</span>
+                                                                <div id="chart-pembelian-single-status" class="apex-charts" dir="ltr"></div>
                                                             </div>
-                                                            <div id="chart-pembelian-single-status" class="apex-charts" dir="ltr"></div>
                                                         </div>
-                                                    </div>
 
-                                                    <!-- Grafik 2: Berdasarkan Jenis Invoice Vendor -->
-                                                    <div class="col-md-6 col-12">
-                                                        <div class="p-3 rounded-3 h-100 sub-panel">
-                                                            <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
-                                                                <div class="d-flex align-items-center gap-1.5">
-                                                                    <i class="ri-file-list-3-line fs-14" style="color: var(--chart-series-2);"></i>
-                                                                    <span class="fs-12 fw-semibold text-light">Jenis Invoice Digunakan</span>
+                                                        <!-- Grafik 2: Berdasarkan Jenis Invoice Vendor -->
+                                                        <div class="col-md-6 col-12">
+                                                            <div class="p-3 rounded-3 h-100" style="background: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                                                                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                                                                    <div class="d-flex align-items-center gap-2">
+                                                                        <i class="ri-file-list-3-line fs-14" style="color: var(--chart-series-2);"></i>
+                                                                        <span class="fs-12 fw-semibold text-light">Jenis Invoice Digunakan</span>
+                                                                    </div>
+                                                                    <span class="badge-tint badge-tint-brand" id="badge-vendor-jenis-count">0 Jenis</span>
                                                                 </div>
-                                                                <span class="badge-tint badge-tint-brand" id="badge-vendor-jenis-count">0 Jenis</span>
-                                                            </div>
-                                                            <div id="chart-pembelian-single-jenis" class="apex-charts" dir="ltr"></div>
-                                                            <div id="chart-pembelian-single-jenis-empty" class="text-center text-muted py-5 fs-12 d-none">
-                                                                Belum ada data jenis invoice untuk vendor ini.
+                                                                <div id="chart-pembelian-single-jenis" class="apex-charts" dir="ltr"></div>
+                                                                <div id="chart-pembelian-single-jenis-empty" class="text-center text-muted py-5 fs-12 d-none">
+                                                                    Belum ada data jenis invoice untuk vendor ini.
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
 
-                                            <div id="chart-pembelian-invoice-empty" class="text-center text-muted py-5 d-none">
-                                                <i class="ri-inbox-line fs-32 text-muted"></i>
-                                                <p class="mt-2 mb-0 fs-13">Belum ada data pembelian yang belum dibayar untuk filter ini.</p>
+                                                <div id="chart-pembelian-invoice-empty" class="text-center text-muted py-5 d-none">
+                                                    <i class="ri-inbox-line fs-32 text-muted"></i>
+                                                    <p class="mt-2 mb-0 fs-13">Belum ada data pembelian yang belum dibayar untuk filter ini.</p>
+                                                </div>
                                             </div>
                                         </div>
 
@@ -1346,7 +1403,7 @@ body,
                                         <div class="col-xl-5 col-lg-5">
                                             <div class="dash-table-wrapper d-flex flex-column h-100">
                                                 <!-- Header Tabel -->
-                                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2.5 border-bottom" style="border-color: var(--border-subtle) !important; background: var(--bg-surface);">
+                                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 border-bottom" style="border-color: var(--border-subtle) !important; background: var(--bg-surface);">
                                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                                         <div class="d-flex align-items-center justify-content-center rounded" style="background: var(--brand-subtle); color: var(--brand); width: 28px; height: 28px; border-radius: var(--radius-sm) !important;">
                                                              <i class="ri-file-list-3-line fs-15"></i>
@@ -1354,13 +1411,13 @@ body,
                                                         <span class="fw-semibold text-light fs-13">Daftar Tagihan Vendor</span>
                                                         <span class="badge-tint badge-tint-brand fs-11" id="badge-vendor-table-count">12 Vendor</span>
                                                     </div>
-                                                    <button type="button" class="btn-custom-filter py-1 px-2.5 fs-12" id="btn-semua-vendor" onclick="resetToAllVendors()" title="Tampilkan grafik semua vendor yang belum terbayar">
+                                                    <button type="button" class="btn-custom-filter py-1 px-2 fs-12" id="btn-semua-vendor" onclick="resetToAllVendors()" title="Tampilkan grafik semua vendor yang belum terbayar">
                                                         <i class="ri-store-2-line fs-12"></i>Semua Vendor
                                                     </button>
                                                 </div>
 
                                                 <!-- Wrapper Tabel Scrollable -->
-                                                <div class="vendor-table-scroll flex-grow-1 overflow-auto" style="max-height: 380px;">
+                                                <div class="vendor-table-scroll flex-grow-1 overflow-auto" style="max-height: 410px;">
                                                     <table class="dash-table align-middle mb-0" id="table-tagihan-vendor">
                                                         <thead style="position: sticky; top: 0; z-index: 5;">
                                                             <tr>
@@ -1381,9 +1438,6 @@ body,
                             </div>
                         </div>
                     </div>
-
-                    </div>
-                    <!-- end row -->
 
                 </div>
                 <!-- container-fluid -->
@@ -1589,6 +1643,7 @@ body,
             pembelianGroupBy = mode;
             const btnVendor = document.getElementById('btn-pembelian-group-vendor');
             const btnJenis = document.getElementById('btn-pembelian-group-jenis');
+            const panelLabel = document.getElementById('pembelian-panel-label');
             if (btnVendor && btnJenis) {
                 if (mode === 'vendor') {
                     btnVendor.classList.add('active');
@@ -1597,6 +1652,11 @@ body,
                     btnVendor.classList.remove('active');
                     btnJenis.classList.add('active');
                 }
+            }
+            if (panelLabel) {
+                panelLabel.textContent = mode === 'vendor'
+                    ? 'Sisa Tagihan per Vendor'
+                    : 'Sisa Tagihan per Jenis Invoice';
             }
             const titleEl = document.getElementById('pembelian-chart-title');
             const subEl = document.getElementById('pembelian-chart-subtitle');
@@ -1759,10 +1819,17 @@ body,
                 if (singleContainer) singleContainer.classList.remove('d-none');
 
                 // 1. Render Grafik 3 Batang: Status Pembayaran
+                const isLightChart = (document.documentElement.getAttribute('data-theme') === 'light');
+                const chartDataLabelColor = isLightChart ? '#1B2A22' : '#E8EBF0';
+                const chartAxisColor = isLightChart ? '#4B6054' : '#9AA4B2';
+                const chartAxisMuted = isLightChart ? '#6C8276' : '#6B7686';
+                const chartGridColor = isLightChart ? '#DCE7E0' : 'rgba(255, 255, 255, 0.05)';
+                const chartTooltipTheme = isLightChart ? 'light' : 'dark';
+
                 singleStatusChart = new ApexCharts(document.querySelector('#chart-pembelian-single-status'), {
                     chart: {
                         type: 'bar',
-                        height: 285,
+                        height: 290,
                         toolbar: { show: false },
                         animations: { enabled: true, speed: 300 }
                     },
@@ -1784,7 +1851,7 @@ body,
                         style: {
                             fontSize: '11px',
                             fontWeight: '600',
-                            colors: ['#E8EBF0']
+                            colors: [chartDataLabelColor]
                         }
                     },
                     series: [{
@@ -1794,7 +1861,7 @@ body,
                     xaxis: {
                         categories: ['Total Pembelian', 'Sudah Dibayar', 'Sisa Tagihan'],
                         labels: {
-                            style: { colors: '#9AA4B2', fontSize: '11px', fontWeight: 500 }
+                            style: { colors: chartAxisColor, fontSize: '11px', fontWeight: 500 }
                         },
                         axisBorder: { show: false },
                         axisTicks: { show: false }
@@ -1804,15 +1871,16 @@ body,
                             formatter: function (value) {
                                 return formatRupiahCompact(value);
                             },
-                            style: { colors: '#6B7686', fontSize: '10px' }
+                            style: { colors: chartAxisMuted, fontSize: '10px' }
                         }
                     },
                     grid: {
-                        borderColor: 'rgba(255, 255, 255, 0.05)',
-                        strokeDashArray: 3
+                        borderColor: chartGridColor,
+                        strokeDashArray: 3,
+                        padding: { top: 26, right: 10, bottom: 4, left: 6 }
                     },
                     tooltip: {
-                        theme: 'dark',
+                        theme: chartTooltipTheme,
                         y: {
                             formatter: function (value) {
                                 return formatRupiah(value);
@@ -1871,7 +1939,7 @@ body,
                     singleJenisChart = new ApexCharts(document.querySelector('#chart-pembelian-single-jenis'), {
                         chart: {
                             type: 'bar',
-                            height: 285,
+                            height: 290,
                             toolbar: { show: false },
                             animations: { enabled: true, speed: 300 }
                         },
@@ -1893,7 +1961,7 @@ body,
                             style: {
                                 fontSize: '11px',
                                 fontWeight: '600',
-                                colors: ['#E8EBF0']
+                                colors: [chartDataLabelColor]
                             }
                         },
                         series: [{
@@ -1905,7 +1973,8 @@ body,
                             labels: {
                                 rotate: jenisLabels.length > 2 ? -20 : 0,
                                 rotateAlways: false,
-                                style: { colors: '#9AA4B2', fontSize: '11px', fontWeight: 500 }
+                                trim: true,
+                                style: { colors: chartAxisColor, fontSize: '11px', fontWeight: 500 }
                             },
                             axisBorder: { show: false },
                             axisTicks: { show: false }
@@ -1915,15 +1984,16 @@ body,
                                 formatter: function (value) {
                                     return formatRupiahCompact(value);
                                 },
-                                style: { colors: '#6B7686', fontSize: '10px' }
+                                style: { colors: chartAxisMuted, fontSize: '10px' }
                             }
                         },
                         grid: {
-                            borderColor: 'rgba(255, 255, 255, 0.05)',
-                            strokeDashArray: 3
+                            borderColor: chartGridColor,
+                            strokeDashArray: 3,
+                            padding: { top: 26, right: 10, bottom: 4, left: 6 }
                         },
                         tooltip: {
-                            theme: 'dark',
+                            theme: chartTooltipTheme,
                             custom: function({ series, seriesIndex, dataPointIndex, w }) {
                                 const item = sortedJenis[dataPointIndex];
                                 if (!item) return '';
@@ -1932,12 +2002,12 @@ body,
                                 const terbayarFmt = formatRupiah(item.terbayar);
                                 const pct = sisa > 0 ? ((item.total_nominal / sisa) * 100).toFixed(1) : '0';
                                 return `
-                                    <div class="p-2.5" style="background: var(--bg-surface-2); border: 1px solid var(--border-default); color: #E8EBF0; font-size: 11px; border-radius: 8px;">
+                                    <div class="p-2" style="background: var(--bg-surface-2); border: 1px solid var(--border-default); color: var(--text-primary); font-size: 11px; border-radius: 8px;">
                                         <div class="fw-semibold mb-1" style="color: var(--brand); font-size: 12px;">${item.label}</div>
-                                        <div><span class="text-muted">Sisa Tagihan:</span> <span class="fw-semibold text-white">${sisaFmt}</span> <span class="badge-tint badge-tint-warning ms-1">${pct}%</span></div>
-                                        <div><span class="text-muted">Total Pembelian:</span> <span class="text-white">${totalFmt}</span></div>
+                                        <div><span class="text-muted">Sisa Tagihan:</span> <span class="fw-semibold">${sisaFmt}</span> <span class="badge-tint badge-tint-warning ms-1">${pct}%</span></div>
+                                        <div><span class="text-muted">Total Pembelian:</span> <span>${totalFmt}</span></div>
                                         <div><span class="text-muted">Sudah Terbayar:</span> <span style="color: var(--success);">${terbayarFmt}</span></div>
-                                        <div><span class="text-muted">Jumlah Transaksi:</span> <span class="text-white">${item.total_transaksi} Transaksi</span></div>
+                                        <div><span class="text-muted">Jumlah Transaksi:</span> <span>${item.total_transaksi} Transaksi</span></div>
                                     </div>
                                 `;
                             }
@@ -1985,8 +2055,13 @@ body,
 
             if (!hasData) return;
 
-            // Height optimal untuk vertical column chart
-            const calculatedHeight = 360;
+            // Height optimal untuk vertical column chart sejajar dengan tinggi tabel kanan
+            const calculatedHeight = 355;
+            const isLightMain = (document.documentElement.getAttribute('data-theme') === 'light');
+            const mainDataLabelClr = isLightMain ? '#1B2A22' : '#E2E8F0';
+            const mainXLabelClr = isLightMain ? '#4B6054' : '#CBD5E1';
+            const mainYLabelClr = isLightMain ? '#52665B' : '#94A3B8';
+            const mainGridClr = isLightMain ? '#DCE7E0' : 'rgba(255, 255, 255, 0.05)';
 
             pembelianInvoiceChart = new ApexCharts(document.querySelector('#chart-pembelian-invoice'), {
                 chart: {
@@ -1997,34 +2072,35 @@ body,
                 },
                 plotOptions: {
                     bar: {
-                        horizontal: false, // Vertikal
-                        borderRadius: 2,
-                        columnWidth: visibleLabels.length <= 3 ? '26%' : (visibleLabels.length <= 6 ? '38%' : (visibleLabels.length <= 10 ? '50%' : '60%')),
+                        horizontal: false,
+                        borderRadius: 4,
+                        borderRadiusApplication: 'end',
+                        columnWidth: visibleLabels.length <= 3 ? '28%' : (visibleLabels.length <= 6 ? '40%' : (visibleLabels.length <= 10 ? '52%' : '62%')),
                         dataLabels: { position: 'top' }
                     }
                 },
                 dataLabels: {
                     enabled: true,
-                    offsetY: -16,
+                    offsetY: -18,
                     formatter: function (val) {
                         return formatRupiahCompact(val);
                     },
                     style: {
                         fontSize: visibleLabels.length > 8 ? '9px' : '10px',
                         fontWeight: '600',
-                        colors: ['#E2E8F0']
+                        colors: [mainDataLabelClr]
                     }
                 },
                 series: [{ name: 'Sisa Belum Dibayar', data: values }],
                 xaxis: {
                     categories: visibleLabels,
                     labels: {
-                        rotate: -45,
-                        rotateAlways: true,
+                        rotate: visibleLabels.length > 3 ? -35 : 0,
+                        rotateAlways: visibleLabels.length > 4,
                         hideOverlappingLabels: false,
-                        trim: false,
-                        maxHeight: 110,
-                        style: { colors: '#CBD5E1', fontSize: '10px', fontWeight: 500 }
+                        trim: true,
+                        maxHeight: 92,
+                        style: { colors: mainXLabelClr, fontSize: '10.5px', fontWeight: 500 }
                     },
                     axisBorder: { show: false },
                     axisTicks: { show: false }
@@ -2034,25 +2110,25 @@ body,
                         formatter: function (value) {
                             return formatRupiahCompact(value);
                         },
-                        style: { colors: '#94A3B8', fontSize: '11px' }
+                        style: { colors: mainYLabelClr, fontSize: '11px' }
                     }
                 },
                 grid: {
-                    borderColor: 'rgba(255, 255, 255, 0.05)',
+                    borderColor: mainGridClr,
                     strokeDashArray: 3,
-                    padding: { top: 25, bottom: 5, left: 10, right: 10 },
+                    padding: { top: 28, bottom: 8, left: 12, right: 16 },
                     xaxis: { lines: { show: false } },
                     yaxis: { lines: { show: true } }
                 },
                 tooltip: {
-                    theme: 'dark',
+                    theme: isLightMain ? 'light' : 'dark',
                     y: {
                         formatter: function (value) {
                             return formatRupiah(value);
                         }
                     }
                 },
-                colors: ['#109950'], // Hijau TKB
+                colors: ['#109950'],
                 responsive: [
                     {
                         breakpoint: 576,
@@ -2060,19 +2136,19 @@ body,
                             chart: { height: 290 },
                             dataLabels: {
                                 offsetY: -14,
-                                style: { fontSize: '8.5px' }
+                                style: { fontSize: '8.5px', colors: [mainDataLabelClr] }
                             },
                             xaxis: {
                                 labels: {
                                     rotate: -45,
                                     trim: true,
                                     maxHeight: 75,
-                                    style: { colors: '#CBD5E1', fontSize: '9px' }
+                                    style: { colors: mainXLabelClr, fontSize: '9px' }
                                 }
                             },
                             yaxis: {
                                 labels: {
-                                    style: { colors: '#94A3B8', fontSize: '9.5px' }
+                                    style: { colors: mainYLabelClr, fontSize: '9.5px' }
                                 }
                             }
                         }
@@ -2164,24 +2240,41 @@ body,
         window.addEventListener('tokabe-theme-changed', function (e) {
             const isLight = (e.detail && e.detail.theme === 'light');
             const labelColor = isLight ? '#52665B' : '#9AA4B2';
-            const gridColor = isLight ? '#DCE6DF' : '#232A35';
+            const valueColor = isLight ? '#1B2A22' : '#E8EBF0';
+            const gridColor = isLight ? '#DCE7E0' : 'rgba(255, 255, 255, 0.05)';
             const strokeBg = isLight ? '#FFFFFF' : '#12161D';
             const tooltipTheme = isLight ? 'light' : 'dark';
 
             if (typeof ApexCharts !== 'undefined' && typeof ApexCharts.exec === 'function') {
-                document.querySelectorAll('.apex-charts').forEach(function (el) {
-                    if (el.id) {
-                        try {
-                            ApexCharts.exec(el.id, 'updateOptions', {
-                                tooltip: { theme: tooltipTheme },
-                                grid: { borderColor: gridColor },
-                                xaxis: { labels: { style: { colors: labelColor } } },
-                                yaxis: { labels: { style: { colors: labelColor } } },
-                                stroke: { colors: [strokeBg] }
-                            }, false, false);
-                        } catch (err) {}
-                    }
-                });
+                try {
+                    ApexCharts.exec('stacked_column_chart', 'updateOptions', {
+                        tooltip: { theme: tooltipTheme },
+                        grid: { borderColor: gridColor },
+                        xaxis: { labels: { style: { colors: labelColor } } },
+                        yaxis: { labels: { style: { colors: labelColor } } },
+                        legend: { labels: { colors: labelColor } }
+                    }, false, false);
+                } catch (err) {}
+                try {
+                    ApexCharts.exec('structure_widget', 'updateOptions', {
+                        tooltip: { theme: tooltipTheme },
+                        stroke: { colors: [strokeBg] },
+                        plotOptions: {
+                            pie: {
+                                donut: {
+                                    labels: {
+                                        name: { color: labelColor },
+                                        value: { color: valueColor },
+                                        total: { color: labelColor }
+                                    }
+                                }
+                            }
+                        }
+                    }, false, false);
+                } catch (err) {}
+            }
+            if (typeof renderItemSalesSection === 'function') {
+                renderItemSalesSection();
             }
             if (typeof renderPembelianInvoiceChart === 'function') {
                 renderPembelianInvoiceChart();
