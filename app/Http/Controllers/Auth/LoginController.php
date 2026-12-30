@@ -57,6 +57,7 @@ class LoginController extends Controller
             'impersonated_at',
         ]);
         $request->session()->regenerate(); // regenerate session biar aman
+        $request->session()->flash('tkb_airlock_open', true);
 
         // Redirect ke halaman yang sebelumnya diminta (jika ada), atau ke default dashboard
         return redirect()->intended($this->defaultRedirect());
